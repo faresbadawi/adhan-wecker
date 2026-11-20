@@ -6,6 +6,7 @@ extern "C"
 {
     extern const lv_img_dsc_t *const img_wifi_list[2];
     LV_IMG_DECLARE(img_alarm);
+    LV_IMG_DECLARE(img_sunrise);
 }
 
 namespace prayer_screen
@@ -27,6 +28,8 @@ namespace prayer_screen
     static lv_obj_t *s_wxIcon, *s_wxTemp, *s_city;
     static lv_obj_t *s_wifiIcon;
     static lv_obj_t *s_alarmRow, *s_alarmTime;
+    static lv_obj_t *s_hijriRow, *s_hDay, *s_hMonth, *s_hYear; // Hijri-Datum unter dem Datum
+    static lv_obj_t *s_sunRow, *s_sunTime;                    // Shuruq (Sonnenaufgang) links neben "Nächstes Gebet"
     static void createWifiOverlay(lv_obj_t *scr)
     {
         s_wifi = box(scr);
@@ -127,8 +130,21 @@ namespace prayer_screen
         // Oben links: Uhr und Datum
         s_clock = label(scr, &font_clock_64, Role::MAIN, "--:--");
         lv_obj_set_pos(s_clock, MARGIN, 14);
-        s_date = label(scr, &font_josefin_17, Role::MUTED, "");
-        lv_obj_set_pos(s_date, MARGIN + 2, 80);
+        s_date = label(scr, &font_josefin_17, Role::MAIN, ""); // Datum heller als die Nebenschrift
+        lv_obj_set_pos(s_date, MARGIN + 2, 67);
+
+        // Hijri-Datum in Gold direkt darunter, in Leserichtung der Sprache
+        s_hijriRow = box(scr);
+        lv_obj_set_size(s_hijriRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+        lv_obj_set_style_base_dir(s_hijriRow, lang::rtl() ? LV_BASE_DIR_RTL : LV_BASE_DIR_LTR, 0);
+        lv_obj_set_flex_flow(s_hijriRow, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(s_hijriRow, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_set_style_pad_column(s_hijriRow, 5, 0);
+        lv_obj_set_pos(s_hijriRow, MARGIN + 2, 83);
+        s_hDay = label(s_hijriRow, &font_josefin_17, Role::ACCENT, "");
+        s_hMonth = image(s_hijriRow, nullptr, Role::ACCENT);
+        s_hYear = label(s_hijriRow, &font_josefin_17, Role::ACCENT, "");
+        lv_obj_add_flag(s_hijriRow, LV_OBJ_FLAG_HIDDEN);
         s_holiday = image(scr, nullptr, Role::ACCENT); // besonderer Tag statt Datum
         lv_obj_add_flag(s_holiday, LV_OBJ_FLAG_HIDDEN);
 
@@ -175,7 +191,7 @@ namespace prayer_screen
         lv_obj_set_style_base_dir(s_city, LV_BASE_DIR_AUTO, 0);
         lv_obj_align(s_city, LV_ALIGN_TOP_RIGHT, -MARGIN, 82);
 
-        divider(scr, SCREEN_W / 2, 108, SCREEN_W / 2 - MARGIN);
+        divider(scr, SCREEN_W / 2, 113, SCREEN_W / 2 - MARGIN); // etwas tiefer: Platz für das Hijri-Datum
 
         s_loading = image(scr, lang::text(TXT_LOADING), Role::MUTED);
         lv_obj_align(s_loading, LV_ALIGN_TOP_MID, 0, 170);
@@ -185,10 +201,23 @@ namespace prayer_screen
         lv_obj_set_size(s_content, SCREEN_W, SCREEN_H);
         lv_obj_add_flag(s_content, LV_OBJ_FLAG_HIDDEN);
 
+        // Shuruq links neben "Nächstes Gebet": Sonnenaufgangs-Symbol, Name, Uhrzeit
+        s_sunRow = box(s_content);
+        lv_obj_set_size(s_sunRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+        lv_obj_set_style_base_dir(s_sunRow, lang::rtl() ? LV_BASE_DIR_RTL : LV_BASE_DIR_LTR, 0);
+        lv_obj_set_flex_flow(s_sunRow, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(s_sunRow, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_set_style_pad_column(s_sunRow, 5, 0);
+        lv_obj_set_pos(s_sunRow, MARGIN + 2, 125);
+        image(s_sunRow, &img_sunrise, Role::ACCENT);
+        image(s_sunRow, prayerName(model::SUNRISE, false), Role::MUTED);
+        s_sunTime = label(s_sunRow, &font_josefin_17, Role::MAIN, "--:--");
+        lv_obj_set_style_base_dir(s_sunTime, LV_BASE_DIR_LTR, 0); // Uhrzeit immer 07:46, auch auf Arabisch
+
         s_nextLbl = image(s_content, lang::text(TXT_NEXT), Role::MUTED);
-        lv_obj_align(s_nextLbl, LV_ALIGN_TOP_MID, 0, 118);
+        lv_obj_align(s_nextLbl, LV_ALIGN_TOP_MID, 0, 121);
         s_nextName = image(s_content, nullptr, Role::ACCENT);
-        lv_obj_align(s_nextName, LV_ALIGN_TOP_MID, 0, 138);
+        lv_obj_align(s_nextName, LV_ALIGN_TOP_MID, 0, 140);
         s_countdown = label(s_content, &font_count_52, Role::MAIN, "--:--:--");
         lv_obj_align(s_countdown, LV_ALIGN_TOP_MID, 0, 180);
 
@@ -248,6 +277,15 @@ namespace prayer_screen
             const uint16_t m = day.minutes[model::DAILY_PRAYERS[i]];
             lv_label_set_text_fmt(s_cellTime[i], "%02d:%02d", m / 60, m % 60);
         }
+        const uint16_t sr = day.minutes[model::SUNRISE];
+        lv_label_set_text_fmt(s_sunTime, "%02d:%02d", sr / 60, sr % 60);
+        if (day.hijriMonth >= 1 && day.hijriMonth <= 12)
+        {
+            lv_label_set_text_fmt(s_hDay, "%d", day.hijriDay);
+            lv_img_set_src(s_hMonth, hijriMonthSmall(day.hijriMonth));
+            lv_label_set_text_fmt(s_hYear, "%d", day.hijriYear);
+            lv_obj_clear_flag(s_hijriRow, LV_OBJ_FLAG_HIDDEN);
+        }
         lv_obj_add_flag(s_loading, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(s_content, LV_OBJ_FLAG_HIDDEN);
     }
@@ -258,10 +296,10 @@ namespace prayer_screen
         {
             s_lastNext = p;
             lv_img_set_src(s_nextName, prayerName(p, true));
-            lv_obj_align(s_nextName, LV_ALIGN_TOP_MID, 0, 138);
+            lv_obj_align(s_nextName, LV_ALIGN_TOP_MID, 0, 140);
             // Nach dem Fajr-Azan zählt die Uhr bis zum Sonnenaufgang (Ende der Fajr-Zeit)
             lv_img_set_src(s_nextLbl, lang::text(p == model::SUNRISE ? TXT_FAJR_ENDS : TXT_NEXT));
-            lv_obj_align(s_nextLbl, LV_ALIGN_TOP_MID, 0, 118);
+            lv_obj_align(s_nextLbl, LV_ALIGN_TOP_MID, 0, 121);
             for (int i = 0; i < CELLS; i++)
             {
                 const bool on = model::DAILY_PRAYERS[i] == p;
@@ -365,7 +403,7 @@ namespace prayer_screen
             return;
         }
         lv_img_set_src(s_holiday, holidayText(h));
-        lv_obj_set_pos(s_holiday, MARGIN + 2, 78); // Platz des Datums unter der Uhr
+        lv_obj_set_pos(s_holiday, MARGIN + 2, 67); // Platz des Datums unter der Uhr
         lv_obj_clear_flag(s_holiday, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(s_date, LV_OBJ_FLAG_HIDDEN);
     }
