@@ -95,13 +95,13 @@ h3 { font-family: var(--head); line-height: var(--head-lh); }
 .sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 
 /* Zeichnende Musterlinien */
-.draw path { fill: none; stroke: var(--gold); stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.draw path { fill: none; stroke: var(--gold); stroke-linecap: round; stroke-linejoin: round; stroke-width: var(--sw, 1); }
 
 /* ---------- 1 · Bühne */
 .hero { min-height: 100svh; display: grid; place-items: center; padding: var(--nav-h) var(--gutter) 60px; overflow: hidden; contain: paint; isolation: isolate; }
 .hero-bg { position: absolute; inset: 0; z-index: -3; background: url(../assets/img/noir.webp) center / cover; opacity: .14; }
 .hero .draw { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; opacity: .55; }
-.hero .draw path { stroke-width: 1; }
+.hero .draw path { stroke-width: var(--sw, 1); }
 .hero-vignette { position: absolute; inset: 0; z-index: -1; background: radial-gradient(ellipse 46% 42% at 50% 50%, rgba(4,6,7,.92) 30%, rgba(4,6,7,.55) 65%, transparent 100%), linear-gradient(to bottom, transparent 70%, var(--ink)); }
 .hero-inner { text-align: center; display: grid; justify-items: center; }
 .crest { width: 74px; height: 74px; margin-bottom: 8px; }
@@ -199,15 +199,16 @@ html[dir="rtl"] .progress i { transform-origin: right; }
 }
 
 /* ---------- 6 · Ornament */
-.motif { padding: 0; height: 420vh; }
-.motif .sticky { display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: clamp(20px, 5vw, 80px); padding: var(--nav-h) var(--gutter) 0; }
+.motif { padding: 0; }
+/* Kein langer Scroll-Abschnitt mehr: das Ornament zeichnet sich von selbst */
+.motif .sticky { position: relative; min-height: 100svh; height: auto; display: grid; grid-template-columns: 1.35fr 1fr; align-items: center; gap: clamp(20px, 5vw, 80px); padding: var(--nav-h) var(--gutter) 0; }
 .motif .draw { width: min(56vw, 90svh); aspect-ratio: 1; justify-self: center; height: auto; overflow: visible; }
-.motif .draw path { stroke-width: 1.8; }
+.motif .draw path { stroke-width: var(--sw, 1.8); }
 .motif .draw .lines path { stroke: url(#mgold); }
 .motif .draw .lines { filter: drop-shadow(0 0 3px rgba(243,209,138,.4)); }
-.motif .draw .heads path { stroke: #fff6dc; stroke-width: 3.4; transition: opacity .3s; }
+.motif .draw .heads path { stroke: #fff6dc; stroke-width: calc(var(--sw, 1.8) * 2); transition: opacity .3s; }
 .motif .draw .heads { filter: drop-shadow(0 0 5px #ffd98a) drop-shadow(0 0 12px rgba(232,160,78,.9)); }
-.motif .draw .ring { fill: none; stroke: rgba(201,164,92,.4); stroke-width: 1; }
+.motif .draw .ring { fill: none; stroke: rgba(201,164,92,.4); stroke-width: calc(var(--sw, 1.8) * .6); }
 @media (max-width: 860px) {
   .motif .sticky { grid-template-columns: 1fr; align-content: center; text-align: center; }
   .motif .draw { width: min(92vw, 50svh); order: -1; }
@@ -381,7 +382,8 @@ body.switching > section, body.switching > header, body.switching > footer { opa
 @media (max-width: 760px) {
   .reveal-stage { aspect-ratio: 4 / 3; max-height: 46svh; }
   .reveal-caps { font-size: clamp(26px, 7.4vw, 34px); height: 3.3em; }
-  .dots { inset: auto 0 calc(22px + env(safe-area-inset-bottom)) 0; top: auto; translate: none; display: flex; justify-content: center; gap: 12px; }
+  .dots { inset-inline-end: 8px; top: 50%; translate: 0 -50%; display: grid; gap: 12px; }
+  .dots i { width: 8px; height: 8px; }
   .stats { gap: 10px; }
   .stats span { font-size: 17px; }
 }
@@ -758,3 +760,106 @@ button, a, summary, select, input { -webkit-tap-highlight-color: transparent; }
 .sim-ui { z-index: 2; }
 @media (max-width: 640px) { .dims { padding: 8px 12px; font-size: 15px; } }
 @media (max-width: 640px) { .dim-label { font-size: 12px; padding: 2px 7px; } }
+
+
+/* =========================================================
+   Überarbeitung: größere Überschriften, Kontakt, Tablet
+   ========================================================= */
+.eyebrow { font-size: clamp(22px, 2.1vw, 30px); gap: 16px; margin-bottom: 22px; font-weight: 600; }
+.eyebrow::before { width: 44px; height: 2px; }
+html[lang="de"] .eyebrow, html[lang="en"] .eyebrow { font-family: "Marcellus", serif; font-weight: 400; letter-spacing: .06em; text-transform: uppercase; font-size: clamp(19px, 1.8vw, 26px); }
+.links a { font-size: 17px; }
+html[lang="ar"] .links a { font-size: 21px; }
+.stats span { font-size: 20px; }
+.setup .steps h3 { font-size: clamp(26px, 2.4vw, 32px); }
+.setup .steps p { font-size: 19px; }
+.mini h3 { font-size: 28px; }
+.mini p { font-size: 20px; }
+.duo figcaption { font-size: 32px; }
+.duo small { font-size: 20px; }
+.acc-title small { font-size: 18px; }
+.qr { font-size: 18px; }
+.specs dt { font-size: 18px; }
+.specs dd { font-size: 24px; }
+.faq summary { font-size: clamp(21px, 1.8vw, 26px); }
+.faq details p { font-size: 20px; }
+.slide p { font-size: clamp(19px, 1.5vw, 23px); }
+.sim-hint { font-size: 18px; }
+.life-grid figcaption { font-size: clamp(22px, 2vw, 28px); }
+
+/* Interesse + Kontakt in einem Kasten */
+.notify-box h2 { margin-bottom: 14px; }
+#contactForm { position: relative; z-index: 1; display: grid; gap: 12px; max-width: 560px; margin: 0 auto; text-align: start; }
+#contactForm input:not(.hp), #contactForm textarea { width: 100%; background: rgba(255,255,255,.05); border: 1px solid rgba(201,164,92,.4); border-radius: 22px; padding: 13px 20px; color: var(--ivory); font: 17px var(--body); outline: 0; resize: vertical; }
+#contactForm input[type=email], #contactForm input[type=tel] { direction: ltr; text-align: start; }
+html[dir="rtl"] #contactForm input[type=email]::placeholder, html[dir="rtl"] #contactForm input[type=tel]::placeholder { text-align: right; }
+#contactForm input:focus, #contactForm textarea:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(232,160,78,.18); }
+#contactForm ::placeholder { color: #9d8d7c; }
+.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+#contactForm .btn { justify-self: center; min-width: 200px; }
+.or { position: relative; z-index: 1; display: flex; align-items: center; gap: 16px; max-width: 560px; margin: 22px auto 18px; color: var(--muted); font-size: 16px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,164,92,.4)); }
+.or::after { transform: scaleX(-1); }
+.btn.wa { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; }
+.btn.wa .wa-logo { width: 22px; height: 22px; flex: none; fill: #25D366; stroke: none; }
+/* Telefon: Länderauswahl + Nummer in einer Zeile, immer links nach rechts */
+#contactForm .tel { display: grid; grid-template-columns: auto 1fr; gap: 8px; direction: ltr; }
+#contactForm .tel select { background: rgba(255,255,255,.05); border: 1px solid rgba(201,164,92,.4); border-radius: 22px; padding: 13px 12px; color: var(--ivory); font: 17px var(--body); outline: 0; cursor: pointer; max-width: 120px; }
+#contactForm .tel select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(232,160,78,.18); }
+#contactForm .tel option { background: #1a1510; color: var(--ivory); }
+.notify-privacy .num { color: var(--gold); }
+@media (max-width: 560px) { #contactForm .btn { justify-self: stretch; } }
+
+/* Punkte unter den wischbaren Folien (nur Handy) */
+.slide-dots { display: none; }
+@media (max-width: 760px) {
+  .slide-dots { display: flex; justify-content: center; gap: 10px; margin-top: 18px; }
+  .slide-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); opacity: .35; transition: all .35s; cursor: pointer; }
+  .slide-dots i.on { width: 26px; border-radius: 6px; background: var(--amber); opacity: 1; }
+}
+
+/* iPad und Tablets */
+@media (min-width: 761px) and (max-width: 1180px) {
+  :root { --gutter: clamp(24px, 4.5vw, 56px); }
+  .links { gap: 16px; }
+  .slide { flex-basis: min(80vw, 760px); padding: 28px 30px; }
+  .steps { gap: 14px; }
+  .steps li { padding: 24px 16px 26px; }
+  .specs { grid-template-columns: 1fr 1fr; }
+  .grid { gap: 14px; }
+  .mini { padding: 26px 22px; }
+  .motif .sticky { grid-template-columns: 1fr 1fr; }
+  .motif .draw { width: min(46vw, 80svh); }
+  .app-grid, .gift-grid { gap: 36px; }
+  .guide-box { gap: 28px; }
+  .sim-stage { max-height: 74svh; }
+}
+@media (hover: none) and (pointer: coarse) {
+  .chip, .finish button, .dims { min-height: 44px; }
+  .lang button { padding: 8px 13px; }
+  .tilt { transform: none !important; }
+}
+
+/* Ornament: nach dem Zeichnen atmet es weiter und dreht sich langsam */
+.motif .draw.done { animation: motifIdle 40s linear infinite; }
+.motif .draw.done .lines { animation: motifGlow 4.5s ease-in-out infinite; }
+@keyframes motifIdle { from { transform: rotate(15deg); } to { transform: rotate(375deg); } }
+@keyframes motifGlow { 50% { filter: drop-shadow(0 0 9px rgba(243,209,138,.75)); } }
+@media (prefers-reduced-motion: reduce) { .motif .draw.done, .motif .draw.done .lines { animation: none; } }
+
+/* Land-Auswahl vor der Telefonnummer, WhatsApp-Zeichen */
+.cf-row { grid-template-columns: 128px 1fr; }
+#contactForm select { width: 100%; background: rgba(255,255,255,.05); border: 1px solid rgba(201,164,92,.4); border-radius: 22px; padding: 13px 14px; color: var(--ivory); font: 17px "Josefin", sans-serif; outline: 0; direction: ltr; }
+#contactForm select option { background: #0f0c09; color: var(--ivory); }
+#contactForm select:focus { border-color: var(--amber); box-shadow: 0 0 0 3px rgba(232,160,78,.18); }
+.btn.wa svg { width: 22px; height: 22px; fill: currentColor; stroke: none; }
+@media (max-width: 560px) { .cf-row { grid-template-columns: 112px 1fr; } }
+
+/* Anleitung-Kasten: Inhalt bleibt im Kasten (Handy, Tablet) */
+.guide-box > * { min-width: 0; }
+.guide-actions .btn { white-space: normal; text-align: center; }
+@media (max-width: 860px) {
+  .guide-box { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .guide-actions { width: 100%; max-width: 420px; }
+  .guide-box h2 { font-size: clamp(26px, 7.4vw, 40px); overflow-wrap: anywhere; hyphens: auto; }
+}

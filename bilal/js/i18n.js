@@ -218,6 +218,24 @@ export const T = {
     en: 'Bilal can carry a personal dedication that appears after the start screen every time it starts: for your father, your brother, a friend. A gift that reminds of prayer every day, perfect for Ramadan and Eid.',
   },
 
+  // ---------- Kontakt
+  'contact.eyebrow': { ar: 'تواصل معنا', de: 'Kontakt', en: 'Contact' },
+  'contact.title': { ar: 'هل تريد <g>بلال</g>؟', de: 'Du möchtest <g>einen Bilal?</g>', en: 'Would you like <g>a Bilal?</g>' },
+  'contact.lead': { ar: 'اترك بريدك الإلكتروني، وسنتواصل معك في أقرب وقت. ويمكنك إضافة اسمك ورقم هاتفك لنتصل بك مباشرة.', de: 'Hinterlass deine E-Mail-Adresse, ich nehme so bald wie möglich Kontakt mit dir auf. Mit Name und Telefonnummer rufe ich dich gern direkt an.', en: 'Leave your email address and I will contact you as soon as possible. Add your name and phone number if you would like a call.' },
+  'contact.name': { ar: 'اسمك (اختياري)', de: 'Dein Name (optional)', en: 'Your name (optional)' },
+  'contact.email': { ar: 'بريدك الإلكتروني', de: 'Deine E-Mail-Adresse', en: 'Your email address' },
+  'contact.phone': { ar: 'رقم الهاتف (اختياري)', de: 'Telefonnummer (optional)', en: 'Phone number (optional)' },
+  'contact.cc': { ar: 'رمز الدولة', de: 'Land / Vorwahl', en: 'Country code' },
+  'contact.msg': { ar: 'رسالتك', de: 'Deine Nachricht', en: 'Your message' },
+  'contact.or': { ar: 'أو', de: 'oder', en: 'or' },
+  'contact.send': { ar: 'أرسل', de: 'Absenden', en: 'Send' },
+  'contact.wa': { ar: 'راسلنا على واتساب', de: 'Per WhatsApp schreiben', en: 'Message on WhatsApp' },
+  'contact.note': { ar: 'نرد عادة خلال يوم أو يومين.', de: 'Ich antworte meist innerhalb von ein bis zwei Tagen.', en: 'I usually reply within a day or two.' },
+  'contact.ok': { ar: 'شكرا لك، وصل طلبك وسنتواصل معك قريبا.', de: 'Danke, deine Anfrage ist angekommen. Ich melde mich bei dir.', en: 'Thank you, your request has arrived. I will be in touch.' },
+  'contact.bad': { ar: 'اكتب بريدك الإلكتروني أو رقم هاتفك لنتمكن من الرد.', de: 'Bitte E-Mail-Adresse oder Telefonnummer angeben, damit ich antworten kann.', en: 'Please enter an email address or phone number so I can reply.' },
+  'contact.mail': { ar: 'فتحنا لك رسالة جاهزة في برنامج البريد، أرسلها فقط.', de: 'Ich habe eine fertige E-Mail geöffnet, bitte einfach absenden.', en: 'We opened a ready-made email for you, just press send.' },
+  'contact.wamsg': { ar: 'السلام عليكم، أرغب في معرفة المزيد عن بلال.', de: 'Hallo, ich interessiere mich für Bilal.', en: 'Hello, I am interested in Bilal.' },
+
   // ---------- Fragen & Antworten
   'faq.eyebrow': { ar: 'أسئلة وأجوبة', de: 'Fragen & Antworten', en: 'Questions & answers' },
   'faq.title': { ar: 'كل ما <g>تريد معرفته</g>', de: 'Alles, was <g>du wissen willst.</g>', en: 'Everything <g>you want to know.</g>' },

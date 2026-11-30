@@ -1,5 +1,5 @@
 // Bilal – Produktseite: Sprache, Scroll-Szenen, Muster zeichnen, Simulator bei Bedarf laden.
-import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202611201000';
+import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202611301930';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -91,14 +91,27 @@ function build(svg, data, opts = {}) {
   const list = data.paths.map(p => {
     const el = document.createElementNS(SVGNS, 'path');
     el.setAttribute('d', p.d);
-    el.setAttribute('pathLength', '1');
-    el.style.strokeDasharray = '1';
-    el.style.strokeDashoffset = '1';
     g.appendChild(el);
-    return { el, k: Math.hypot(p.cx - cx, p.cy - cy) / maxD }; // 0 = Mitte, 1 = Rand
+    return { el, k: Math.hypot(p.cx - cx, p.cy - cy) / maxD, len: 1 }; // k: 0 = Mitte, 1 = Rand
   });
   svg.appendChild(g);
+  // Echte Pfadlängen (statt pathLength): so zeichnet jeder Browser die Linien bis zum Ende
+  list.forEach(q => { q.len = q.el.getTotalLength() || 1; });
   return list;
+}
+// Linie zu einem Anteil 0..1 zeichnen; bei 1 ganz ohne Strichelung, damit nichts offen bleibt
+function setDraw(q, v) {
+  if (v >= 1) { q.el.style.strokeDasharray = 'none'; q.el.style.strokeDashoffset = '0'; return; }
+  q.el.style.strokeDasharray = q.len;
+  q.el.style.strokeDashoffset = q.len * (1 - v);
+}
+// Linienstärke in Bildschirm-Pixeln unabhängig vom Maßstab der Zeichnung
+function fitStroke(svg, px) {
+  const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal;
+  if (!r.width || !vb.width) return;
+  const slice = svg.getAttribute('preserveAspectRatio') === 'xMidYMid slice';
+  const k = slice ? Math.max(r.width / vb.width, r.height / vb.height) : Math.min(r.width / vb.width, r.height / vb.height);
+  svg.style.setProperty('--sw', (px / k).toFixed(3));
 }
 
 // Bühne: zeichnet sich von der Mitte nach außen, einmal beim Laden
@@ -106,20 +119,25 @@ fetch('assets/muster-buehne.json').then(r => r.json()).then(data => {
   const svg = $('#heroDraw');
   svg.setAttribute('viewBox', `0 0 ${data.w} ${data.h}`);
   const list = build(svg, data);
-  if (reduce) { list.forEach(p => p.el.style.strokeDashoffset = 0); return; }
+  const fit = () => fitStroke(svg, 1);
+  fit(); addEventListener('resize', fit);
+  if (reduce) { list.forEach(p => setDraw(p, 1)); return; }
+  list.forEach(p => setDraw(p, 0));
   const t0 = performance.now(), DUR = 4200;
   (function step(now) {
     const k = (now - t0) / DUR;
     list.forEach(p => {
       const local = clamp((k - p.k * 0.55) / 0.45);
-      p.el.style.strokeDashoffset = 1 - (1 - Math.pow(1 - local, 3));
+      setDraw(p, 1 - Math.pow(1 - local, 3));
     });
     if (k < 1.05) requestAnimationFrame(step);
+    else list.forEach(p => setDraw(p, 1));
   })(t0);
 });
 
-// Ornament: zeichnet sich mit dem Scrollen, im Kreis
-let motif = null;
+// Ornament: zeichnet sich von allein (sobald der Abschnitt im Bild ist), im Kreis
+let motif = null, motifStart = 0;
+const MOTIF_DUR = 7000;
 fetch('assets/muster-kreis.json').then(r => r.json()).then(data => {
   const svg = $('#motifDraw');
   const clip = document.createElementNS(SVGNS, 'clipPath');
@@ -130,8 +148,9 @@ fetch('assets/muster-kreis.json').then(r => r.json()).then(data => {
   svg.appendChild(clip);
   const ring = document.createElementNS(SVGNS, 'circle');
   ring.setAttribute('class', 'ring'); ring.setAttribute('cx', 500); ring.setAttribute('cy', 500); ring.setAttribute('r', 488);
-  ring.setAttribute('pathLength', '1'); ring.style.strokeDasharray = '1';
   svg.appendChild(ring);
+  const ringLen = 2 * Math.PI * 488;
+  ring.style.strokeDasharray = ringLen; ring.style.strokeDashoffset = ringLen;
   // Goldverlauf über das ganze Muster
   const defs = document.createElementNS(SVGNS, 'defs');
   defs.innerHTML = '<linearGradient id="mgold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1000" y2="1000">' +
@@ -148,21 +167,54 @@ fetch('assets/muster-kreis.json').then(r => r.json()).then(data => {
   heads.setAttribute('clip-path', 'url(#mclip)');
   list.forEach(q => {
     const h = q.el.cloneNode();
-    h.style.strokeDasharray = '0.05 3';
-    h.style.strokeDashoffset = '0.05';
+    q.hl = Math.max(q.len * 0.04, 5);
+    h.style.strokeDasharray = `${q.hl} ${q.len * 3}`;
+    h.style.strokeDashoffset = q.hl;
     h.style.opacity = 0;
     heads.appendChild(h);
     q.head = h;
+    setDraw(q, 0);
   });
   svg.appendChild(heads);
-  motif = { list, ring };
-  onScroll();
+  const fit = () => fitStroke(svg, 1.6);
+  fit(); addEventListener('resize', fit);
+  motif = { list, ring, ringLen };
+  if (reduce) { drawMotif(1, 0); return; }
+  // Startet von allein, sobald das Ornament zu gut einem Drittel im Bild ist – ganz ohne weiteres Scrollen.
+  // Verlässt es das Bild ganz, zeichnet es sich beim nächsten Mal neu.
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.intersectionRatio >= 0.35 && !motifRun) startMotif();
+    else if (!e.isIntersecting && motifRun && !motifPlaying) { motifRun = false; $('#motifDraw').classList.remove('done'); drawMotif(0, 0); }
+  }), { threshold: [0, 0.35] }).observe(svg);
 });
+let motifRun = false, motifPlaying = false;
+function startMotif() {
+  motifRun = motifPlaying = true;
+  $('#motifDraw').classList.remove('done');
+  motifStart = performance.now();
+  requestAnimationFrame(playMotif);
+}
+function drawMotif(m, rot) {
+  $('#motifDraw').style.setProperty('--mr', rot.toFixed(2));
+  motif.ring.style.strokeDashoffset = motif.ringLen * (1 - clamp(m * 1.4));
+  motif.list.forEach(q => {
+    const local = clamp((m - q.k * 0.45) / 0.55);
+    setDraw(q, local);
+    q.head.style.strokeDashoffset = q.hl - local * q.len;
+    q.head.style.opacity = local > 0 && local < 1 ? 1 : 0;
+  });
+}
+function playMotif(now) {
+  const k = clamp((now - motifStart) / MOTIF_DUR);
+  const e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2; // weich an- und auslaufen
+  drawMotif(e, e * 15);
+  if (k < 1) requestAnimationFrame(playMotif);
+  else { motifPlaying = false; $('#motifDraw').classList.add('done'); }
+}
 
 // ---------- Scroll-Szenen
 const reveal = $('#reveal'), revImgs = $$('.rv-img'), caps = $$('.cap'), dots = $$('.dots i');
 const gallery = $('#features'), track = $('#track'), bar = $('#trackBar');
-const motifSec = $('#motif');
 const progressOf = sec => { const r = sec.getBoundingClientRect(); return clamp(-r.top / (r.height - innerHeight)); };
 
 function sizeGallery() {
@@ -213,23 +265,26 @@ function onScroll() {
     });
   }
 
-  // Ornament: Linien von der Mitte nach außen, dazu eine langsame Drehung
-  if (motif) {
-    // langsam: das Muster ist erst kurz vor Ende der (langen) Szene fertig gezeichnet
-    const m = reduce ? 1 : clamp(progressOf(motifSec) * 1.12);
-    if (!reduce) $('#motifDraw').style.setProperty('--mr', (progressOf(motifSec) * 15).toFixed(2));
-    motif.ring.style.strokeDashoffset = 1 - clamp(m * 1.4);
-    motif.list.forEach(q => {
-      const local = clamp((m - q.k * 0.45) / 0.55);
-      q.el.style.strokeDashoffset = 1 - local;
-      // heller Kopf genau an der Spitze, nur während die Linie wächst
-      q.head.style.strokeDashoffset = 0.05 - local;
-      q.head.style.opacity = local > 0 && local < 1 ? 1 : 0;
-    });
-  }
   updateStatement();
 }
 addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+
+// ---------- Handy: Punkte unter den wischbaren Folien
+{
+  const box = $('#slideDots');
+  box.innerHTML = slides.map(() => '<i></i>').join('');
+  const dotsEl = [...box.children];
+  const near = () => {
+    let best = 0, bd = 1e9;
+    slides.forEach((s, i) => { const r = s.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - innerWidth / 2); if (d < bd) { bd = d; best = i; } });
+    return best;
+  };
+  const mark = () => { const n = near(); dotsEl.forEach((d, i) => d.classList.toggle('on', i === n)); };
+  track.addEventListener('scroll', mark, { passive: true });
+  addEventListener('resize', mark);
+  dotsEl.forEach((d, i) => d.addEventListener('click', () => slides[i].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })));
+  mark();
+}
 
 // ---------- Leitsatz: Wort für Wort
 const st = $('#statement');
@@ -349,29 +404,52 @@ $$('.mini svg *').forEach(s => s.setAttribute('pathLength', '1'));
   });
 }
 
-// ---------- Interessenten-Liste (gespeichert in der Bilal-Zentrale bei Cloudflare)
+// ---------- Kontakt: Nachricht an die Zentrale (landet per E-Mail bei Fares), sonst fertige E-Mail
 {
-  const ZENTRALE = 'https://bilal-zentrale.stretching-reminder-worker.workers.dev/api/interest';
-  const form = $('#notifyForm'), msg = $('#notifyMsg');
+  const ZENTRALE = 'https://bilal-zentrale.stretching-reminder-worker.workers.dev/api/contact';
+  const form = $('#contactForm'), msg = $('#contactMsg'), wa = $('#waLink');
   const show = k => { msg.dataset.t = k; msg.textContent = t(k); };
+  const setWa = () => { wa.href = 'https://wa.me/4915780822788?text=' + encodeURIComponent(t('contact.wamsg')); };
+  setWa(); onLang(setWa);
+  // Länderauswahl: Flagge + Vorwahl, Ländernamen in der Seitensprache. Die Nummer wird international (+49 …) gesendet.
+  const CC = [['DE',49],['AT',43],['CH',41],['NL',31],['BE',32],['FR',33],['GB',44],['DK',45],['SE',46],['NO',47],['IT',39],['ES',34],['TR',90],
+    ['EG',20],['SA',966],['AE',971],['QA',974],['KW',965],['BH',973],['OM',968],['JO',962],['LB',961],['SY',963],['IQ',964],['PS',970],
+    ['MA',212],['DZ',213],['TN',216],['LY',218],['SD',249],['YE',967],['US',1]];
+  const flag = c => String.fromCodePoint(...[...c].map(x => 0x1F1A5 + x.charCodeAt(0)));
+  const ccSel = $('#ccSel');
+  const fillCc = () => {
+    const keep = ccSel.value || 'DE';
+    let names; try { names = new Intl.DisplayNames([lang], { type: 'region' }); } catch { names = { of: c => c }; }
+    ccSel.innerHTML = CC.map(([c, n]) => `<option value="${c}" data-code="${n}" title="${names.of(c)}">${flag(c)} +${n}</option>`).join('');
+    ccSel.value = keep;
+    ccSel.setAttribute('aria-label', t('contact.cc'));
+  };
+  fillCc(); onLang(fillCc);
+  // „0157 …“ → „+49 157 …“; wer selbst +… oder 00… tippt, behält seine Vorwahl
+  const intlPhone = raw => {
+    const s = raw.replace(/[^\d+]/g, '');
+    if (!s) return '';
+    if (s.startsWith('+')) return '+' + s.slice(1).replace(/\D/g, '');
+    if (s.startsWith('00')) return '+' + s.slice(2);
+    return '+' + ccSel.selectedOptions[0].dataset.code + s.replace(/^0+/, '');
+  };
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    const email = form.email.value.trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return show('notify.bad');
+    const v = n => form[n].value.trim();
+    const d = { name: v('name'), email: v('email'), phone: intlPhone(v('phone')), lang, website: v('website') };
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return show('notify.bad');
     const btn = form.querySelector('button');
     btn.disabled = true;
     try {
-      const r = await fetch(ZENTRALE, { method: 'POST', headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email, lang, website: form.website.value }) });
+      const r = await fetch(ZENTRALE, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(d) });
       if (!r.ok) throw new Error(r.status);
-      form.reset();
-      show('notify.ok');
+      form.reset(); ccSel.value = 'DE';
+      show('contact.ok');
     } catch {
-      // Ausweg, solange die Zentrale nicht erreichbar ist: fertige E-Mail im E-Mail-Programm öffnen
-      const subj = encodeURIComponent('Bilal: ' + t('notify.btn'));
-      const body = encodeURIComponent(t('notify.lead') + '\n\n' + email);
+      const subj = encodeURIComponent('Bilal' + (d.name ? ' · ' + d.name : ''));
+      const body = encodeURIComponent(`${d.message}\n\n${d.name}\n${d.email}\n${d.phone}`);
       location.href = `mailto:ing.fares.badawi@gmail.com?subject=${subj}&body=${body}`;
-      show('notify.mail');
+      show('contact.mail');
     }
     btn.disabled = false;
   });

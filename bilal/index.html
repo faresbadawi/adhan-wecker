@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preload" href="fonts/Amiri-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=202611191112">
+<link rel="stylesheet" href="css/style.css?v=202611301930">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -54,7 +54,7 @@
   <div class="menu-legal">
     <a href="rechtliches.html#impressum" data-t="legal.imprint"></a>
     <a href="rechtliches.html#datenschutz" data-t="legal.privacy"></a>
-    <a href="mailto:ing.fares.badawi@gmail.com" data-t="legal.contact"></a>
+    <a href="#contact" data-t="legal.contact"></a>
   </div>
 </div>
 
@@ -248,6 +248,7 @@
       <article class="slide"><img data-img="weiss-wetter" alt=""><div><h3 data-t="f6.t"></h3><p data-t="f6.p"></p></div></article>
     </div>
     <div class="progress"><i id="trackBar"></i></div>
+    <div class="slide-dots" id="slideDots" aria-hidden="true"></div>
   </div>
 </section>
 
@@ -300,7 +301,7 @@
       <h2 class="rv d1" data-t="gift.title"></h2>
       <p class="lead rv d2" data-t="gift.lead"></p>
     </div>
-    <figure class="rv d1"><img loading="lazy" src="assets/img/widmung.webp" alt=""></figure>
+    <figure class="rv d1"><img loading="lazy" data-img="widmung" alt=""></figure>
   </div>
 </section>
 
@@ -368,18 +369,25 @@
   </div>
 </section>
 
-<!-- 9c · Interessenten -->
-<section class="notify" id="notify">
+<!-- 9c · Interesse und Kontakt (ein Bereich) -->
+<section class="notify" id="contact">
   <div class="notify-box rv">
-    <h2 data-t="notify.title"></h2>
-    <p class="lead" data-t="notify.lead"></p>
-    <form id="notifyForm" novalidate>
-      <input type="email" name="email" required autocomplete="email" data-ph="notify.ph" maxlength="120">
+    <h2 data-t="contact.title"></h2>
+    <p class="lead" data-t="contact.lead"></p>
+    <form id="contactForm" novalidate>
+      <input type="email" name="email" required autocomplete="email" data-ph="contact.email" maxlength="120">
+      <input type="text" name="name" autocomplete="name" data-ph="contact.name" maxlength="80">
+      <div class="cf-row">
+        <select name="cc" id="ccSel" autocomplete="tel-country-code"></select>
+        <input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" data-ph="contact.phone" maxlength="30">
+      </div>
       <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
-      <button class="btn" type="submit" data-t="notify.btn"></button>
+      <button class="btn" type="submit" data-t="contact.send"></button>
     </form>
-    <p class="notify-msg" id="notifyMsg" aria-live="polite"></p>
-    <p class="notify-privacy" data-t="notify.privacy"></p>
+    <p class="notify-msg" id="contactMsg" aria-live="polite"></p>
+    <div class="or"><span data-t="contact.or"></span></div>
+    <a class="btn ghost wa" id="waLink" href="https://wa.me/4915780822788" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span data-t="contact.wa"></span></a>
+    <p class="notify-privacy"><span class="num" dir="ltr">+49 157 808 22788</span> · <span data-t="contact.note"></span></p>
   </div>
 </section>
 
@@ -406,7 +414,7 @@
   <nav class="legal-links">
     <a href="rechtliches.html#impressum" data-t="legal.imprint"></a>
     <a href="rechtliches.html#datenschutz" data-t="legal.privacy"></a>
-    <a href="mailto:ing.fares.badawi@gmail.com" data-t="legal.contact"></a>
+    <a href="#contact" data-t="legal.contact"></a>
   </nav>
   <small><span class="num">© 2026</span> · <span data-t="copy"></span></small>
 </footer>
@@ -415,6 +423,6 @@
 
 
 <script src="sim/out/bilal-sim.js?v=202611201000"></script>
-<script type="module" src="js/main.js?v=202611201000"></script>
+<script type="module" src="js/main.js?v=202611301930"></script>
 </body>
 </html>
