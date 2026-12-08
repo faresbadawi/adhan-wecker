@@ -11,5 +11,5 @@ database_id = "a240dbea-d38b-4bf9-b821-e571a692663a"
 
 [[rules]]
 type = "Text"
-globs = ["**/*.html"]
+globs = ["**/*.html", "**/*.txt"]
 fallthrough = true

@@ -1,4 +1,4 @@
-// Nach "vite build --mode pwa": Azan-Stimmen dazulegen, Manifest auf relative Pfade stellen und einen Service Worker
+// Nach "vite build --mode pwa": Azan-Stimmen dazulegen (nur für die Vorschau am PC; auf GitHub Pages pflegt die Zentrale azans/), Manifest auf relative Pfade stellen und einen Service Worker
 // erzeugen, der die ganze App (auch die Azan-Dateien beim ersten Abspielen) offline bereithält.
 import { cpSync, readFileSync, writeFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -34,6 +34,7 @@ self.addEventListener("fetch", e => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return; // Aladhan, Karten, Schriften: immer direkt
+  if (url.pathname.includes("/azans/") && !url.pathname.endsWith(".mp3")) return; // Bibliotheks-Liste: immer frisch (pflegt die Zentrale)
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => hit || fetch(e.request).then(res => {
     if (res.ok && url.pathname.includes("/azans/")) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); }
     return res;

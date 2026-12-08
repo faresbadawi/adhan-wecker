@@ -6,8 +6,11 @@
 //   POST /admin/api/forget     {"id":"…"}               │
 //   GET  /admin/api/interest   Interessenten-Liste       │
 //   POST /admin/api/interest/delete {"email":"…"}        ┘
+//   /admin/api/library…        Azan-Bibliothek pflegen (src/library.js), ebenfalls nur mit Passwort
 //   POST /api/interest         Produktseite: {"email","lang"} (nur von der Produktseite, gedrosselt)
 import PAGE from './page.html';
+import LAME from './vendor/lame.min.txt';
+import { library } from './library.js';
 
 const MANIFEST = 'https://faresbadawi.github.io/adhan-wecker/ota/manifest.json';
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -88,6 +91,7 @@ async function latest() {
 
 async function admin(req, env, path) {
   if (!await authorized(req, env)) return json({ error: 'login' }, 401);
+  if (path === '/admin/api/library' || path.startsWith('/admin/api/library/')) return library(req, env, path);
   if (path === '/admin/api/clocks' && req.method === 'GET') {
     const [{ results }, l] = await Promise.all([
       env.DB.prepare('SELECT id, name, city, country, version, build, rssi, uptime, first_seen, last_seen, update_wanted FROM clocks ORDER BY name COLLATE NOCASE').all(),
@@ -123,10 +127,12 @@ export default {
     if (pathname === '/api/hello' && req.method === 'POST') return hello(req, env);
     if (pathname === '/api/interest' && (req.method === 'POST' || req.method === 'OPTIONS')) return interest(req, env);
     if (pathname.startsWith('/admin/api/')) return admin(req, env, pathname);
+    // MP3-Encoder für das Komprimieren im Browser (lamejs, LGPL, src/vendor/)
+    if (pathname === '/lame.js') return new Response(LAME, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400' } });
     if (pathname === '/' || pathname === '/index.html') {
       return new Response(PAGE, { headers: {
         'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store',
-        'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; connect-src 'self'",
+        'content-security-policy': "default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self' 'unsafe-inline'; connect-src 'self' https://faresbadawi.github.io; media-src 'self' blob: https://faresbadawi.github.io",
         'x-frame-options': 'DENY', 'referrer-policy': 'no-referrer',
       } });
     }

@@ -57,6 +57,37 @@
   .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--surface2); border: 1px solid var(--line); padding: 10px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
   .toast.show { opacity: 1; }
   .hint { color: var(--dim); font-size: 12.5px; margin-top: 18px; }
+  .tabs { display: flex; gap: 6px; margin: -8px 0 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; width: max-content; max-width: 100%; }
+  .tabs button { background: transparent; color: var(--muted); padding: 8px 16px; }
+  .tabs button.on { background: var(--gold-soft); color: var(--gold); }
+  .search { margin: 0 0 12px; }
+  .voice .name .ar { font-size: 17px; }
+  .voice .name small { color: var(--muted); font-weight: 500; font-size: 13.5px; }
+  .voice .acts { flex-wrap: wrap; justify-content: flex-end; }
+  .pbtn { background: var(--surface2); color: var(--text); padding: 7px 12px; font-size: 13px; }
+  .pbtn.on { background: var(--gold); color: #1A1206; }
+  .icon-btn.mv:hover { color: var(--text); }
+  .icon-btn:disabled { opacity: .3; cursor: default; }
+  .note { background: var(--gold-soft); color: var(--gold); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; margin: 0 0 14px; }
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: grid; place-items: start center; overflow-y: auto; padding: 4vh 12px; z-index: 5; }
+  .sheet { width: 100%; max-width: 640px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
+  .sheet h2 { margin: 0 0 16px; font-size: 19px; }
+  .sheet label { display: block; color: var(--muted); font-size: 12.5px; margin: 0 0 4px; }
+  .sheet input, .sheet select { margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  select { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 11px 12px; }
+  .check { display: flex; align-items: center; gap: 8px; color: var(--text) !important; font-size: 14px !important; margin: 0 0 10px !important; cursor: pointer; }
+  .check input { width: auto; margin: 0; }
+  .slot { border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 0 0 12px; }
+  .slot h3 { margin: 0 0 6px; font-size: 15px; }
+  .slot .st { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+  .slot .st b { color: var(--ok); font-weight: 600; }
+  .slot .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .slot audio { width: 100%; margin-top: 10px; height: 36px; }
+  .sheet .foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; align-items: center; }
+  .sheet .foot .err { flex: 1; margin: 0; }
+  .ar-in { direction: rtl; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
   @media (max-width: 640px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .clock { grid-template-columns: auto 1fr; }
@@ -109,17 +140,33 @@ function renderLogin(err) {
 async function load() {
   const [c, i] = await Promise.all([call('/admin/api/clocks'), call('/admin/api/interest').catch(() => ({ interest: [] }))]);
   data = { ...c, interest: i.interest || [] };
-  render();
+  if (view === 'clocks') render(); else if (!lib) loadLib();
+}
+
+// Kopf mit Umschalter Uhren / Azan-Bibliothek
+let view = 'clocks';
+try { view = localStorage.getItem('view') || 'clocks'; } catch (e) {}
+function head(sub) {
+  return `<header><div class="logo">${LOGO}</div><div><h1>Bilal Zentrale</h1><p>${sub}</p></div>
+      <span class="sp"></span><button class="ghost" id="out">Abmelden</button></header>
+    <nav class="tabs"><button data-view="clocks" class="${view === 'clocks' ? 'on' : ''}">Uhren</button><button data-view="lib" class="${view === 'lib' ? 'on' : ''}">Azan-Bibliothek</button></nav>`;
+}
+function bindHead() {
+  $('#out').onclick = logout;
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
+    view = b.dataset.view;
+    try { localStorage.setItem('view', view); } catch (e) {}
+    if (view === 'lib') loadLib(); else render();
+  });
 }
 
 function render() {
+  if (view === 'lib') return renderLib();
   const { clocks, latest, now } = data;
   const online = clocks.filter(c => now - c.last_seen < ONLINE_SEC).length;
   const old = clocks.filter(c => latest.build && c.build < latest.build).length;
   const cities = new Set(clocks.map(c => c.city).filter(Boolean)).size;
-  $('#app').innerHTML = `
-    <header><div class="logo">${LOGO}</div><div><h1>Bilal Zentrale</h1><p>Neueste Version: ${latest.version ? esc(latest.version) : '—'}</p></div>
-      <span class="sp"></span><button class="ghost" id="out">Abmelden</button></header>
+  $('#app').innerHTML = head(`Neueste Version: ${latest.version ? esc(latest.version) : '—'}`) + `
     <div class="stats">
       <div class="stat"><b>${clocks.length}</b><span>Uhren</span></div>
       <div class="stat"><b style="color:var(--ok)">${online}</b><span>verbunden</span></div>
@@ -148,7 +195,7 @@ function render() {
         <div class="acts"><button class="icon-btn" data-delmail="${esc(p.email)}" title="Löschen" aria-label="Löschen">${TRASH}</button></div>
       </div>`).join('') : '<div class="empty">Noch niemand hat sich auf der Produktseite eingetragen.</div>'}</div>
     <p class="hint">Uhren melden sich alle 10 Minuten. Ein Update startet beim nächsten Melden, ohne Gebet oder Wecker zu stören. Gezeigt wird nur die eingestellte Stadt, keine genaue Position.</p>`;
-  $('#out').onclick = logout;
+  bindHead();
   $('#all').onclick = async () => { await call('/admin/api/update', { all: true }); toast('Alle Uhren aktualisieren sich beim nächsten Melden'); load(); };
   document.querySelectorAll('[data-up]').forEach(b => b.onclick = async () => { await call('/admin/api/update', { ids: [b.dataset.up] }); toast('Update angefordert'); load(); });
   document.querySelectorAll('[data-delmail]').forEach(b => b.onclick = async () => {
@@ -161,6 +208,258 @@ function render() {
     if (!confirm('Diese Uhr aus der Liste entfernen? Meldet sie sich wieder, erscheint sie erneut.')) return;
     await call('/admin/api/forget', { id: b.dataset.del }); load();
   });
+}
+
+// ---------- Azan-Bibliothek (src/library.js): Stimmen anlegen, ersetzen, komprimieren, sortieren, löschen
+let lib = null, libQ = '', player = null, playing = '';
+const FLAGS = { EG: 'Ägypten', SA: 'Saudi-Arabien', KW: 'Kuwait', AE: 'VAE', QA: 'Katar', PS: 'Palästina', SY: 'Syrien', TR: 'Türkei', MA: 'Marokko', ML: 'Mali', US: 'USA', IN: 'Indien', PK: 'Pakistan', GB: 'Großbritannien', DE: 'Deutschland', JO: 'Jordanien', IQ: 'Irak', LB: 'Libanon', DZ: 'Algerien', TN: 'Tunesien', LY: 'Libyen', SD: 'Sudan', YE: 'Jemen', OM: 'Oman', BH: 'Bahrain', ID: 'Indonesien', MY: 'Malaysia', BD: 'Bangladesch', IR: 'Iran', BA: 'Bosnien' };
+const MB = b => (b / 1048576).toFixed(b < 1048576 ? 2 : 1).replace('.', ',') + ' MB';
+const MIN = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const PLAY = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+const STOP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+const EDIT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>';
+const UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
+const DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+
+async function loadLib() {
+  try { lib = await call('/admin/api/library'); } catch (e) { if (e.message !== 'login') toast('Bibliothek nicht erreichbar'); lib = lib || { voices: [], base: '', ready: false }; }
+  if (view === 'lib') renderLib();
+}
+const vBytes = v => ((v.files.n && v.files.n[0]) || 0) + ((v.files.f && v.files.f[0]) || 0);
+const hay = v => [v.id, ...Object.values(v.name || {}), v.country, FLAGS[v.country], v.license].join(' ').toLowerCase();
+
+function renderLib() {
+  if (!lib) { $('#app').innerHTML = head('Azan-Bibliothek') + '<div class="empty">Lade …</div>'; bindHead(); return; }
+  const total = lib.voices.reduce((n, v) => n + vBytes(v), 0);
+  $('#app').innerHTML = head(`${lib.voices.length} Stimmen · ${MB(total)} online`) + `
+    ${lib.ready ? '' : '<p class="note">Nur Ansicht: Zum Bearbeiten fehlen in der Zentrale noch die Geheimnisse GITHUB_TOKEN und LIBRARY_KEY (siehe zentrale/README.md).</p>'}
+    <div class="bar"><h2>Azan-Bibliothek</h2><button class="btn" id="add" ${lib.ready ? '' : 'disabled'}>+ Neue Stimme</button></div>
+    <input class="search" id="q" type="search" placeholder="Suchen: Name, Land, Kennung …" value="${esc(libQ)}">
+    <div class="list" id="vl"></div>
+    <p class="hint">Änderungen sind nach 1–2 Minuten online. Jede Uhr hat nur die Stimme, die in der App gewählt wurde, und lädt sie erst dann. Ersetzt du die Datei einer Stimme, holt sich eine Uhr sie neu, wenn die Stimme dort noch einmal gewählt wird.</p>`;
+  bindHead();
+  $('#q').oninput = e => { libQ = e.target.value; libList(); };
+  $('#add').onclick = () => editVoice(null);
+  libList();
+}
+
+function libList() {
+  const q = libQ.trim().toLowerCase();
+  const all = lib.voices;
+  const shown = q ? all.filter(v => q.split(/\s+/).every(w => hay(v).includes(w))) : all;
+  const ed = lib.ready;
+  $('#vl').innerHTML = shown.length ? shown.map(v => {
+    const i = all.indexOf(v), n = v.files.n, f = v.files.f;
+    const open = /ungekl|unklar|unknown/i.test(v.license || '');
+    return `<div class="clock voice">
+      <span class="dot on" style="visibility:hidden"></span>
+      <div class="name"><span class="ar" dir="rtl">${esc(v.name.ar)}</span> <small>· ${esc(v.name.de || v.name.en)}</small></div>
+      <div class="meta"><span>${esc(FLAGS[v.country] || v.country || '—')}</span>
+        <span>Azan ${n ? MIN(n[2]) + ' · ' + MB(n[0]) : '—'}</span>
+        <span>${f ? 'Fajr ' + MIN(f[2]) + ' · ' + MB(f[0]) : 'Fajr: gleicher Azan'}</span>
+        <span class="tag">${esc(v.id)}</span>${open ? '<span class="tag old">Lizenz ungeklärt</span>' : ''}</div>
+      <div class="acts">
+        <button class="pbtn ${playing === v.id ? 'on' : ''}" data-play="${esc(v.id)}">${playing === v.id ? STOP : PLAY} Azan</button>
+        ${f ? `<button class="pbtn ${playing === v.id + '_fajr' ? 'on' : ''}" data-play="${esc(v.id)}_fajr">${playing === v.id + '_fajr' ? STOP : PLAY} Fajr</button>` : ''}
+        ${ed ? `<button class="icon-btn mv" data-mv="${i}:-1" ${q || i === 0 ? 'disabled' : ''} title="Nach oben" aria-label="Nach oben">${UP}</button>
+        <button class="icon-btn mv" data-mv="${i}:1" ${q || i === all.length - 1 ? 'disabled' : ''} title="Nach unten" aria-label="Nach unten">${DOWN}</button>
+        <button class="icon-btn mv" data-edit="${esc(v.id)}" title="Bearbeiten" aria-label="Bearbeiten">${EDIT}</button>
+        <button class="icon-btn" data-delv="${esc(v.id)}" title="Löschen" aria-label="Löschen">${TRASH}</button>` : ''}
+      </div></div>`;
+  }).join('') : `<div class="empty">${q ? 'Keine Stimme gefunden.' : 'Noch keine Stimme in der Bibliothek.'}</div>`;
+  document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playLib(b.dataset.play));
+  document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editVoice(lib.voices.find(v => v.id === b.dataset.edit)));
+  document.querySelectorAll('[data-delv]').forEach(b => b.onclick = async () => {
+    const v = lib.voices.find(x => x.id === b.dataset.delv);
+    if (!confirm(`„${v.name.de || v.name.en}“ aus der Bibliothek löschen?\nDie Datei verschwindet von GitHub Pages. Uhren, die diese Stimme schon haben, behalten sie.`)) return;
+    try { await call('/admin/api/library/delete', { id: v.id }); toast('Gelöscht'); loadLib(); } catch (e) { toast('Löschen fehlgeschlagen'); }
+  });
+  document.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => {
+    const [i, d] = b.dataset.mv.split(':').map(Number);
+    const ids = lib.voices.map(v => v.id);
+    [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
+    lib.voices = ids.map(id => lib.voices.find(v => v.id === id)); libList();
+    try { await call('/admin/api/library/order', { ids }); } catch (e) { toast('Reihenfolge nicht gespeichert'); loadLib(); }
+  });
+}
+
+function playLib(key) {
+  if (player) { player.pause(); player = null; }
+  if (playing === key) { playing = ''; libList(); return; }
+  playing = key;
+  player = new Audio(lib.base + key + '.mp3?' + Date.now());
+  const end = () => { if (playing === key) { playing = ''; libList(); } };
+  player.onended = end; player.onerror = () => { end(); toast('Datei noch nicht online'); };
+  player.play().catch(end);
+  libList();
+}
+
+// ---------- Komprimieren im Browser: Mono, 22,05 kHz, Lautstärke angleichen, Stille weg, MP3 mit lamejs
+let lameReady = null;
+function loadLame() {
+  lameReady = lameReady || new Promise((ok, bad) => { const s = document.createElement('script'); s.src = '/lame.js'; s.onload = ok; s.onerror = bad; document.head.appendChild(s); });
+  return lameReady;
+}
+async function compress(buf, opt, progress) {
+  await loadLame();
+  const RATE = 22050;
+  const ab = await new OfflineAudioContext(1, 1, RATE).decodeAudioData(buf.slice(0));
+  let x;
+  if (ab.sampleRate === RATE) {
+    x = new Float32Array(ab.length);
+    for (let c = 0; c < ab.numberOfChannels; c++) { const d = ab.getChannelData(c); for (let i = 0; i < d.length; i++) x[i] += d[i] / ab.numberOfChannels; }
+  } else {
+    const oc = new OfflineAudioContext(1, Math.ceil(ab.duration * RATE), RATE);
+    const src = oc.createBufferSource(); src.buffer = ab; src.connect(oc.destination); src.start();
+    x = (await oc.startRendering()).getChannelData(0);
+  }
+  if (opt.trim) { // Stille am Anfang und Ende (unter -50 dB), 0,1 s Rand bleibt
+    const thr = 0.00316, pad = RATE / 10;
+    let a = 0, b = x.length - 1;
+    while (a < b && Math.abs(x[a]) < thr) a++;
+    while (b > a && Math.abs(x[b]) < thr) b--;
+    x = x.slice(Math.max(0, a - pad), Math.min(x.length, b + pad));
+  }
+  if (opt.norm) { // Lautheit wie bei den anderen Stimmen: leise Stellen nicht mitzählen, Spitzen unter -0,5 dB
+    const win = Math.round(RATE * 0.4), pw = [];
+    let peak = 0;
+    for (let i = 0; i < x.length; i++) if (Math.abs(x[i]) > peak) peak = Math.abs(x[i]);
+    for (let i = 0; i + win <= x.length; i += win / 2) { let s = 0; for (let j = i; j < i + win; j++) s += x[j] * x[j]; pw.push(s / win); }
+    let g1 = pw.filter(p => p > 1e-7);
+    const m1 = g1.reduce((s, p) => s + p, 0) / (g1.length || 1);
+    g1 = g1.filter(p => p > m1 * 0.1);
+    const loud = 10 * Math.log10(g1.reduce((s, p) => s + p, 0) / (g1.length || 1) || 1e-9);
+    let gain = Math.pow(10, (-17 - loud) / 20);
+    if (peak * gain > 0.944) gain = 0.944 / peak;
+    for (let i = 0; i < x.length; i++) x[i] *= gain;
+  }
+  const enc = new lamejs.Mp3Encoder(1, RATE, opt.kbps), out = [], BLK = 1152 * 16;
+  const pcm = new Int16Array(BLK);
+  for (let i = 0; i < x.length; i += BLK) {
+    const n = Math.min(BLK, x.length - i);
+    for (let j = 0; j < n; j++) { const v = Math.max(-1, Math.min(1, x[i + j])); pcm[j] = v < 0 ? v * 32768 : v * 32767; }
+    const o = enc.encodeBuffer(n === BLK ? pcm : pcm.subarray(0, n));
+    if (o.length) out.push(o);
+    if ((i / BLK) % 8 === 0) { progress(Math.round(100 * i / x.length)); await new Promise(r => setTimeout(r)); }
+  }
+  out.push(enc.flush());
+  const bytes = new Uint8Array(out.reduce((n, o) => n + o.length, 0));
+  let p = 0;
+  for (const o of out) { bytes.set(new Uint8Array(o.buffer, o.byteOffset, o.length), p); p += o.length; }
+  return { bytes, dur: x.length / RATE };
+}
+async function sha256hex(bytes) { return [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join(''); }
+function b64(bytes) { let s = ''; for (let i = 0; i < bytes.length; i += 32768) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768)); return btoa(s); }
+async function uploadBlob(bytes) {
+  const r = await fetch('/admin/api/library/blob', { method: 'POST', headers: { authorization: 'Bearer ' + pass, 'content-type': 'application/json' }, body: '{"encoding":"base64","content":"' + b64(bytes) + '"}' });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok || !d.sha) throw new Error(d.error || 'Hochladen fehlgeschlagen');
+  return d.sha;
+}
+const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24);
+
+// ---------- Bearbeiten / neu anlegen
+function editVoice(v) {
+  const isNew = !v;
+  v = v || { id: '', name: {}, files: {} };
+  const slots = { n: { src: null, out: null, busy: false, url: '' }, f: { src: null, out: null, busy: false, url: '', drop: false } };
+  const bg = document.createElement('div');
+  bg.className = 'sheet-bg';
+  bg.innerHTML = `<form class="sheet" id="ed" autocomplete="off">
+    <h2>${isNew ? 'Neue Stimme' : 'Stimme bearbeiten'}</h2>
+    <label>Name auf Arabisch *</label><input class="ar-in" name="ar" required value="${esc(v.name.ar || '')}" dir="rtl">
+    <div class="grid2">
+      <div><label>Name auf Deutsch *</label><input name="de" required value="${esc(v.name.de || '')}"></div>
+      <div><label>Name auf Englisch *</label><input name="en" required value="${esc(v.name.en || '')}"></div>
+      <div><label>Name auf Türkisch</label><input name="tr" value="${esc(v.name.tr || '')}" placeholder="sonst wie Englisch"></div>
+      <div><label>Land (zwei Buchstaben, z. B. EG)</label><input name="country" maxlength="2" value="${esc(v.country || '')}"></div>
+      <div><label>Kennung (Dateiname) ${isNew ? '*' : ''}</label><input name="id" ${isNew ? 'required' : 'readonly'} pattern="[a-z0-9_]{1,24}" value="${esc(v.id)}" placeholder="z. B. abdulbasit"></div>
+      <div><label>Lizenz</label><input name="license" value="${esc(v.license || '')}" placeholder="z. B. CC BY 4.0 oder ungeklärt"></div>
+    </div>
+    <label>Quelle (Link)</label><input name="source" value="${esc(v.source || '')}">
+    <div class="grid2">
+      <div><label>Komprimieren auf</label><select name="kbps">
+        <option value="32" selected>32 kbit/s – Standard, am kleinsten</option>
+        <option value="48">48 kbit/s – bessere Qualität</option><option value="64">64 kbit/s – beste Qualität</option></select></div>
+      <div style="padding-top:20px"><label class="check"><input type="checkbox" name="norm" checked> Lautstärke angleichen</label>
+        <label class="check"><input type="checkbox" name="trim" checked> Stille am Anfang und Ende weg</label></div>
+    </div>
+    ${['n', 'f'].map(k => `<div class="slot" data-slot="${k}">
+      <h3>${k === 'n' ? 'Azan (alle Gebete) *' : 'Fajr-Azan (freiwillig)'}</h3>
+      <p class="st" id="st-${k}"></p>
+      <div class="row">
+        <button type="button" class="ghost" data-pick="${k}">MP3 wählen …</button>
+        ${!isNew && v.files[k] ? `<button type="button" class="ghost" data-re="${k}">Online-Datei neu komprimieren</button>` : ''}
+        ${k === 'f' && !isNew && v.files.f ? '<button type="button" class="ghost" data-drop="f">Fajr entfernen</button>' : ''}
+        <input type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac" data-file="${k}" hidden>
+      </div><audio controls hidden id="au-${k}"></audio></div>`).join('')}
+    <div class="foot"><p class="err" id="ederr"></p><button type="button" class="ghost" id="cancel">Abbrechen</button><button class="btn" id="save">Speichern</button></div>
+  </form>`;
+  document.body.appendChild(bg);
+  const F = $('#ed');
+  const opt = () => ({ kbps: Number(F.kbps.value), norm: F.norm.checked, trim: F.trim.checked });
+  const status = k => {
+    const s = slots[k], el = $('#st-' + k), au = $('#au-' + k), cur = v.files[k];
+    if (s.busy) el.textContent = s.busy;
+    else if (s.out) el.innerHTML = `<b>Neu, noch nicht gespeichert:</b> ${MIN(s.out.dur)} · ${MB(s.src.byteLength)} → ${MB(s.out.bytes.length)} (${Math.round(100 - 100 * s.out.bytes.length / s.src.byteLength)} % kleiner)`;
+    else if (k === 'f' && s.drop) el.innerHTML = '<b>Wird entfernt:</b> zu Fajr spielt dann der normale Azan.';
+    else el.textContent = cur ? `Online: ${MIN(cur[2])} · ${MB(cur[0])}` : (k === 'n' ? 'Noch keine Datei.' : 'Keine eigene Fajr-Fassung – zu Fajr spielt der normale Azan.');
+    if (s.out) { if (!s.url) s.url = URL.createObjectURL(new Blob([s.out.bytes], { type: 'audio/mpeg' })); au.src = s.url; au.hidden = false; }
+    else { au.hidden = true; au.removeAttribute('src'); }
+  };
+  async function run(k) {
+    const s = slots[k];
+    if (!s.src) return;
+    if (s.url) { URL.revokeObjectURL(s.url); s.url = ''; }
+    s.out = null; s.drop = false; s.busy = 'Komprimiere … 0 %'; status(k);
+    try { s.out = await compress(s.src, opt(), p => { s.busy = `Komprimiere … ${p} %`; status(k); }); }
+    catch (e) { s.src = null; toast('Datei lässt sich nicht lesen'); }
+    s.busy = false; status(k);
+  }
+  F.querySelectorAll('[data-pick]').forEach(b => b.onclick = () => F.querySelector(`[data-file="${b.dataset.pick}"]`).click());
+  F.querySelectorAll('[data-file]').forEach(inp => inp.onchange = async () => {
+    const file = inp.files[0]; if (!file) return;
+    if (file.size > 60 * 1048576) { toast('Datei zu groß (über 60 MB)'); return; }
+    slots[inp.dataset.file].src = await file.arrayBuffer(); inp.value = ''; run(inp.dataset.file);
+  });
+  F.querySelectorAll('[data-re]').forEach(b => b.onclick = async () => {
+    const k = b.dataset.re; slots[k].busy = 'Lade Online-Datei …'; status(k);
+    try { const r = await fetch(lib.base + v.id + (k === 'f' ? '_fajr' : '') + '.mp3?' + Date.now()); if (!r.ok) throw 0; slots[k].src = await r.arrayBuffer(); run(k); }
+    catch (e) { slots[k].busy = false; status(k); toast('Online-Datei nicht erreichbar'); }
+  });
+  F.querySelectorAll('[data-drop]').forEach(b => b.onclick = () => { const s = slots.f; s.src = null; s.out = null; s.drop = !s.drop; b.textContent = s.drop ? 'Fajr behalten' : 'Fajr entfernen'; status('f'); });
+  [F.kbps, F.norm, F.trim].forEach(el => el.onchange = () => { run('n'); run('f'); });
+  if (isNew) F.en.oninput = () => { if (!F.id.dataset.touched) F.id.value = slug(F.en.value); };
+  F.id.oninput = () => { F.id.dataset.touched = 1; };
+  const close = () => { for (const k in slots) if (slots[k].url) URL.revokeObjectURL(slots[k].url); bg.remove(); };
+  $('#cancel').onclick = () => { if (!slots.n.out && !slots.f.out || confirm('Änderungen verwerfen?')) close(); };
+  status('n'); status('f');
+  F.onsubmit = async e => {
+    e.preventDefault();
+    const err = t => { $('#ederr').textContent = t; };
+    if (slots.n.busy || slots.f.busy) return err('Bitte warten, bis das Komprimieren fertig ist.');
+    if (isNew && !slots.n.out) return err('Bitte die Azan-Datei wählen.');
+    const id = F.id.value.trim();
+    if (!/^[a-z0-9_]{1,24}$/.test(id) || ['custom', 'ramadan', 'upload'].includes(id)) return err('Kennung: nur a–z, 0–9 und _, höchstens 24 Zeichen.');
+    if (isNew && lib.voices.some(x => x.id === id)) return err('Diese Kennung gibt es schon.');
+    const btn = $('#save'); btn.disabled = true;
+    try {
+      const files = {};
+      for (const k of ['n', 'f']) {
+        const s = slots[k];
+        if (s.out) {
+          btn.textContent = 'Lade hoch …';
+          files[k] = { blob: await uploadBlob(s.out.bytes), size: s.out.bytes.length, sha: await sha256hex(s.out.bytes), dur: Math.round(s.out.dur) };
+        } else if (k === 'f' && s.drop) files.f = null;
+      }
+      btn.textContent = 'Speichere …';
+      const voice = { id, country: F.country.value, source: F.source.value, license: F.license.value, name: { ar: F.ar.value, de: F.de.value, en: F.en.value, tr: F.tr.value } };
+      const r = await fetch('/admin/api/library/save', { method: 'POST', headers: { authorization: 'Bearer ' + pass, 'content-type': 'application/json' }, body: JSON.stringify({ voice, files, isNew }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.error || 'Speichern fehlgeschlagen');
+      close(); toast('Gespeichert – in 1–2 Minuten online'); loadLib();
+    } catch (x) { err(x.message); btn.disabled = false; btn.textContent = 'Speichern'; }
+  };
 }
 
 if (pass) load().then(() => { timer = setInterval(load, 30000); }).catch(() => renderLogin()); else renderLogin();

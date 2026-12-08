@@ -31,6 +31,31 @@ Der private Schlüssel zum Unterschreiben liegt nur hier: `~/.config/azan-wecker
 **Sichere diese Datei**, zum Beispiel auf einem USB-Stick.
 Ohne sie nimmt keine Uhr mehr ein Update an, bis sie einmal per Kabel oder im WLAN neu geflasht wurde.
 
+## Azan-Bibliothek pflegen
+
+Im Bereich „Azan-Bibliothek“ legst du Stimmen an, ersetzt ihre Dateien, sortierst und löschst sie.
+Eine neue MP3 wird schon im Browser komprimiert: Mono, 22,05 kHz, 32 kbit/s (oder höher), Lautstärke angeglichen, Stille am Anfang und Ende entfernt.
+Jede Änderung landet als Commit auf dem Zweig `gh-pages` im Ordner `azans/` und ist nach 1–2 Minuten online.
+Die Liste für die Uhren (`library.json`) unterschreibt die Zentrale selbst; `tools/publish.sh` fasst `azans/` nicht mehr an.
+
+Einmalig zwei Geheimnisse hinterlegen (im Ordner `zentrale`):
+
+1. Auf GitHub unter Settings → Developer settings → Personal access tokens → Fine-grained tokens einen Token anlegen:
+   nur das Repository `adhan-wecker`, Berechtigung „Contents: Read and write“. Dann:
+
+   ```bash
+   npx wrangler secret put GITHUB_TOKEN
+   ```
+
+2. Den Schlüssel, mit dem die Uhren die Liste prüfen:
+
+   ```bash
+   npx wrangler secret put LIBRARY_KEY < ~/.config/azan-wecker/library-key.pem
+   ```
+
+Ohne diese beiden zeigt die Zentrale die Bibliothek nur an.
+**Sichere auch `~/.config/azan-wecker/library-key.pem`**: Ohne ihn nimmt keine Uhr eine geänderte Liste an.
+
 ## Datenschutz
 
 Jede Uhr meldet nur ihren Namen, ihre Stadt, ihr Land, die Version, die Laufzeit und die WLAN-Signalstärke.
@@ -43,7 +68,7 @@ In der App lässt sich das unter Einstellungen → Gerät → „Mit der Zentral
 cd zentrale
 npm install
 npx wrangler d1 execute bilal-zentrale --local --file schema.sql
-echo 'ADMIN_PASSWORD=test' > .dev.vars
+echo 'ADMIN_PASSWORD=test' > .dev.vars   # für die Bibliothek zusätzlich GITHUB_TOKEN und LIBRARY_KEY
 npx wrangler dev
 ```
 

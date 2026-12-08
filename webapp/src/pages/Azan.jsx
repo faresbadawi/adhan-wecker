@@ -1,11 +1,11 @@
 // Azan-Benachrichtigung: Muezzin, Azan je Gebet mit Lautstärke und Probehören, Test mit Anzeige auf der Uhr
 import { useEffect, useRef, useState } from 'react';
-import { IonPage, IonContent, IonList, IonItem, IonLabel, IonToggle, IonIcon, IonButton, IonRange, IonSpinner, IonSelect, IonSelectOption, IonSegment, IonSegmentButton } from '@ionic/react';
+import { IonPage, IonContent, IonList, IonItem, IonLabel, IonToggle, IonIcon, IonButton, IonRange, IonSpinner, IonSelect, IonSelectOption, IonSegment, IonSegmentButton, IonSearchbar } from '@ionic/react';
 import { play, stop, checkmark, cloudDownloadOutline, volumeLowOutline, volumeHighOutline, removeOutline, addOutline, cloudUploadOutline, trashOutline, addCircleOutline, moonOutline, chevronDown, chevronUp } from 'ionicons/icons';
 import { Bar, BigTitle } from '../components/Header.jsx';
 import Section from '../components/Section.jsx';
 import Svg from '../components/Svg.jsx';
-import { t } from '../lib/i18n.js';
+import { t, lang } from '../lib/i18n.js';
 import { PRAYER_ICON } from '../lib/icons.js';
 import { PRAYERS } from '../lib/constants.js';
 import { useApp, api, save, toast, toMin, two, mb, confirmBox, refreshStatus } from '../lib/store.js';
@@ -200,6 +200,13 @@ const ownSub = (o, slot, where) => (o.busy && o.busy.slot === slot ? o.busy.text
 
 // Muezzin der Uhr: die Bibliothek (GitHub Pages) und der eigene Azan in einer Liste. Auf der Uhr liegt nur die
 // gewählte Stimme; eine andere lädt die Uhr beim Antippen selbst herunter und ersetzt damit die alte.
+// Suche in der Stimmenliste: Namen in allen Sprachen, Land, Kennung; Arabisch ohne Hamza-/Ta-marbuta-Unterschiede
+const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f\u064b-\u065f]/g, '')
+  .replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي');
+function countryName(code) {
+  try { return code ? new Intl.DisplayNames([lang()], { type: 'region' }).of(code) : ''; } catch (e) { return code || ''; }
+}
+
 function Voices({ voices, setVoices, playOn }) {
   const o = useOwn(voices, setVoices);
   const [lib, setLib] = useState(null); // { voices, online }
@@ -213,6 +220,10 @@ function Voices({ voices, setVoices, playOn }) {
   const ids = [...voices.list.filter(id => id !== 'custom'), ...((lib && lib.voices) || []).map(v => v.id).filter(id => !voices.list.includes(id))];
   const hasOwn = o.own.normal > 0 || o.own.fajr > 0;
   const loading = job && job.state === 'loading';
+  const [q, setQ] = useState('');
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const hay = id => { const v = inLib(id); return norm([id, voiceName(id), ...Object.values((v && v.name) || {}), v && v.country, v && countryName(v.country)].join(' ')); };
+  const shown = words.length ? ids.filter(id => words.every(w => hay(id).includes(w))) : ids;
 
   // Läuft auf der Uhr schon ein Download (z. B. von einem anderen Handy)? Dann den Fortschritt zeigen
   useEffect(() => { api('/api/azan/install').then(r => r.data && r.data.state === 'loading' && setJob(r.data)).catch(() => {}); }, []);
@@ -259,14 +270,17 @@ function Voices({ voices, setVoices, playOn }) {
     if (job && job.id === id && job.state === 'loading') return t('lib_loading').replace('{p}', job.progress || 0);
     const v = inLib(id);
     const same = v && !v.files.f ? ' · ' + t('lib_same_fajr') : ''; // keine eigene Fajr-Fassung
-    if (onClock(id)) return lib && lib.voices.length ? t('lib_on_clock') + same : '';
-    return v ? t('lib_get').replace('{mb}', mb(libBytes(v))) + same : '';
+    const land = v && v.country ? countryName(v.country) + ' · ' : '';
+    if (onClock(id)) return lib && lib.voices.length ? land + t('lib_on_clock') + same : '';
+    return v ? land + t('lib_get').replace('{mb}', mb(libBytes(v))) + same : '';
   }
   const hasFajr = id => (inLib(id) ? !!inLib(id).files.f : onClock(id));
   return (
     <Section title={t('azan_voice')} hint={t('azan_lib_hint')}>
+      {ids.length > 6 && <IonSearchbar className="voice-search" value={q} onIonInput={e => setQ(e.detail.value || '')} placeholder={t('lib_search').replace('{n}', ids.length)} debounce={0} />}
       <IonList inset>
-        {ids.map(id => (
+        {words.length > 0 && !shown.length && <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>{t('lib_none')}</p></IonLabel></IonItem>}
+        {shown.map(id => (
           <IonItem key={id} button detail={false} disabled={loading && job.id !== id} onClick={() => choose(id)}>
             <IonIcon slot="start" icon={onClock(id) || (job && job.id === id && loading) ? checkmark : cloudDownloadOutline}
               className={'check' + (id === voices.selected || !onClock(id) ? '' : ' hidden')} />

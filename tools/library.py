@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Azan-Bibliothek pflegen: Stimmen aufnehmen und die signierte Liste für die Uhren erzeugen.
+"""Hinweis: Die Bibliothek auf GitHub Pages pflegst du jetzt in der Zentrale (Bereich „Azan-Bibliothek“).
+Dieses Skript bereitet nur noch Dateien in muezzins/ vor (z. B. die Werks-Stimmen); tools/publish.sh lädt azans/ nicht mehr hoch.
+
+Azan-Bibliothek pflegen: Stimmen aufnehmen und die signierte Liste für die Uhren erzeugen.
 
 Die Stimmen liegen in muezzins/ als <id>.mp3 und optional <id>_fajr.mp3. Ihre Angaben (Namen, Land, Quelle,
 Lizenz) stehen in muezzins/voices.json. GitHub Pages veröffentlicht den Ordner unter
