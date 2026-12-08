@@ -22,314 +22,2159 @@
     "license": "ungeklärt (war schon im Projekt)"
   },
   {
-    "id": "sabah_fakhri",
+    "id": "p93_ali_ibn_ahmad_mala_1",
     "name": {
-      "ar": "صباح فخري",
-      "de": "Sabah Fakhri",
-      "en": "Sabah Fakhri",
-      "tr": "Sabah Fahri"
-    },
-    "country": "SY",
-    "source": "https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3",
-    "license": "Gemeinfrei (Wikimedia Commons)"
-  },
-  {
-    "id": "aaqib_azeez",
-    "name": {
-      "ar": "عاقب عزيز",
-      "de": "Aaqib Azeez",
-      "en": "Aaqib Azeez",
-      "tr": "Aaqib Azeez"
-    },
-    "source": "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",
-    "license": "CC0 (Wikimedia Commons)"
-  },
-  {
-    "id": "asim_javed",
-    "name": {
-      "ar": "عاصم جاويد",
-      "de": "Asim Javed",
-      "en": "Asim Javed",
-      "tr": "Asım Cavid"
-    },
-    "country": "GB",
-    "source": "https://archive.org/details/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed",
-    "license": "CC0 (archive.org)"
-  },
-  {
-    "id": "doha",
-    "name": {
-      "ar": "مسجد في الدوحة (قطر)",
-      "de": "Moschee in Doha (Katar)",
-      "en": "Mosque in Doha (Qatar)",
-      "tr": "Doha'da bir cami (Katar)"
-    },
-    "country": "QA",
-    "source": "https://archive.org/details/adhan.recordings.from.doha.qatar",
-    "license": "Public Domain Mark (archive.org)"
-  },
-  {
-    "id": "al_ain",
-    "name": {
-      "ar": "مسجد في العين (الإمارات)",
-      "de": "Moschee in Al Ain (VAE)",
-      "en": "Mosque in Al Ain (UAE)",
-      "tr": "El Ayn'da bir cami (BAE)"
-    },
-    "country": "AE",
-    "source": "https://freesound.org/people/Agim/sounds/417865/",
-    "license": "CC0, Agim (Freesound)"
-  },
-  {
-    "id": "abu_dhabi",
-    "name": {
-      "ar": "مسجد في أبوظبي (الإمارات)",
-      "de": "Moschee in Abu Dhabi (VAE)",
-      "en": "Mosque in Abu Dhabi (UAE)",
-      "tr": "Abu Dabi'de bir cami (BAE)"
-    },
-    "country": "AE",
-    "source": "https://freesound.org/people/nikitralala/sounds/331438/",
-    "license": "CC0, nikitralala (Freesound)"
-  },
-  {
-    "id": "diafarabe",
-    "name": {
-      "ar": "مؤذن في ديافارابي (مالي)",
-      "de": "Muezzin in Diafarabé (Mali), ohne Lautsprecher",
-      "en": "Muezzin in Diafarabé (Mali), unamplified",
-      "tr": "Diafarabé'de bir müezzin (Mali), hoparlörsüz"
-    },
-    "country": "ML",
-    "source": "https://freesound.org/people/felix.blume/sounds/133832/",
-    "license": "CC0, felix.blume (Freesound)"
-  },
-  {
-    "id": "azemour",
-    "name": {
-      "ar": "مسجد في أزمور (المغرب)",
-      "de": "Moschee in Azemmour (Marokko)",
-      "en": "Mosque in Azemmour (Morocco)",
-      "tr": "Azemmur'da bir cami (Fas)"
-    },
-    "country": "MA",
-    "source": "https://freesound.org/people/Gvido/sounds/36997/",
-    "license": "CC BY 3.0, Gvido (Freesound)"
-  },
-  {
-    "id": "aroumd",
-    "name": {
-      "ar": "مسجد في أرومد (المغرب)",
-      "de": "Moschee in Aroumd (Marokko)",
-      "en": "Mosque in Aroumd (Morocco)",
-      "tr": "Arumd'da bir cami (Fas)"
-    },
-    "country": "MA",
-    "source": "https://freesound.org/people/iainmccurdy/sounds/807484/",
-    "license": "CC BY 4.0, Iain McCurdy (Freesound)"
-  },
-  {
-    "id": "hamtramck",
-    "name": {
-      "ar": "مسجد في هامترامك (الولايات المتحدة)",
-      "de": "Moschee in Hamtramck (USA)",
-      "en": "Mosque in Hamtramck (USA)",
-      "tr": "Hamtramck'te bir cami (ABD)"
-    },
-    "country": "US",
-    "source": "https://freesound.org/people/RJStefanski/sounds/255231/",
-    "license": "CC BY 3.0, R.J. Stefanski (Freesound)"
-  },
-  {
-    "id": "leh",
-    "name": {
-      "ar": "مسجد في ليه، لداخ (الهند)",
-      "de": "Moschee in Leh, Ladakh (Indien)",
-      "en": "Mosque in Leh, Ladakh (India)",
-      "tr": "Leh'te bir cami, Ladakh (Hindistan)"
-    },
-    "country": "IN",
-    "source": "https://freesound.org/people/snotch/sounds/73206/",
-    "license": "CC BY 4.0, snotch (Freesound)"
-  },
-  {
-    "id": "abdulbasit",
-    "name": {
-      "ar": "عبد الباسط عبد الصمد",
-      "de": "Abdul Basit Abdus-Samad",
-      "en": "Abdul Basit Abdus-Samad",
-      "tr": "Abdülbasıt Abdüssamed"
-    },
-    "country": "EG",
-    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
-    "license": "ungeklärt"
-  },
-  {
-    "id": "ahmed_naina",
-    "name": {
-      "ar": "أحمد نعينع",
-      "de": "Ahmed Naina",
-      "en": "Ahmed Naina",
-      "tr": "Ahmed Nuayna"
-    },
-    "country": "EG",
-    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
-    "license": "ungeklärt"
-  },
-  {
-    "id": "mohamed_refaat",
-    "name": {
-      "ar": "محمد رفعت",
-      "de": "Mohamed Refaat",
-      "en": "Mohamed Refaat",
-      "tr": "Muhammed Rifat"
-    },
-    "country": "EG",
-    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
-    "license": "ungeklärt"
-  },
-  {
-    "id": "minshawi",
-    "name": {
-      "ar": "محمد صديق المنشاوي",
-      "de": "Mohamed Siddiq al-Minshawi",
-      "en": "Mohamed Siddiq al-Minshawi",
-      "tr": "Muhammed Sıddık el-Minşavi"
-    },
-    "country": "EG",
-    "source": "https://github.com/abodehq/Athan-MP3",
-    "license": "ungeklärt"
-  },
-  {
-    "id": "harak",
-    "name": {
-      "ar": "عبد الناصر حركة",
-      "de": "Abdel Nasser Harak",
-      "en": "Abdel Nasser Harak",
-      "tr": "Abdünnasır Harak"
-    },
-    "country": "EG",
-    "source": "https://archive.org/details/adhan-from-egypt-abdulnasser-harak",
-    "license": "ungeklärt (Hochlader: Public Domain Mark)"
-  },
-  {
-    "id": "suraihi",
-    "name": {
-      "ar": "عبد المجيد السريحي (مسجد قباء)",
-      "de": "Abdulmajid Al-Suraihi (Quba-Moschee)",
-      "en": "Abdulmajid Al-Suraihi (Quba Mosque)",
-      "tr": "Abdülmecid es-Suraihi (Kuba Mescidi)"
+      "ar": "علي بن أحمد ملا",
+      "en": "Ali Ibn Ahmad Mala"
     },
     "country": "SA",
-    "source": "https://archive.org/details/zied_hadj_hassen1",
-    "license": "ungeklärt (Hochlader: Public Domain Mark)"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/093-ali-ibn-ahmad-mala-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "qatami",
+    "id": "p94_ali_ibn_ahmad_mala_2",
     "name": {
-      "ar": "ناصر القطامي",
-      "de": "Nasser Al-Qatami",
-      "en": "Nasser Al-Qatami",
-      "tr": "Nasır el-Katami"
+      "ar": "علي بن أحمد ملا",
+      "en": "Ali Ibn Ahmad Mala"
     },
     "country": "SA",
-    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
-    "license": "ungeklärt"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/094-ali-ibn-ahmad-mala-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "zahrani",
+    "id": "p95_ali_ibn_ahmad_mala_3",
     "name": {
-      "ar": "منصور الزهراني",
-      "de": "Mansour Az-Zahrani",
-      "en": "Mansour Az-Zahrani",
-      "tr": "Mansur ez-Zehrani"
+      "ar": "علي بن أحمد ملا",
+      "en": "Ali Ibn Ahmad Mala"
     },
     "country": "SA",
-    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
-    "license": "ungeklärt"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/095-ali-ibn-ahmad-mala-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "daghriri",
+    "id": "p96_ali_ibn_ahmad_mala_4",
     "name": {
-      "ar": "حمد الدغريري",
-      "de": "Hamad Al-Daghriri",
-      "en": "Hamad Al-Daghriri",
-      "tr": "Hamad ed-Dağriri"
+      "ar": "علي بن أحمد ملا",
+      "en": "Ali Ibn Ahmad Mala"
     },
     "country": "SA",
-    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
-    "license": "ungeklärt"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/096-ali-ibn-ahmad-mala-4.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "arkani",
+    "id": "p97_ali_ibn_ahmad_mala_5",
     "name": {
-      "ar": "إبراهيم الأركاني",
-      "de": "Ibrahim Al-Arkani",
-      "en": "Ibrahim Al-Arkani",
-      "tr": "İbrahim el-Erkani"
+      "ar": "علي بن أحمد ملا",
+      "en": "Ali Ibn Ahmad Mala"
     },
     "country": "SA",
-    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
-    "license": "ungeklärt"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/097-ali-ibn-ahmad-mala-5.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "hamathani",
+    "id": "p98_ali_ibn_ahmad_mala_6",
     "name": {
-      "ar": "ماجد الهمذاني",
-      "de": "Majed Al-Hamathani",
-      "en": "Majed Al-Hamathani",
-      "tr": "Macid el-Hemedani"
+      "ar": "علي بن أحمد ملا",
+      "en": "Ali Ibn Ahmad Mala"
     },
     "country": "SA",
-    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
-    "license": "ungeklärt"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/098-ali-ibn-ahmad-mala-6.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "hamdan_malki",
+    "id": "p101_assem_bukhrare",
     "name": {
-      "ar": "حمدان المالكي (مسجد الملك فهد، نجران)",
-      "de": "Hamdan Al-Malki (König-Fahd-Moschee, Nadschran)",
-      "en": "Hamdan Al-Malki (King Fahd Mosque, Najran)",
-      "tr": "Hamdan el-Maliki (Kral Fahd Camii, Necran)"
+      "ar": "عاصم بخراري",
+      "en": "Assem Bukhrare"
     },
     "country": "SA",
-    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
-    "license": "ungeklärt"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/101-assem-bukhrare.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "ghoriri",
+    "id": "p112_faruq_abdul_rahman",
     "name": {
-      "ar": "عبد الله الغريري (شقراء)",
-      "de": "Abdullah Al-Ghoriri (Schaqra)",
-      "en": "Abdullah Al-Ghoriri (Shaqra)",
-      "tr": "Abdullah el-Ğuriri (Şakra)"
+      "ar": "فاروق عبدالرحمن حضراوي",
+      "en": "Faruq Abdul Rahman Hadrawe"
     },
     "country": "SA",
-    "source": "https://archive.org/details/abdullah-alghoriri-shaqra",
-    "license": "ungeklärt (Hochlader: Public Domain Mark)"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/112-faruq-abdul-rahman-hadrawe.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "makkah",
+    "id": "p180_muhammad_khaleel_ra",
     "name": {
-      "ar": "المسجد الحرام (مكة المكرمة)",
-      "de": "Masjid al-Haram (Mekka)",
-      "en": "Masjid al-Haram (Makkah)",
-      "tr": "Mescid-i Haram (Mekke)"
+      "ar": "محمد خليل رمل",
+      "en": "Muhammad Khaleel Raml"
     },
     "country": "SA",
-    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net); Fajr: https://archive.org/details/28MayFajrAdhanMakkah",
-    "license": "ungeklärt (Fajr, Hochlader: CC0)"
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/180-muhammad-khaleel-raml.mp3",
+    "license": "ungeklärt (prayertime.live)"
   },
   {
-    "id": "suhaib_hani",
+    "id": "p185_muhammad_ramadan_sa",
     "name": {
-      "ar": "صهيب هاني (فلسطين)",
-      "de": "Suhaib Hani (Palästina)",
-      "en": "Suhaib Hani (Palestine)",
-      "tr": "Suheyb Hani (Filistin)"
+      "ar": "محمد رمضان سعد",
+      "en": "Muhammad Ramadan Saad"
+    },
+    "country": "SA",
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/185-muhammad-ramadan-saad.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p200_nayf_fedah",
+    "name": {
+      "ar": "نايف فداح",
+      "en": "Nayf Fedah"
+    },
+    "country": "SA",
+    "place": {
+      "ar": "المسجد الحرام، مكة المكرمة",
+      "en": "Al-Masjid al-Haram, Mecca",
+      "de": "Heilige Moschee, Mekka"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/200-nayf-fedah.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p31_adhan_al_haram_al_ma",
+    "name": {
+      "ar": "أذان الحرم المدني",
+      "en": "The Prophet’s Mosque, Medina",
+      "de": "Prophetenmoschee, Medina"
+    },
+    "country": "SA",
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/031-adhan-al-haram-al-madani-1.mp3 + https://prayertime.live/audio/adhan/037-adhan-fajr-al-haram-al-madani.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p32_adhan_al_haram_al_ma",
+    "name": {
+      "ar": "أذان الحرم المدني",
+      "en": "The Prophet’s Mosque, Medina",
+      "de": "Prophetenmoschee, Medina"
+    },
+    "country": "SA",
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/032-adhan-al-haram-al-madani-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p30_adhan_al_aqsa",
+    "name": {
+      "ar": "أذان المسجد الأقصى",
+      "en": "Al-Aqsa Mosque, Jerusalem",
+      "de": "Al-Aqsa-Moschee, Jerusalem"
     },
     "country": "PS",
-    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
-    "license": "ungeklärt"
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/030-adhan-al-aqsa.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p191_najee_qazaz",
+    "name": {
+      "ar": "ناجي قزاز",
+      "en": "Najee Qazaz"
+    },
+    "country": "PS",
+    "place": {
+      "ar": "المسجد الأقصى، القدس",
+      "en": "Al-Aqsa Mosque, Jerusalem",
+      "de": "Al-Aqsa-Moschee, Jerusalem"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/191-najee-qazaz.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p201_nurdin_hamza_al_mag",
+    "name": {
+      "ar": "نور الدين حمزة المغربي",
+      "en": "NurDin Hamza Al Maghriby"
+    },
+    "country": "PS",
+    "place": {
+      "ar": "المسجد الأقصى، القدس",
+      "en": "Al-Aqsa Mosque, Jerusalem",
+      "de": "Al-Aqsa-Moschee, Jerusalem"
+    },
+    "h": 1,
+    "source": "https://prayertime.live/audio/adhan/201-nurdin-hamza-al-maghriby.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p1_abd_alrazaq_saleh",
+    "name": {
+      "ar": "عبد الرزاق صالح",
+      "en": "Abd Alrazaq Saleh"
+    },
+    "country": "LB",
+    "source": "https://prayertime.live/audio/adhan/001-abd-alrazaq-saleh.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p2_abdel_moneim_abdel_mo",
+    "name": {
+      "ar": "عبد المنعم عبد المبدي",
+      "en": "Abdel Moneim Abdel Mobdi"
+    },
+    "source": "https://prayertime.live/audio/adhan/002-abdel-moneim-abdel-mobdi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p3_abdu_al_karem_jabare",
+    "name": {
+      "ar": "عبد الكريم جابري",
+      "en": "Abdu Al Karem Jabare"
+    },
+    "source": "https://prayertime.live/audio/adhan/003-abdu-al-karem-jabare.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p4_abdul_majid_al_surehi",
+    "name": {
+      "ar": "عبدالمجيد السريحي",
+      "en": "Abdul Majid Al Surehi"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/004-abdul-majid-al-surehi-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p5_abdul_majid_al_surehi",
+    "name": {
+      "ar": "عبدالمجيد السريحي",
+      "en": "Abdul Majid Al Surehi"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/005-abdul-majid-al-surehi-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p6_abdul_majid_al_surehi",
+    "name": {
+      "ar": "عبدالمجيد السريحي",
+      "en": "Abdul Majid Al Surehi"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/006-abdul-majid-al-surehi-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p7_abdul_rahman_al_arake",
+    "name": {
+      "ar": "عبدالرحمن العراقي",
+      "en": "Abdul Rahman Al Arake"
+    },
+    "country": "IQ",
+    "source": "https://prayertime.live/audio/adhan/007-abdul-rahman-al-arake-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p8_abdul_rahman_al_arake",
+    "name": {
+      "ar": "عبدالرحمن العراقي",
+      "en": "Abdul Rahman Al Arake"
+    },
+    "country": "IQ",
+    "source": "https://prayertime.live/audio/adhan/008-abdul-rahman-al-arake-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p9_abdul_rahman_al_arake",
+    "name": {
+      "ar": "عبدالرحمن العراقي",
+      "en": "Abdul Rahman Al Arake"
+    },
+    "country": "IQ",
+    "source": "https://prayertime.live/audio/adhan/009-abdul-rahman-al-arake-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p10_abdul_rahman_kassab",
+    "name": {
+      "ar": "عبدالرحمن كساب",
+      "en": "Abdul Rahman Kassab"
+    },
+    "source": "https://prayertime.live/audio/adhan/010-abdul-rahman-kassab-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p11_abdul_rahman_kassab",
+    "name": {
+      "ar": "عبدالرحمن كساب",
+      "en": "Abdul Rahman Kassab"
+    },
+    "source": "https://prayertime.live/audio/adhan/011-abdul-rahman-kassab-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p12_abdul_rahman_majde",
+    "name": {
+      "ar": "عبدالرحمن ماجد",
+      "en": "Abdul Rahman Majde"
+    },
+    "source": "https://prayertime.live/audio/adhan/012-abdul-rahman-majde.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p13_abdul_wali_al_arkani",
+    "name": {
+      "ar": "عبدالولي الأركاني",
+      "en": "Abdul Wali Al Arkani"
+    },
+    "source": "https://prayertime.live/audio/adhan/013-abdul-wali-al-arkani.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p14_abdulah_al_dahbe",
+    "name": {
+      "ar": "عبدالله الذهبي",
+      "en": "Abdulah Al Dahbe"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/014-abdulah-al-dahbe.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p15_abdulah_al_maknawe",
+    "name": {
+      "ar": "عبدالله المكناوي",
+      "en": "Abdulah Al Maknawe"
+    },
+    "source": "https://prayertime.live/audio/adhan/015-abdulah-al-maknawe.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p16_abdulah_al_sabaawe",
+    "name": {
+      "ar": "عبدالله الصباوي",
+      "en": "Abdulah Al Sabaawe"
+    },
+    "source": "https://prayertime.live/audio/adhan/016-abdulah-al-sabaawe.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p17_abdulbasit_abdusamad",
+    "name": {
+      "ar": "عبد الباسط عبد الصمد",
+      "en": "Abdulbasit Abdusamad"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/017-abdulbasit-abdusamad-1.mp3 + https://prayertime.live/audio/adhan/022-abdulbasit-abdusamad-6-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p18_abdulbasit_abdusamad",
+    "name": {
+      "ar": "عبد الباسط عبد الصمد",
+      "en": "Abdulbasit Abdusamad"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/018-abdulbasit-abdusamad-2.mp3 + https://prayertime.live/audio/adhan/023-abdulbasit-abdusamad-7-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p19_abdulbasit_abdusamad",
+    "name": {
+      "ar": "عبد الباسط عبد الصمد",
+      "en": "Abdulbasit Abdusamad"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/019-abdulbasit-abdusamad-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p20_abdulbasit_abdusamad",
+    "name": {
+      "ar": "عبد الباسط عبد الصمد",
+      "en": "Abdulbasit Abdusamad"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/020-abdulbasit-abdusamad-4.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p21_abdulbasit_abdusamad",
+    "name": {
+      "ar": "عبد الباسط عبد الصمد",
+      "en": "Abdulbasit Abdusamad"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/021-abdulbasit-abdusamad-5.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p24_abul_ainain_shuaisha",
+    "name": {
+      "ar": "أبو العينين شعيشع",
+      "en": "Abul Ainain Shuaisha"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/024-abul-ainain-shuaisha.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p25_aby_yasser_al_jazair",
+    "name": {
+      "ar": "أبو ياسر الجزائري",
+      "en": "Aby Yasser Al Jazaire"
+    },
+    "country": "DZ",
+    "source": "https://prayertime.live/audio/adhan/025-aby-yasser-al-jazaire.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p26_adal_malek_abdulah_a",
+    "name": {
+      "ar": "عادل مالك عبدالله المصري",
+      "en": "Adal Malek Abdulah Al Massre"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/026-adal-malek-abdulah-al-massre.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p27_adam_abu_sakhra",
+    "name": {
+      "ar": "آدم أبو سخرة",
+      "en": "Adam Abu Sakhra"
+    },
+    "source": "https://prayertime.live/audio/adhan/027-adam-abu-sakhra.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p28_adham_al_sharqawe",
+    "name": {
+      "ar": "أدهم الشرقاوي",
+      "en": "Adham Al Sharqawe"
+    },
+    "source": "https://prayertime.live/audio/adhan/028-adham-al-sharqawe.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p62_ahmad_aamer_muhammad",
+    "name": {
+      "ar": "أحمد عامر محمد",
+      "en": "Ahmad Aamer Muhammad"
+    },
+    "source": "https://prayertime.live/audio/adhan/062-ahmad-aamer-muhammad.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p63_ahmad_al_aane",
+    "name": {
+      "ar": "أحمد العاني",
+      "en": "Ahmad Al Aane"
+    },
+    "source": "https://prayertime.live/audio/adhan/063-ahmad-al-aane.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p64_ahmad_al_amade_1",
+    "name": {
+      "ar": "أحمد العمادي",
+      "en": "Ahmad Al Amade"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/064-ahmad-al-amade-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p65_ahmad_al_amade_2",
+    "name": {
+      "ar": "أحمد العمادي",
+      "en": "Ahmad Al Amade"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/065-ahmad-al-amade-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p66_ahmad_al_batal",
+    "name": {
+      "ar": "أحمد البطل",
+      "en": "Ahmad Al Batal"
+    },
+    "source": "https://prayertime.live/audio/adhan/066-ahmad-al-batal.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p67_ahmad_al_harasses",
+    "name": {
+      "ar": "أحمد الحراسيس",
+      "en": "Ahmad Al Harasses"
+    },
+    "source": "https://prayertime.live/audio/adhan/067-ahmad-al-harasses.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p68_ahmad_al_nafees",
+    "name": {
+      "ar": "أحمد النفيس",
+      "en": "Ahmad Al Nafees"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/068-ahmad-al-nafees.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p69_ahmad_ali_1",
+    "name": {
+      "ar": "أحمد علي",
+      "en": "Ahmad Ali"
+    },
+    "source": "https://prayertime.live/audio/adhan/069-ahmad-ali-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p70_ahmad_ali_2",
+    "name": {
+      "ar": "أحمد علي",
+      "en": "Ahmad Ali"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/070-ahmad-ali-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p71_ahmad_ali_murtada",
+    "name": {
+      "ar": "أحمد علي مرتضى",
+      "en": "Ahmad Ali Murtada"
+    },
+    "source": "https://prayertime.live/audio/adhan/071-ahmad-ali-murtada.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p72_ahmad_fakhru",
+    "name": {
+      "ar": "أحمد فخرو",
+      "en": "Ahmad Fakhru"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/072-ahmad-fakhru.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p73_ahmad_nawaf_al_mejla",
+    "name": {
+      "ar": "أحمد نواف المجلد",
+      "en": "Ahmad Nawaf Al Mejlad"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/073-ahmad-nawaf-al-mejlad-1.mp3 + https://prayertime.live/audio/adhan/074-ahmad-nawaf-al-mejlad-2-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p76_ahmd_at_trablsy_1",
+    "name": {
+      "ar": "أحمد الطرابلسي",
+      "en": "Ahmd At-Trablsy"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/076-ahmd-at-trablsy-1.mp3 + https://prayertime.live/audio/adhan/075-ahmd-at-trablsy-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p77_ahmd_at_trablsy_2",
+    "name": {
+      "ar": "أحمد الطرابلسي",
+      "en": "Ahmd At-Trablsy"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/077-ahmd-at-trablsy-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p78_ahmd_at_trablsy_3",
+    "name": {
+      "ar": "أحمد الطرابلسي",
+      "en": "Ahmd At-Trablsy"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/078-ahmd-at-trablsy-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p79_ahmd_at_trablsy_4",
+    "name": {
+      "ar": "أحمد الطرابلسي",
+      "en": "Ahmd At-Trablsy"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/079-ahmd-at-trablsy-4.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p80_ahmed_al_haddad",
+    "name": {
+      "ar": "أحمد الحداد",
+      "en": "Ahmed Al-Haddad"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/080-ahmed-al-haddad.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p81_ahmed_el_kourdi",
+    "name": {
+      "ar": "أحمد الكردي",
+      "en": "Ahmed El Kourdi"
+    },
+    "source": "https://prayertime.live/audio/adhan/081-ahmed-el-kourdi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p82_ahmed_nuinaa_1",
+    "name": {
+      "ar": "أحمد نعينع",
+      "en": "Ahmed Nuinaa"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/082-ahmed-nuinaa-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p83_ahmed_nuinaa_2",
+    "name": {
+      "ar": "أحمد نعينع",
+      "en": "Ahmed Nuinaa"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/083-ahmed-nuinaa-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p84_akhdam_bnu_al_madane",
+    "name": {
+      "ar": "أخدام بن المداني",
+      "en": "Akhdam Bnu Al Madane"
+    },
+    "source": "https://prayertime.live/audio/adhan/084-akhdam-bnu-al-madane.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p85_al_ameen_muhammad_qa",
+    "name": {
+      "ar": "الأمين محمد قانيوح",
+      "en": "Al Ameen Muhammad Qanyouh"
+    },
+    "source": "https://prayertime.live/audio/adhan/085-al-ameen-muhammad-qanyouh.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p86_al_bahlul_abu_arqub",
+    "name": {
+      "ar": "البهلول أبو عرقوب",
+      "en": "Al Bahlul Abu Arqub"
+    },
+    "source": "https://prayertime.live/audio/adhan/086-al-bahlul-abu-arqub-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p87_al_bahlul_abu_arqub",
+    "name": {
+      "ar": "البهلول أبو عرقوب",
+      "en": "Al Bahlul Abu Arqub"
+    },
+    "source": "https://prayertime.live/audio/adhan/087-al-bahlul-abu-arqub-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p88_al_duqale_muhammad_a",
+    "name": {
+      "ar": "الدقالي محمد العلام",
+      "en": "Al Duqale Muhammad Al Alam"
+    },
+    "source": "https://prayertime.live/audio/adhan/088-al-duqale-muhammad-al-alam.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p89_al_saed_metwale_al_a",
+    "name": {
+      "ar": "السيد متولي الآل",
+      "en": "Al Saed Metwale AL Aal"
+    },
+    "source": "https://prayertime.live/audio/adhan/089-al-saed-metwale-al-aal.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p90_al_sayed_muslim",
+    "name": {
+      "ar": "السيد مسلم",
+      "en": "Al Sayed Muslim"
+    },
+    "source": "https://prayertime.live/audio/adhan/090-al-sayed-muslim.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p91_ali_hassan_abd_al_kh",
+    "name": {
+      "ar": "علي حسن عبد الخالق",
+      "en": "Ali Hassan Abd Al Khaliq"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/091-ali-hassan-abd-al-khaliq.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p92_ali_ibn_ahmad_mala",
+    "name": {
+      "ar": "علي بن أحمد ملا",
+      "en": "Ali Ibn Ahmad Mala"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/092-ali-ibn-ahmad-mala.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p99_ali_ibn_ahmad_mala",
+    "name": {
+      "ar": "Ali Ibn Ahmad Mala",
+      "en": "Ali Ibn Ahmad Mala"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/099-ali-ibn-ahmad-mala.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p100_anuar_duman",
+    "name": {
+      "ar": "أنوار دومان",
+      "en": "Anuar Duman"
+    },
+    "country": "TR",
+    "source": "https://prayertime.live/audio/adhan/100-anuar-duman.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p103_badee_jadu_1",
+    "name": {
+      "ar": "بديع جادو",
+      "en": "Badee Jadu"
+    },
+    "source": "https://prayertime.live/audio/adhan/103-badee-jadu-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p104_badee_jadu_2",
+    "name": {
+      "ar": "بديع جادو",
+      "en": "Badee Jadu"
+    },
+    "source": "https://prayertime.live/audio/adhan/104-badee-jadu-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p105_badee_jadu_3",
+    "name": {
+      "ar": "بديع جادو",
+      "en": "Badee Jadu"
+    },
+    "source": "https://prayertime.live/audio/adhan/105-badee-jadu-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p106_balbasher_abdel_qad",
+    "name": {
+      "ar": "بلباشر عبد القادر",
+      "en": "BalBaSher Abdel Qadir"
+    },
+    "source": "https://prayertime.live/audio/adhan/106-balbasher-abdel-qadir.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p107_bnu_sawana_1",
+    "name": {
+      "ar": "بن سوانة",
+      "en": "Bnu Sawana"
+    },
+    "source": "https://prayertime.live/audio/adhan/107-bnu-sawana-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p108_bnu_sawana_2",
+    "name": {
+      "ar": "بن سوانة",
+      "en": "Bnu Sawana"
+    },
+    "source": "https://prayertime.live/audio/adhan/108-bnu-sawana-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p109_ezzedine_amarna",
+    "name": {
+      "ar": "عز الدين عمارنة",
+      "en": "Ezzedine Amarna"
+    },
+    "source": "https://prayertime.live/audio/adhan/109-ezzedine-amarna.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p111_fares_abdul_ghane",
+    "name": {
+      "ar": "فارس عبد الغني",
+      "en": "Fares Abdul Ghane"
+    },
+    "source": "https://prayertime.live/audio/adhan/111-fares-abdul-ghane.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p113_fawaz_farhan_al_dum",
+    "name": {
+      "ar": "فواز فرحان الدماني",
+      "en": "Fawaz Farhan Al Dumane"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/113-fawaz-farhan-al-dumane.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p114_fayz_abd_al_salam",
+    "name": {
+      "ar": "فايز عبد السلام",
+      "en": "Fayz Abd Al Salam"
+    },
+    "source": "https://prayertime.live/audio/adhan/114-fayz-abd-al-salam.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p115_gharm_al_bishi",
+    "name": {
+      "ar": "غرم البيشي",
+      "en": "Gharm Al Bishi"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/115-gharm-al-bishi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p116_ghazi_al_saadoun",
+    "name": {
+      "ar": "غازي السعدون",
+      "en": "Ghazi Al Saadoun"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/116-ghazi-al-saadoun.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p117_hafed_hessen_erq",
+    "name": {
+      "ar": "حافظ حسين عرق",
+      "en": "Hafed Hessen Erq"
+    },
+    "source": "https://prayertime.live/audio/adhan/117-hafed-hessen-erq.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p118_haj_sulaiman_mukhta",
+    "name": {
+      "ar": "حاج سليمان مختار",
+      "en": "Haj Sulaiman Mukhtar"
+    },
+    "country": "DZ",
+    "source": "https://prayertime.live/audio/adhan/118-haj-sulaiman-mukhtar.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p119_hamad_al_daghriri",
+    "name": {
+      "ar": "حمد الدغريري",
+      "en": "Hamad Al Daghriri"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/119-hamad-al-daghriri.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p120_hamad_al_daghriri",
+    "name": {
+      "ar": "حمد الدغريري",
+      "en": "Hamad Al Daghriri"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/120-hamad-al-daghriri.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p121_hamdan_al_maleke",
+    "name": {
+      "ar": "حمدان الملكي",
+      "en": "Hamdan Al Maleke"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/121-hamdan-al-maleke.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p122_hamza_al_halabea",
+    "name": {
+      "ar": "حمزة الحلبي",
+      "en": "Hamza Al Halabea"
+    },
+    "source": "https://prayertime.live/audio/adhan/122-hamza-al-halabea.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p123_hamza_al_majale",
+    "name": {
+      "ar": "حمزة المجالي",
+      "en": "Hamza Al Majale"
+    },
+    "source": "https://prayertime.live/audio/adhan/123-hamza-al-majale.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p124_hassan_khalfan",
+    "name": {
+      "ar": "حسن خلفان",
+      "en": "Hassan Khalfan"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/124-hassan-khalfan.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p125_hassan_mahmud_bare",
+    "name": {
+      "ar": "حسن محمود باره",
+      "en": "Hassan Mahmud Bare"
+    },
+    "source": "https://prayertime.live/audio/adhan/125-hassan-mahmud-bare.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p126_hassan_salah_baalul",
+    "name": {
+      "ar": "حسن صالح بعلول",
+      "en": "Hassan Salah Baalul"
+    },
+    "source": "https://prayertime.live/audio/adhan/126-hassan-salah-baalul.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p127_hecham_khalel",
+    "name": {
+      "ar": "هشام خليل",
+      "en": "Hecham Khalel"
+    },
+    "source": "https://prayertime.live/audio/adhan/127-hecham-khalel.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p128_hussain_afifi",
+    "name": {
+      "ar": "حسين عفيفي",
+      "en": "Hussain Afifi"
+    },
+    "source": "https://prayertime.live/audio/adhan/128-hussain-afifi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p129_hussam_al_deen_obad",
+    "name": {
+      "ar": "حسام الدين عبادة",
+      "en": "Hussam Al Deen Obade"
+    },
+    "source": "https://prayertime.live/audio/adhan/129-hussam-al-deen-obade.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p130_ibraheem_al_jumayle",
+    "name": {
+      "ar": "إبراهيم الجميل",
+      "en": "Ibraheem Al Jumayle"
+    },
+    "source": "https://prayertime.live/audio/adhan/130-ibraheem-al-jumayle.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p131_ibraheem_jabar_1",
+    "name": {
+      "ar": "إبراهيم جابر",
+      "en": "Ibraheem Jabar"
+    },
+    "source": "https://prayertime.live/audio/adhan/131-ibraheem-jabar-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p132_ibraheem_jabar_2",
+    "name": {
+      "ar": "إبراهيم جابر",
+      "en": "Ibraheem Jabar"
+    },
+    "source": "https://prayertime.live/audio/adhan/132-ibraheem-jabar-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p133_ibraheem_jabr_abu_r",
+    "name": {
+      "ar": "إبراهيم جبر أبو رحيق",
+      "en": "Ibraheem Jabr Abu Raheq"
+    },
+    "source": "https://prayertime.live/audio/adhan/133-ibraheem-jabr-abu-raheq.mp3 + https://prayertime.live/audio/adhan/134-ibraheem-jabr-abu-raheq-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p135_ihssan_hamed_al_dul",
+    "name": {
+      "ar": "إحسان حامد الدليمي",
+      "en": "Ihssan Hamed Al Dulayme"
+    },
+    "source": "https://prayertime.live/audio/adhan/135-ihssan-hamed-al-dulayme.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p136_islam_yassen",
+    "name": {
+      "ar": "إسلام ياسين",
+      "en": "Islam Yassen"
+    },
+    "source": "https://prayertime.live/audio/adhan/136-islam-yassen.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p137_ismail_al_sheikh",
+    "name": {
+      "ar": "إسماعيل الشيخ",
+      "en": "Ismail Al Sheikh"
+    },
+    "source": "https://prayertime.live/audio/adhan/137-ismail-al-sheikh.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p138_issa_al_hajlawe",
+    "name": {
+      "ar": "عيسى الهجلاوي",
+      "en": "Issa Al Hajlawe"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/138-issa-al-hajlawe.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p139_jamal_abu_al_hamed",
+    "name": {
+      "ar": "جمال أبو الحامد الجعفري",
+      "en": "Jamal Abu Al Hamed Al Jaafare"
+    },
+    "source": "https://prayertime.live/audio/adhan/139-jamal-abu-al-hamed-al-jaafare.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p140_kamal_muhammad_al_m",
+    "name": {
+      "ar": "كمال محمد المرعوش",
+      "en": "Kamal Muhammad Al Marush"
+    },
+    "country": "MA",
+    "source": "https://prayertime.live/audio/adhan/140-kamal-muhammad-al-marush-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p141_kamal_muhammad_al_m",
+    "name": {
+      "ar": "كمال محمد المرعوش",
+      "en": "Kamal Muhammad Al Marush"
+    },
+    "country": "MA",
+    "source": "https://prayertime.live/audio/adhan/141-kamal-muhammad-al-marush-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p142_lafi_al_awni",
+    "name": {
+      "ar": "لافي العوني",
+      "en": "Lafi Al Awni"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/142-lafi-al-awni.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p143_mahde_al_bechee",
+    "name": {
+      "ar": "مهدي البشي",
+      "en": "Mahde Al Bechee"
+    },
+    "source": "https://prayertime.live/audio/adhan/143-mahde-al-bechee.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p144_mahmoud_al_fawazi",
+    "name": {
+      "ar": "محمود الفوازي",
+      "en": "Mahmoud Al Fawazi"
+    },
+    "source": "https://prayertime.live/audio/adhan/144-mahmoud-al-fawazi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p145_mahmoud_ali_al_bann",
+    "name": {
+      "ar": "محمود علي البنا",
+      "en": "Mahmoud Ali Al Banna"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/145-mahmoud-ali-al-banna.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p146_mahmoud_hijazi",
+    "name": {
+      "ar": "محمود حجازي",
+      "en": "Mahmoud Hijazi"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/146-mahmoud-hijazi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p147_mahmoud_khalil_al_h",
+    "name": {
+      "ar": "محمود خليل الحصري",
+      "en": "Mahmoud Khalil Al Hussary"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/147-mahmoud-khalil-al-hussary.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p148_mahmud_al_tawakh_1",
+    "name": {
+      "ar": "محمود الطواخ",
+      "en": "Mahmud Al Tawakh"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/148-mahmud-al-tawakh-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p149_mahmud_al_tawakh_2",
+    "name": {
+      "ar": "محمود الطواخ",
+      "en": "Mahmud Al Tawakh"
+    },
+    "country": "EG",
+    "place": {
+      "ar": "مسجد الرفاعي، القاهرة",
+      "en": "Al-Rifa‘i Mosque, Cairo",
+      "de": "Al-Rifai-Moschee, Kairo"
+    },
+    "source": "https://prayertime.live/audio/adhan/149-mahmud-al-tawakh-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p150_mahmud_mustafa_al_n",
+    "name": {
+      "ar": "محمود مصطفى النجار",
+      "en": "Mahmud Mustafa Al Najar"
+    },
+    "source": "https://prayertime.live/audio/adhan/150-mahmud-mustafa-al-najar.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p151_majid_al_zamel",
+    "name": {
+      "ar": "ماجد الزامل",
+      "en": "Majid Al Zamel"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/151-majid-al-zamel.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p152_mansur_al_zahrane",
+    "name": {
+      "ar": "منصور الزهراني",
+      "en": "Mansur Al Zahrane"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/152-mansur-al-zahrane.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p153_mansur_al_zahrane",
+    "name": {
+      "ar": "منصور الزهراني",
+      "en": "Mansur Al Zahrane"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/153-mansur-al-zahrane.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p154_mishary_rashid_alaf",
+    "name": {
+      "ar": "مشاري العفاسي",
+      "en": "Mishary Rashid Alafasy"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/154-mishary-rashid-alafasy.mp3 + https://prayertime.live/audio/adhan/157-mishary-rashid-alafasy-3-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p155_mishary_rashid_alaf",
+    "name": {
+      "ar": "مشاري راشد العفاسي",
+      "en": "Mishary Rashid Alafasy"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/155-mishary-rashid-alafasy-1.mp3 + https://prayertime.live/audio/adhan/158-mishary-rashid-alafasy-4-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p156_mishary_rashid_alaf",
+    "name": {
+      "ar": "مشاري راشد العفاسي",
+      "en": "Mishary Rashid Alafasy"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/156-mishary-rashid-alafasy-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p159_mohamed_siddiq_el_m",
+    "name": {
+      "ar": "محمد صديق المنشاوي",
+      "en": "Mohamed Siddiq El-Minshawi"
+    },
+    "country": "AF",
+    "source": "https://prayertime.live/audio/adhan/159-mohamed-siddiq-el-minshawi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p160_mohamed_siddiq_el_m",
+    "name": {
+      "ar": "محمد صديق المنشاوي",
+      "en": "Mohamed Siddiq El-Minshawi"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/160-mohamed-siddiq-el-minshawi-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p161_mohamed_siddiq_el_m",
+    "name": {
+      "ar": "محمد صديق المنشاوي",
+      "en": "Mohamed Siddiq El-Minshawi"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/161-mohamed-siddiq-el-minshawi-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p162_mohamed_tarek",
+    "name": {
+      "ar": "Mohamed Tarek",
+      "en": "Mohamed Tarek"
+    },
+    "source": "https://prayertime.live/audio/adhan/162-mohamed-tarek.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p163_mohammed_salahuddin",
+    "name": {
+      "ar": "محمد صلاح الدين كبارة",
+      "en": "Mohammed Salahuddin Kabbara"
+    },
+    "source": "https://prayertime.live/audio/adhan/163-mohammed-salahuddin-kabbara-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p164_mohammed_salahuddin",
+    "name": {
+      "ar": "محمد صلاح الدين كبارة",
+      "en": "Mohammed Salahuddin Kabbara"
+    },
+    "source": "https://prayertime.live/audio/adhan/164-mohammed-salahuddin-kabbara-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p165_muad_al_qaseme",
+    "name": {
+      "ar": "معاذ القاسمي",
+      "en": "Muad Al Qaseme"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/165-muad-al-qaseme.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p166_muhammad_abd_al_hak",
+    "name": {
+      "ar": "محمد عبد الحكم",
+      "en": "Muhammad Abd Al Hakem"
+    },
+    "source": "https://prayertime.live/audio/adhan/166-muhammad-abd-al-hakem.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p167_muhammad_abu_al_maq",
+    "name": {
+      "ar": "محمد أبو المقارم",
+      "en": "Muhammad Abu Al Maqarem"
+    },
+    "source": "https://prayertime.live/audio/adhan/167-muhammad-abu-al-maqarem.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p168_muhammad_adel",
+    "name": {
+      "ar": "محمد عادل",
+      "en": "Muhammad Adel"
+    },
+    "source": "https://prayertime.live/audio/adhan/168-muhammad-adel.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p169_muhammad_al_damrada",
+    "name": {
+      "ar": "محمد الدمرداش",
+      "en": "Muhammad Al Damradash"
+    },
+    "source": "https://prayertime.live/audio/adhan/169-muhammad-al-damradash.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p170_muhammad_al_kurayne",
+    "name": {
+      "ar": "محمد القرين الملوكي",
+      "en": "Muhammad Al Kurayne Al Maluke"
+    },
+    "source": "https://prayertime.live/audio/adhan/170-muhammad-al-kurayne-al-maluke-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p171_muhammad_al_kurayne",
+    "name": {
+      "ar": "محمد القرين الملوكي",
+      "en": "Muhammad Al Kurayne Al Maluke"
+    },
+    "source": "https://prayertime.live/audio/adhan/171-muhammad-al-kurayne-al-maluke-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p172_muhammad_al_saed_ma",
+    "name": {
+      "ar": "محمد السيد ماهر",
+      "en": "Muhammad Al Saed Maher"
+    },
+    "source": "https://prayertime.live/audio/adhan/172-muhammad-al-saed-maher.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p173_muhammad_al_zahid",
+    "name": {
+      "ar": "محمد الزاهد",
+      "en": "Muhammad Al Zahid"
+    },
+    "source": "https://prayertime.live/audio/adhan/173-muhammad-al-zahid.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p174_muhammad_ashraf_aaw",
+    "name": {
+      "ar": "محمد أشرف عوض",
+      "en": "Muhammad Ashraf Aawad"
+    },
+    "source": "https://prayertime.live/audio/adhan/174-muhammad-ashraf-aawad.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p175_muhammad_ben_mussa",
+    "name": {
+      "ar": "محمد بن موسى",
+      "en": "Muhammad Ben Mussa"
+    },
+    "source": "https://prayertime.live/audio/adhan/175-muhammad-ben-mussa.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p176_muhammad_fathe_hant",
+    "name": {
+      "ar": "محمد فتحي حنتور",
+      "en": "Muhammad Fathe Hantur"
+    },
+    "source": "https://prayertime.live/audio/adhan/176-muhammad-fathe-hantur.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p177_muhammad_hamud",
+    "name": {
+      "ar": "محمد حمود",
+      "en": "Muhammad Hamud"
+    },
+    "source": "https://prayertime.live/audio/adhan/177-muhammad-hamud.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p178_muhammad_hamud",
+    "name": {
+      "ar": "محمد حمود",
+      "en": "Muhammad Hamud"
+    },
+    "country": "CO",
+    "source": "https://prayertime.live/audio/adhan/178-muhammad-hamud.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p179_muhammad_hessen_al",
+    "name": {
+      "ar": "محمد حسن الشهاوي",
+      "en": "Muhammad Hessen Al Shahawe"
+    },
+    "source": "https://prayertime.live/audio/adhan/179-muhammad-hessen-al-shahawe.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p181_muhammad_najee_1",
+    "name": {
+      "ar": "محمد ناجي",
+      "en": "Muhammad Najee"
+    },
+    "source": "https://prayertime.live/audio/adhan/181-muhammad-najee-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p182_muhammad_najee_2",
+    "name": {
+      "ar": "محمد ناجي",
+      "en": "Muhammad Najee"
+    },
+    "source": "https://prayertime.live/audio/adhan/182-muhammad-najee-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p183_muhammad_najee_3",
+    "name": {
+      "ar": "محمد ناجي",
+      "en": "Muhammad Najee"
+    },
+    "source": "https://prayertime.live/audio/adhan/183-muhammad-najee-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p184_muhammad_nasser_al",
+    "name": {
+      "ar": "محمد ناصر الدين الألباني",
+      "en": "Muhammad Nasser Al Dine Al Albane"
+    },
+    "country": "JO",
+    "source": "https://prayertime.live/audio/adhan/184-muhammad-nasser-al-dine-al-albane.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p186_muhammad_refaat",
+    "name": {
+      "ar": "محمد رفعت",
+      "en": "Muhammad Refaat"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/186-muhammad-refaat.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p187_muhammed_ibrahem_is",
+    "name": {
+      "ar": "محمد إبراهيم إسماعيل عبدالله",
+      "en": "Muhammed Ibrahem Ismael Abd Allah"
+    },
+    "source": "https://prayertime.live/audio/adhan/187-muhammed-ibrahem-ismael-abd-allah.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p188_mukhtar_abelhamed_h",
+    "name": {
+      "ar": "مختار عبد الحميد حافظ",
+      "en": "Mukhtar Abelhamed Hafed"
+    },
+    "source": "https://prayertime.live/audio/adhan/188-mukhtar-abelhamed-hafed.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p189_mustafa_ismail",
+    "name": {
+      "ar": "مصطفى إسماعيل",
+      "en": "Mustafa Ismail"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/189-mustafa-ismail.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p190_mustafa_waled",
+    "name": {
+      "ar": "مصطفى وليد",
+      "en": "Mustafa Waled"
+    },
+    "source": "https://prayertime.live/audio/adhan/190-mustafa-waled.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p192_nasreddine_toubar",
+    "name": {
+      "ar": "نصر الدين طوبار",
+      "en": "Nasreddine Toubar"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/192-nasreddine-toubar.mp3 + https://prayertime.live/audio/adhan/110-nasreddine-toubar-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p193_nasser_al_abd_al_ja",
+    "name": {
+      "ar": "ناصر عبد الجبار",
+      "en": "Nasser Al Abd Al Jabar"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/193-nasser-al-abd-al-jabar.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p194_nasser_al_obaid_1",
+    "name": {
+      "ar": "ناصر العبيد",
+      "en": "Nasser Al Obaid"
+    },
+    "source": "https://prayertime.live/audio/adhan/194-nasser-al-obaid-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p195_nasser_al_obaid_2",
+    "name": {
+      "ar": "ناصر العبيد",
+      "en": "Nasser Al Obaid"
+    },
+    "source": "https://prayertime.live/audio/adhan/195-nasser-al-obaid-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p196_nasser_al_obaid_3",
+    "name": {
+      "ar": "ناصر العبيد",
+      "en": "Nasser Al Obaid"
+    },
+    "source": "https://prayertime.live/audio/adhan/196-nasser-al-obaid-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p197_nasser_al_qatami",
+    "name": {
+      "ar": "ناصر القطامي",
+      "en": "Nasser Al Qatami"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/197-nasser-al-qatami.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p198_nasser_al_qatami_1",
+    "name": {
+      "ar": "ناصر القطامي",
+      "en": "Nasser Al Qatami"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/198-nasser-al-qatami-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p199_nasser_al_qatami_2",
+    "name": {
+      "ar": "ناصر القطامي",
+      "en": "Nasser Al Qatami"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/199-nasser-al-qatami-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p202_omar_al_kazabri",
+    "name": {
+      "ar": "عمر القزابري",
+      "en": "Omar Al Kazabri"
+    },
+    "country": "MA",
+    "source": "https://prayertime.live/audio/adhan/202-omar-al-kazabri.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p203_omar_al_omayr",
+    "name": {
+      "ar": "عمر العمير",
+      "en": "Omar Al Omayr"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/203-omar-al-omayr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p204_omran_mansur",
+    "name": {
+      "ar": "عمران منصور",
+      "en": "Omran Mansur"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/204-omran-mansur.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p205_omru_sobhe",
+    "name": {
+      "ar": "عمرو صبحي",
+      "en": "Omru Sobhe"
+    },
+    "source": "https://prayertime.live/audio/adhan/205-omru-sobhe.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p206_othman_al_masseme",
+    "name": {
+      "ar": "عثمان المسعمي",
+      "en": "Othman Al Masseme"
+    },
+    "source": "https://prayertime.live/audio/adhan/206-othman-al-masseme.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p207_rabee_abdul_raheem",
+    "name": {
+      "ar": "ربيع عبد الرحيم عيسى",
+      "en": "Rabee Abdul Raheem Essa"
+    },
+    "source": "https://prayertime.live/audio/adhan/207-rabee-abdul-raheem-essa.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p208_rabeh_ibn_darah_al",
+    "name": {
+      "ar": "رابح بن دراح الجزائري",
+      "en": "Rabeh Ibn Darah Al Jazairi"
+    },
+    "country": "DZ",
+    "source": "https://prayertime.live/audio/adhan/208-rabeh-ibn-darah-al-jazairi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p209_riad_al_djazairi",
+    "name": {
+      "ar": "رياض الجزائري",
+      "en": "Riad Al Djazairi"
+    },
+    "country": "DZ",
+    "source": "https://prayertime.live/audio/adhan/209-riad-al-djazairi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p210_saheb_hane_khatab",
+    "name": {
+      "ar": "صاحب هاني خطاب",
+      "en": "Saheb Hane Khatab"
+    },
+    "country": "PS",
+    "source": "https://prayertime.live/audio/adhan/210-saheb-hane-khatab.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p211_saleh_al_nabet",
+    "name": {
+      "ar": "صالح النابت",
+      "en": "Saleh Al Nabet"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/211-saleh-al-nabet.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p212_salem_hamde",
+    "name": {
+      "ar": "سالم حمدة",
+      "en": "Salem Hamde"
+    },
+    "source": "https://prayertime.live/audio/adhan/212-salem-hamde.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p213_samer_al_sagher",
+    "name": {
+      "ar": "سامر الصغير",
+      "en": "Samer Al Sagher"
+    },
+    "source": "https://prayertime.live/audio/adhan/213-samer-al-sagher.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p102_sheikh_al_naqshband",
+    "name": {
+      "ar": "Sheikh Al Naqshbandi",
+      "en": "Sheikh Al Naqshbandi"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/102-sheikh-al-naqshbandi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p214_sheikh_al_naqshband",
+    "name": {
+      "ar": "الشيخ النقشبندى",
+      "en": "Sheikh Al Naqshbandi"
+    },
+    "country": "EG",
+    "source": "https://prayertime.live/audio/adhan/214-sheikh-al-naqshbandi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p215_sheikh_tariq_muhamm",
+    "name": {
+      "ar": "الشيخ طارق محمد",
+      "en": "Sheikh Tariq Muhammad"
+    },
+    "source": "https://prayertime.live/audio/adhan/215-sheikh-tariq-muhammad.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p216_taha_al_junayd",
+    "name": {
+      "ar": "طه الجنيد",
+      "en": "Taha Al Junayd"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/216-taha-al-junayd.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p217_taleb_al_qanube",
+    "name": {
+      "ar": "طالب القنوبي",
+      "en": "Taleb Al Qanube"
+    },
+    "source": "https://prayertime.live/audio/adhan/217-taleb-al-qanube.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p218_tamer_islam",
+    "name": {
+      "ar": "تامر إسلام",
+      "en": "Tamer Islam"
+    },
+    "source": "https://prayertime.live/audio/adhan/218-tamer-islam.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p219_tareq_fathe_ahmad",
+    "name": {
+      "ar": "طارق فتح أحمد",
+      "en": "Tareq Fathe Ahmad"
+    },
+    "source": "https://prayertime.live/audio/adhan/219-tareq-fathe-ahmad.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p220_wadi_al_yamani",
+    "name": {
+      "ar": "وديع اليمني",
+      "en": "Wadi Al Yamani"
+    },
+    "country": "YE",
+    "source": "https://prayertime.live/audio/adhan/220-wadi-al-yamani.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p221_wadi_hamad_al_yaman",
+    "name": {
+      "ar": "وادي حمد اليماني",
+      "en": "Wadi Hamad Al-Yamani"
+    },
+    "country": "YE",
+    "source": "https://prayertime.live/audio/adhan/221-wadi-hamad-al-yamani.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p222_waled_mahsas_1",
+    "name": {
+      "ar": "وليد محساس",
+      "en": "Waled Mahsas"
+    },
+    "country": "DZ",
+    "source": "https://prayertime.live/audio/adhan/222-waled-mahsas-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p223_waled_mahsas_2",
+    "name": {
+      "ar": "وليد محساس",
+      "en": "Waled Mahsas"
+    },
+    "country": "DZ",
+    "source": "https://prayertime.live/audio/adhan/223-waled-mahsas-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p224_yaseen_al_aassaf_1",
+    "name": {
+      "ar": "ياسين الأسف",
+      "en": "Yaseen Al Aassaf"
+    },
+    "country": "IQ",
+    "source": "https://prayertime.live/audio/adhan/224-yaseen-al-aassaf-1.mp3 + https://prayertime.live/audio/adhan/225-yaseen-al-aassaf-2-fajr.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p226_yasser_abdu_allah_a",
+    "name": {
+      "ar": "ياسر عبدالله الهوري",
+      "en": "Yasser Abdu Allah Al Hawre"
+    },
+    "country": "QA",
+    "source": "https://prayertime.live/audio/adhan/226-yasser-abdu-allah-al-hawre.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p228_yasser_al_filkawi",
+    "name": {
+      "ar": "ياسر الفيلكاوي",
+      "en": "Yasser Al Filkawi"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/228-yasser-al-filkawi.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p227_yasser_al_dosari",
+    "name": {
+      "ar": "ياسر الدوسري",
+      "en": "Yasser Al-Dosari"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/227-yasser-al-dosari.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p229_zaher_muhammad_tare",
+    "name": {
+      "ar": "زاهر محمد طريش",
+      "en": "Zaher Muhammad Taresh"
+    },
+    "source": "https://prayertime.live/audio/adhan/229-zaher-muhammad-taresh.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p230_zayd_al_aatya",
+    "name": {
+      "ar": "زيد العاطية",
+      "en": "Zayd Al Aatya"
+    },
+    "source": "https://prayertime.live/audio/adhan/230-zayd-al-aatya.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p29_adhan_ajman_uae",
+    "name": {
+      "ar": "أذان عجمان الإمارات",
+      "en": "Adhan – United Arab Emirates",
+      "de": "Adhan – Vereinigte Arabische Emirate"
+    },
+    "country": "AE",
+    "source": "https://prayertime.live/audio/adhan/029-adhan-ajman-uae.mp3 + https://prayertime.live/audio/adhan/043-adhan-fajr-umm-al-quwain.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p33_adhan_brunei_1",
+    "name": {
+      "ar": "أذان بروناي",
+      "en": "Adhan – Brunei"
+    },
+    "country": "BN",
+    "source": "https://prayertime.live/audio/adhan/033-adhan-brunei-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p34_adhan_brunei_2",
+    "name": {
+      "ar": "أذان بروناي",
+      "en": "Adhan – Brunei"
+    },
+    "country": "BN",
+    "source": "https://prayertime.live/audio/adhan/034-adhan-brunei-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p35_adhan_brunei_3",
+    "name": {
+      "ar": "أذان بروناي",
+      "en": "Adhan – Brunei"
+    },
+    "country": "BN",
+    "source": "https://prayertime.live/audio/adhan/035-adhan-brunei-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p36_adhan_dubai_uae",
+    "name": {
+      "ar": "أذان دبي الإمارات",
+      "en": "Adhan – United Arab Emirates",
+      "de": "Adhan – Vereinigte Arabische Emirate"
+    },
+    "country": "AE",
+    "source": "https://prayertime.live/audio/adhan/036-adhan-dubai-uae.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p44_adhan_georgia",
+    "name": {
+      "ar": "أذان جورجيا",
+      "en": "Adhan – Georgia",
+      "de": "Adhan – Georgien"
+    },
+    "country": "GE",
+    "source": "https://prayertime.live/audio/adhan/044-adhan-georgia.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p45_adhan_india",
+    "name": {
+      "ar": "أذان الهند",
+      "en": "Adhan – India",
+      "de": "Adhan – Indien"
+    },
+    "country": "IN",
+    "source": "https://prayertime.live/audio/adhan/045-adhan-india.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p46_adhan_indonesia",
+    "name": {
+      "ar": "أذان إندونيسيا",
+      "en": "Adhan – Indonesia",
+      "de": "Adhan – Indonesien"
+    },
+    "country": "ID",
+    "source": "https://prayertime.live/audio/adhan/046-adhan-indonesia.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p47_adhan_kenya",
+    "name": {
+      "ar": "أذان كينيا",
+      "en": "Adhan – Kenya",
+      "de": "Adhan – Kenia"
+    },
+    "country": "KE",
+    "source": "https://prayertime.live/audio/adhan/047-adhan-kenya.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p48_adhan_kuwait",
+    "name": {
+      "ar": "أذان الكويت",
+      "en": "Adhan – Kuwait"
+    },
+    "country": "KW",
+    "source": "https://prayertime.live/audio/adhan/048-adhan-kuwait.mp3 + https://prayertime.live/audio/adhan/041-adhan-fajr-kuwait-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p49_adhan_malaysia_1",
+    "name": {
+      "ar": "أذان ماليزيا",
+      "en": "Adhan – Malaysia"
+    },
+    "country": "MY",
+    "source": "https://prayertime.live/audio/adhan/049-adhan-malaysia-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p50_adhan_malaysia_2",
+    "name": {
+      "ar": "أذان ماليزيا",
+      "en": "Adhan – Malaysia"
+    },
+    "country": "MY",
+    "source": "https://prayertime.live/audio/adhan/050-adhan-malaysia-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p51_adhan_maldives",
+    "name": {
+      "ar": "أذان جزر المالديف",
+      "en": "Adhan – Maldives",
+      "de": "Adhan – Malediven"
+    },
+    "country": "MV",
+    "source": "https://prayertime.live/audio/adhan/051-adhan-maldives.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p52_adhan_masjid_al_raje",
+    "name": {
+      "ar": "أذان مسجد الراجحي السعودية",
+      "en": "Al-Rajhi Mosque, Riyadh",
+      "de": "Al-Rajhi-Moschee, Riad"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/052-adhan-masjid-al-rajehe-saudi-arabia-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p53_adhan_masjid_al_raje",
+    "name": {
+      "ar": "أذان مسجد الراجحي السعودية",
+      "en": "Al-Rajhi Mosque, Riyadh",
+      "de": "Al-Rajhi-Moschee, Riad"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/053-adhan-masjid-al-rajehe-saudi-arabia-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p54_adhan_masjid_al_raje",
+    "name": {
+      "ar": "أذان مسجد الراجحي السعودية",
+      "en": "Al-Rajhi Mosque, Riyadh",
+      "de": "Al-Rajhi-Moschee, Riad"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/054-adhan-masjid-al-rajehe-saudi-arabia-3.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p55_adhan_muscat_oman",
+    "name": {
+      "ar": "أذان مسقط عُمان",
+      "en": "Adhan – Oman"
+    },
+    "country": "OM",
+    "source": "https://prayertime.live/audio/adhan/055-adhan-muscat-oman.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p56_adhan_pakistan",
+    "name": {
+      "ar": "أذان باكستان",
+      "en": "Adhan – Pakistan"
+    },
+    "country": "PK",
+    "source": "https://prayertime.live/audio/adhan/056-adhan-pakistan.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p57_adhan_riyadh_saudi_a",
+    "name": {
+      "ar": "أذان الرياض السعودية",
+      "en": "Adhan – Saudi Arabia",
+      "de": "Adhan – Saudi-Arabien"
+    },
+    "country": "SA",
+    "source": "https://prayertime.live/audio/adhan/057-adhan-riyadh-saudi-arabia.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p58_adhan_syria",
+    "name": {
+      "ar": "أذان سوريا",
+      "en": "Adhan – Syria",
+      "de": "Adhan – Syrien"
+    },
+    "country": "SY",
+    "source": "https://prayertime.live/audio/adhan/058-adhan-syria.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p59_adhan_tunisia",
+    "name": {
+      "ar": "أذان تونس",
+      "en": "Adhan – Tunisia",
+      "de": "Adhan – Tunesien"
+    },
+    "country": "TN",
+    "source": "https://prayertime.live/audio/adhan/059-adhan-tunisia.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p60_adhan_turkey_1",
+    "name": {
+      "ar": "أذان تركيا",
+      "en": "Adhan – Turkey",
+      "de": "Adhan – Türkei"
+    },
+    "country": "TR",
+    "source": "https://prayertime.live/audio/adhan/060-adhan-turkey-1.mp3",
+    "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "p61_adhan_turkey_2",
+    "name": {
+      "ar": "أذان تركيا",
+      "en": "Adhan – Turkey",
+      "de": "Adhan – Türkei"
+    },
+    "country": "TR",
+    "source": "https://prayertime.live/audio/adhan/061-adhan-turkey-2.mp3",
+    "license": "ungeklärt (prayertime.live)"
   }
 ]
