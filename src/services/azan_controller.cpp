@@ -89,7 +89,22 @@ namespace azan
         pr.begin("audio", true);
         String id = pr.getString("azan", "alafasy");
         pr.end();
-        return voiceExists(id) ? id : String("alafasy");
+        if (voiceExists(id))
+            return id;
+        // Gewählte Stimme fehlt (z. B. gelöscht): irgendeine vorhandene, damit der Azan nie stumm bleibt
+        if (voiceExists("alafasy"))
+            return "alafasy";
+        File dir = LittleFS.open("/azans");
+        for (File f = dir.openNextFile(); f; f = dir.openNextFile())
+        {
+            String n = f.name();
+            if (n.endsWith(".mp3") && !n.endsWith("_fajr.mp3") && n != "ramadan.mp3")
+            {
+                n.remove(n.length() - 4);
+                return n;
+            }
+        }
+        return "alafasy";
     }
 
     bool setVoice(const String &id)

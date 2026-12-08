@@ -31,7 +31,8 @@ mkdir -p build/res/drawable && cp app/src/main/res/drawable/*.xml build/res/draw
 # Oberfläche für den Betrieb ohne Uhr ins Bündel (assets/www) und die Azan-Stimmen (assets/azans)
 ( cd ../webapp && npx vite build --mode app --outDir "$OLDPWD/build/assets/www" --emptyOutDir >/dev/null )
 rm -rf build/assets/www/bg build/assets/www/app
-cp -r ../muezzins build/assets/azans && rm -f build/assets/azans/*.md
+# nur die Stimmen, die das Handy ohne Internet kennt (VOICES in webapp/src/lib/phone.js), nicht die ganze Bibliothek
+mkdir -p build/assets/azans && cp ../muezzins/alafasy*.mp3 ../muezzins/islam_sobhi*.mp3 build/assets/azans/
 sed 's#@drawable/ic_launcher#@mipmap/ic_launcher#g' app/src/main/AndroidManifest.xml > build/AndroidManifest.xml
 
 "$BT/aapt2" compile --dir build/res -o build/res.zip

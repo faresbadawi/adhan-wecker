@@ -18,5 +18,9 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: { output: { entryFileNames: 'assets/app.js', chunkFileNames: 'assets/[name]-[hash].js', assetFileNames: 'assets/[name][extname]' } },
   },
   // Entwicklung am PC: API-Aufrufe an die echte Uhr weiterreichen (andere Adresse: CLOCK=http://192.168.x.y npm run dev)
-  server: { proxy: { '/api': process.env.CLOCK || 'http://azan-clock.local', '/bg': process.env.CLOCK || 'http://azan-clock.local' } },
+  server: { proxy: {
+    '/api': process.env.CLOCK || 'http://azan-clock.local', '/bg': process.env.CLOCK || 'http://azan-clock.local',
+    // Azan-Bibliothek (src/lib/library.js)
+    '/lib': { target: process.env.LIB || 'https://faresbadawi.github.io/adhan-wecker/azans', changeOrigin: true, secure: false, rewrite: p => p.replace(/^\/lib/, '') },
+  } },
 }));

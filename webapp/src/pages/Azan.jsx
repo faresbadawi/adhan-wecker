@@ -1,7 +1,7 @@
 // Azan-Benachrichtigung: Muezzin, Azan je Gebet mit Lautstärke und Probehören, Test mit Anzeige auf der Uhr
 import { useEffect, useRef, useState } from 'react';
 import { IonPage, IonContent, IonList, IonItem, IonLabel, IonToggle, IonIcon, IonButton, IonRange, IonSpinner, IonSelect, IonSelectOption, IonSegment, IonSegmentButton } from '@ionic/react';
-import { play, stop, checkmark, volumeLowOutline, volumeHighOutline, removeOutline, addOutline, cloudUploadOutline, trashOutline, addCircleOutline, moonOutline, chevronDown, chevronUp } from 'ionicons/icons';
+import { play, stop, checkmark, cloudDownloadOutline, volumeLowOutline, volumeHighOutline, removeOutline, addOutline, cloudUploadOutline, trashOutline, addCircleOutline, moonOutline, chevronDown, chevronUp } from 'ionicons/icons';
 import { Bar, BigTitle } from '../components/Header.jsx';
 import Section from '../components/Section.jsx';
 import Svg from '../components/Svg.jsx';
@@ -12,6 +12,7 @@ import { useApp, api, save, toast, toMin, two, mb, confirmBox, refreshStatus } f
 import { encodeAzan } from '../lib/azanFile.js';
 import { hasNative } from '../lib/native.js';
 import { phone, saveLocal, scheduleSoon, playVoice, VOICES } from '../lib/phone.js';
+import { loadLibrary, libName, libBytes, libPlay, libStop } from '../lib/library.js';
 
 const REMINDS = [0, 5, 10, 15, 20, 30, 45, 60];
 const DURATIONS = [0, 60, 30, 15];
@@ -197,34 +198,89 @@ function OwnButtons({ o, slot, onPlay, on }) {
 const ownSub = (o, slot, where) => (o.busy && o.busy.slot === slot ? o.busy.text : o.own[slot] > 0
   ? mb(o.own[slot]) + (where && where[slot] === 'sd' ? ' · ' + t('store_sd') : '') : t('own_none'));
 
-// Muezzin der Uhr: mitgelieferte Stimmen und der eigene Azan in einer Liste
+// Muezzin der Uhr: die Bibliothek (GitHub Pages) und der eigene Azan in einer Liste. Auf der Uhr liegt nur die
+// gewählte Stimme; eine andere lädt die Uhr beim Antippen selbst herunter und ersetzt damit die alte.
 function Voices({ voices, setVoices, playOn }) {
   const o = useOwn(voices, setVoices);
-  const voiceName = id => (t('voice_' + id) === 'voice_' + id ? id : t('voice_' + id));
-  const builtIn = voices.list.filter(id => id !== 'custom');
+  const [lib, setLib] = useState(null); // { voices, online }
+  const [job, setJob] = useState(null); // Download auf der Uhr: { state, id, progress }
+  const [phonePlay, setPhonePlay] = useState(''); // Hörprobe auf dem Handy: "<id>|<fajr>"
+  useEffect(() => { loadLibrary().then(setLib); return libStop; }, []);
+  const inLib = id => lib && lib.voices.find(v => v.id === id);
+  const voiceName = id => libName(inLib(id)) || (t('voice_' + id) === 'voice_' + id ? id : t('voice_' + id));
+  const onClock = id => voices.list.includes(id);
+  // Reihenfolge: zuerst die Stimmen auf der Uhr, dann die Bibliothek
+  const ids = [...voices.list.filter(id => id !== 'custom'), ...((lib && lib.voices) || []).map(v => v.id).filter(id => !voices.list.includes(id))];
   const hasOwn = o.own.normal > 0 || o.own.fajr > 0;
+  const loading = job && job.state === 'loading';
+
+  // Läuft auf der Uhr schon ein Download (z. B. von einem anderen Handy)? Dann den Fortschritt zeigen
+  useEffect(() => { api('/api/azan/install').then(r => r.data && r.data.state === 'loading' && setJob(r.data)).catch(() => {}); }, []);
+  useEffect(() => {
+    if (!loading) return undefined;
+    const tm = setInterval(async () => {
+      try {
+        const r = await api('/api/azan/install');
+        if (!r.data) return;
+        setJob(r.data);
+        if (r.data.state === 'loading') return;
+        const v = await api('/api/azan/voices');
+        if (v.data) setVoices(sortV(v.data));
+        toast(r.data.state === 'done' ? t('lib_done') : t('lib_failed') + (r.data.error ? ' (' + r.data.error + ')' : ''), r.data.state !== 'done');
+      } catch (e) { /* Uhr kurz nicht erreichbar */ }
+    }, 1000);
+    return () => clearInterval(tm);
+  }, [loading]);
+
   async function choose(id) {
-    if (id === voices.selected) return;
+    if (id === voices.selected || loading) return;
+    libStop(); setPhonePlay('');
     try {
-      const r = await api('/api/azan/voice', { id });
-      if (r.ok) { setVoices(sortV(r.data)); toast(t('saved')); } else toast(t('error'), true);
+      // Ohne Bibliothek (kein Internet) oder eigener Azan: nur umschalten. Sonst immer über die Bibliothek: die Uhr
+      // lädt nur, was fehlt, und löscht danach alle anderen Stimmen – es bleibt immer genau eine auf der Uhr.
+      if (id === 'custom' || !(lib && lib.online && inLib(id))) {
+        const r = await api('/api/azan/voice', { id });
+        if (r.ok) { setVoices(sortV(r.data)); toast(t('saved')); } else toast(t('error'), true);
+        return;
+      }
+      const r = await api('/api/azan/install', { id });
+      if (r.data) setJob(r.data);
+      if (!r.ok) toast(t('lib_failed'), true);
     } catch (e) { toast(t('offline'), true); }
   }
+  // ▶: geladene Stimme auf der Uhr, sonst auf dem Handy
+  function listen(e, id, fajr) {
+    e.stopPropagation();
+    if (onClock(id)) return playOn('/api/azan/preview', fajr ? { id, prayer: 'fajr' } : { id }, voiceName(id));
+    return libPlay(id, fajr, setPhonePlay);
+  }
+  const isOn = (id, fajr) => (onClock(id) ? playOn.on(fajr ? { id, prayer: 'fajr' } : { id }) : phonePlay === id + '|' + (fajr ? 'fajr' : ''));
+  function sub(id) {
+    if (job && job.id === id && job.state === 'loading') return t('lib_loading').replace('{p}', job.progress || 0);
+    const v = inLib(id);
+    const same = v && !v.files.f ? ' · ' + t('lib_same_fajr') : ''; // keine eigene Fajr-Fassung
+    if (onClock(id)) return lib && lib.voices.length ? t('lib_on_clock') + same : '';
+    return v ? t('lib_get').replace('{mb}', mb(libBytes(v))) + same : '';
+  }
+  const hasFajr = id => (inLib(id) ? !!inLib(id).files.f : onClock(id));
   return (
-    <Section title={t('azan_voice')} hint={t('azan_voice_hint')}>
+    <Section title={t('azan_voice')} hint={t('azan_lib_hint')}>
       <IonList inset>
-        {builtIn.map(id => (
-          <IonItem key={id} button detail={false} onClick={() => choose(id)}>
-            <IonIcon slot="start" icon={checkmark} className={'check' + (id === voices.selected ? '' : ' hidden')} />
-            <IonLabel>{voiceName(id)}</IonLabel>
-            <IonButton slot="end" fill="clear" className="play fajr-btn" onClick={e => { e.stopPropagation(); playOn('/api/azan/preview', { id, prayer: 'fajr' }, voiceName(id)); }} aria-label={t('fajr') + ' – ' + t(playOn.on({ id, prayer: 'fajr' }) ? 'stop' : 'listen')}>
-              <span className="fajr-lbl">{t('fajr')}</span><IonIcon slot="end" icon={playOn.on({ id, prayer: 'fajr' }) ? stop : play} />
-            </IonButton>
-            <IonButton slot="end" fill="clear" className="play" onClick={e => { e.stopPropagation(); playOn('/api/azan/preview', { id }, voiceName(id)); }} aria-label={t(playOn.on({ id }) ? 'stop' : 'listen')}>
-              <IonIcon slot="icon-only" icon={playOn.on({ id }) ? stop : play} />
+        {ids.map(id => (
+          <IonItem key={id} button detail={false} disabled={loading && job.id !== id} onClick={() => choose(id)}>
+            <IonIcon slot="start" icon={onClock(id) || (job && job.id === id && loading) ? checkmark : cloudDownloadOutline}
+              className={'check' + (id === voices.selected || !onClock(id) ? '' : ' hidden')} />
+            <IonLabel className="ion-text-wrap">{voiceName(id)}{sub(id) && <p>{sub(id)}</p>}</IonLabel>
+            {job && job.id === id && loading && <IonSpinner slot="end" name="crescent" />}
+            {hasFajr(id) && <IonButton slot="end" fill="clear" className="play fajr-btn" onClick={e => listen(e, id, true)} aria-label={t('fajr') + ' – ' + t(isOn(id, true) ? 'stop' : 'listen')}>
+              <span className="fajr-lbl">{t('fajr')}</span><IonIcon slot="end" icon={isOn(id, true) ? stop : play} />
+            </IonButton>}
+            <IonButton slot="end" fill="clear" className="play" onClick={e => listen(e, id, false)} aria-label={t(isOn(id, false) ? 'stop' : 'listen')}>
+              <IonIcon slot="icon-only" icon={isOn(id, false) ? stop : play} />
             </IonButton>
           </IonItem>
         ))}
+        {lib && !lib.online && !lib.voices.length && <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>{t('lib_offline')}</p></IonLabel></IonItem>}
         {hasOwn ? <>
           <IonItem button detail={false} lines="none" onClick={() => choose('custom')}>
             <IonIcon slot="start" icon={checkmark} className={'check' + (voices.selected === 'custom' ? '' : ' hidden')} />

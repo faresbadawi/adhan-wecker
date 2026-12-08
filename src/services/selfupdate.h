@@ -37,4 +37,25 @@ namespace selfupdate
 
     void requestCheck();       // im Hintergrund prüfen
     void requestInstall();     // prüfen und, wenn neuer, sofort installieren
+
+    // ---------- Azan-Bibliothek (AZAN_LIBRARY_URL, signiert mit LIBRARY_PUBLIC_KEY)
+    // Die App wählt eine Stimme; die Uhr lädt nur deren Dateien (<id>.mp3, <id>_fajr.mp3) nach /azans/,
+    // prüft Größe und SHA-256, ersetzt erst dann die alte Stimme und löscht die übrigen Bibliotheks-Stimmen.
+    // Ohne Internet bleibt die zuletzt geladene Stimme auf der Uhr und wird weiter abgespielt.
+    enum class VoiceState : uint8_t
+    {
+        IDLE,
+        LOADING, // progress 0..100
+        DONE,    // geladen und gewählt
+        FAILED,  // error
+    };
+    struct VoiceJob
+    {
+        VoiceState state = VoiceState::IDLE;
+        uint8_t progress = 0;
+        char id[25] = "";
+        char error[48] = "";
+    };
+    bool requestVoice(const String &id); // false: ungültige Kennung oder es läuft schon ein Download
+    VoiceJob voiceJob();
 }

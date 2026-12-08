@@ -21,10 +21,12 @@ DATA = os.path.join(ROOT, 'data')
 # Adresse der Zentrale (zentrale/README.md); landet signiert im Verzeichnis, die Uhren melden sich dort
 FLEET_FILE = os.path.join(ROOT, 'zentrale/url.txt')
 
-# Dateien, die dem Nutzer gehören: werden nie verteilt oder überschrieben
+# Dateien, die dem Nutzer gehören: werden nie verteilt oder überschrieben.
+# Azane gehören dazu: jede Uhr lädt nur die gewählte Stimme aus der Bibliothek (tools/library.py),
+# ein Update darf keine abgewählten Stimmen zurückbringen.
 def user_file(rel):
     return (rel in ('alarm.mp3', 'alarm.txt', 'www/bg/custom.jpg') or rel.startswith('bg/custom')
-            or re.match(r'azans/(own|ramadan)', rel) or rel.endswith('.new'))
+            or rel.startswith('azans/') or rel.endswith('.new'))
 
 def sha(path):
     h = hashlib.sha256()

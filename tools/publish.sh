@@ -10,6 +10,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 
+# Azan-Bibliothek: Liste neu unterschreiben; build:pwa kopiert muezzins/ nach azans/ auf GitHub Pages
+python3 tools/library.py sign
 (cd webapp && npm run build && npm run build:pwa)
 pio run -e ota
 

@@ -8,6 +8,10 @@
 
 // Selbst-Updates: signiertes Verzeichnis (tools/release.py) auf GitHub Pages
 #define OTA_MANIFEST_URL "https://faresbadawi.github.io/adhan-wecker/ota/manifest.json"
+// Azan-Bibliothek (tools/library.py): Liste aller Stimmen, daneben library.sig und die MP3-Dateien
+#ifndef AZAN_LIBRARY_URL // zum Testen: -DAZAN_LIBRARY_URL='"https://…/library.json"' in build_flags
+#define AZAN_LIBRARY_URL "https://faresbadawi.github.io/adhan-wecker/azans/library.json"
+#endif
 
 // Standard-Adressen der App, solange keine eigenen eingestellt sind (QR-Code, Downloadlink, Web-Version).
 // GitHub: Release mit der APK und GitHub Pages für die Web-Version; in der App unter Installieren änderbar.

@@ -1116,6 +1116,36 @@ namespace web
         sendVoices();
     }
 
+    // Azan-Bibliothek: GET /api/azan/install = Stand des Downloads; POST {"id":"<stimme>"} = Stimme laden und wählen
+    static void sendVoiceJob(int code = 200)
+    {
+        const selfupdate::VoiceJob j = selfupdate::voiceJob();
+        static const char *const ST[] = {"idle", "loading", "done", "failed"};
+        JsonDocument doc;
+        doc["state"] = ST[(int)j.state];
+        doc["id"] = j.id;
+        doc["progress"] = j.progress;
+        doc["error"] = j.error;
+        doc["selected"] = azan::voice();
+        String out;
+        serializeJson(doc, out);
+        s_server.send(code, "application/json", out);
+    }
+
+    static void installVoiceGet() { sendVoiceJob(); }
+
+    static void installVoicePost()
+    {
+        JsonDocument doc;
+        deserializeJson(doc, s_server.arg("plain"));
+        if (!selfupdate::requestVoice(doc["id"] | ""))
+        {
+            sendVoiceJob(409);
+            return;
+        }
+        sendVoiceJob(202);
+    }
+
     // Eigener Azan aus der App: POST /api/azan/upload?slot=normal|fajr|ramadan (Datei als MP3, von der App
     // verkleinert). Erst in eine Zwischendatei, damit nie eine halbe Datei als Azan abgespielt wird.
     static bool s_ownOk = false;
@@ -1331,6 +1361,8 @@ namespace web
         s_server.on("/api/azan/preview", HTTP_POST, azanPreview);
         s_server.on("/api/azan/voices", HTTP_GET, sendVoices);
         s_server.on("/api/azan/voice", HTTP_POST, selectVoice);
+        s_server.on("/api/azan/install", HTTP_GET, installVoiceGet);
+        s_server.on("/api/azan/install", HTTP_POST, installVoicePost);
         s_server.on("/api/azan/upload", HTTP_POST, azanUploadDone, azanUploadData);
         s_server.on("/api/azan/delete", HTTP_POST, azanOwnDelete);
         s_server.on("/api/sounds", HTTP_GET, sendSounds);

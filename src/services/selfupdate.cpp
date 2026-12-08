@@ -13,6 +13,7 @@
 #include "azan_controller.h"
 #include "config.h"
 #include "net_lock.h"
+#include "library_pubkey.h"
 #include "ota_pubkey.h"
 #include "prayer_times.h"
 #include "settings.h"
@@ -35,6 +36,9 @@ namespace selfupdate
     static int8_t s_auto = -1;
     static String s_manifest; // zuletzt geprüftes, gültiges Verzeichnis
     static int s_lastCode = 0; // letzter HTTP-Status (Fehlersuche)
+    static uint8_t *s_progress = nullptr; // Fortschritt des laufenden Downloads (Update oder Azan-Stimme)
+    static VoiceJob s_voice;
+    static String s_wantVoice; // angefragte Stimme (unter s_lock)
 
     static void setState(State st, const char *err = nullptr, uint8_t progress = 0)
     {
@@ -174,7 +178,7 @@ namespace selfupdate
                 if (total)
                 {
                     xSemaphoreTake(s_lock, portMAX_DELAY);
-                    s_status.progress = min<size_t>(99, done * 100 / total);
+                    *(s_progress ? s_progress : &s_status.progress) = min<size_t>(99, done * 100 / total);
                     xSemaphoreGive(s_lock);
                 }
             }
@@ -206,7 +210,7 @@ namespace selfupdate
 
     // ---------- Unterschrift
 
-    static bool verify(const String &manifest, const String &sigHex)
+    static bool verify(const String &manifest, const String &sigHex, const char *key = OTA_PUBLIC_KEY, size_t keyLen = sizeof(OTA_PUBLIC_KEY))
     {
         uint8_t sig[80];
         String h = sigHex;
@@ -222,7 +226,7 @@ namespace selfupdate
 
         mbedtls_pk_context pk;
         mbedtls_pk_init(&pk);
-        bool ok = mbedtls_pk_parse_public_key(&pk, (const uint8_t *)OTA_PUBLIC_KEY, sizeof(OTA_PUBLIC_KEY)) == 0 &&
+        bool ok = mbedtls_pk_parse_public_key(&pk, (const uint8_t *)key, keyLen) == 0 &&
                   mbedtls_pk_verify(&pk, MBEDTLS_MD_SHA256, hash, sizeof(hash), sig, n) == 0;
         mbedtls_pk_free(&pk);
         return ok;
@@ -419,6 +423,203 @@ namespace selfupdate
         ESP.restart();
     }
 
+    // ---------- Azan-Bibliothek
+
+    static void voiceState(VoiceState st, const char *err = nullptr, uint8_t progress = 0)
+    {
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        s_voice.state = st;
+        s_voice.progress = progress;
+        strlcpy(s_voice.error, err ? err : "", sizeof(s_voice.error));
+        xSemaphoreGive(s_lock);
+        if (err)
+            Serial.printf("Bibliothek: %s\n", err);
+    }
+
+    static bool validVoiceId(const String &id)
+    {
+        if (id.isEmpty() || id.length() > 24 || id == "custom" || id == "ramadan" || id == "upload")
+            return false;
+        for (char c : id)
+            if (!((c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'))
+                return false;
+        return true;
+    }
+
+    // Kennung der Bibliotheks-Stimme zu einem Dateinamen in /azans ("" = keine: eigener Azan, Ramadan, Zwischendatei)
+    static String voiceOf(String name)
+    {
+        if (!name.endsWith(".mp3") || name.startsWith("custom") || name.startsWith("ramadan"))
+            return "";
+        name.remove(name.length() - 4);
+        if (name.endsWith("_fajr"))
+            name.remove(name.length() - 5);
+        return name;
+    }
+
+    // Löscht alle Bibliotheks-Stimmen im Flash außer keep1 und keep2 (eigene Azane bleiben)
+    static void dropVoices(const String &keep1, const String &keep2)
+    {
+        std::vector<String> drop;
+        File d = LittleFS.open("/azans");
+        for (File e = d.openNextFile(); e; e = d.openNextFile())
+        {
+            const String v = voiceOf(e.name());
+            if (!e.isDirectory() && !v.isEmpty() && v != keep1 && v != keep2)
+                drop.push_back(String("/azans/") + e.name());
+        }
+        d.close();
+        for (const String &p : drop)
+        {
+            LittleFS.remove(p);
+            Serial.printf("Bibliothek: %s geloescht\n", p.c_str());
+        }
+    }
+
+    static void installVoice(const String &id)
+    {
+        // 1. Liste laden und Unterschrift prüfen
+        String lib, sig;
+        size_t done = 0;
+        StringSink ls(lib, 65536), ss(sig, 400);
+        String sigUrl = AZAN_LIBRARY_URL;
+        sigUrl.replace("library.json", "library.sig");
+        if (!download(AZAN_LIBRARY_URL, ls, 0, nullptr, done, 0))
+            return voiceState(VoiceState::FAILED, "Liste nicht erreichbar");
+        if (!download(sigUrl, ss, 0, nullptr, done, 0) || !verify(lib, sig, LIBRARY_PUBLIC_KEY, sizeof(LIBRARY_PUBLIC_KEY)))
+            return voiceState(VoiceState::FAILED, "Unterschrift ungueltig");
+        JsonDocument doc;
+        if (deserializeJson(doc, lib))
+            return voiceState(VoiceState::FAILED, "Liste fehlerhaft");
+        JsonObject entry;
+        for (JsonObject v : doc["voices"].as<JsonArray>())
+            if (id == (const char *)(v["id"] | ""))
+                entry = v;
+        if (entry.isNull())
+            return voiceState(VoiceState::FAILED, "Stimme unbekannt");
+
+        // 2. Welche Dateien fehlen oder sind veraltet?
+        String base = AZAN_LIBRARY_URL;
+        base.remove(base.lastIndexOf('/') + 1);
+        struct Want
+        {
+            String name;
+            size_t size;
+            String sha;
+            bool need;
+        };
+        std::vector<Want> files;
+        size_t needBytes = 0;
+        for (const char *key : {"n", "f"})
+        {
+            JsonArray a = entry["files"][key];
+            if (a.isNull())
+                continue;
+            Want w{id + (strcmp(key, "f") == 0 ? "_fajr.mp3" : ".mp3"), a[0] | 0u, a[1] | "", false};
+            w.need = !sameLocal(("/azans/" + w.name).c_str(), w.size, w.sha.c_str());
+            if (w.need)
+                needBytes += w.size;
+            files.push_back(w);
+        }
+        if (files.empty())
+            return voiceState(VoiceState::FAILED, "Liste fehlerhaft");
+
+        // 3. Platz schaffen: andere Bibliotheks-Stimmen weg, die bisher gewählte bleibt bis zum Schluss
+        auto freeBytes = [] { return LittleFS.totalBytes() - LittleFS.usedBytes(); };
+        if (needBytes + 64 * 1024 > freeBytes())
+            dropVoices(id, azan::voice());
+        if (needBytes + 64 * 1024 > freeBytes())
+            return voiceState(VoiceState::FAILED, "Zu wenig Speicher");
+
+        // 4. Laden als <Datei>.new, Größe und Prüfsumme werden beim Laden geprüft
+        LittleFS.mkdir("/azans");
+        bool ok = true;
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        s_progress = &s_voice.progress;
+        xSemaphoreGive(s_lock);
+        for (Want &w : files)
+        {
+            if (!w.need || !ok)
+                continue;
+            const String path = "/azans/" + w.name + ".new";
+            File out = LittleFS.open(path, FILE_WRITE, true);
+            FileSink sink(out);
+            ok = out && download(base + w.name, sink, w.size, w.sha.c_str(), done, needBytes);
+            out.close();
+            if (!ok)
+                LittleFS.remove(path);
+        }
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        s_progress = nullptr;
+        xSemaphoreGive(s_lock);
+        if (!ok)
+        {
+            for (Want &w : files)
+                LittleFS.remove("/azans/" + w.name + ".new");
+            return voiceState(VoiceState::FAILED, "Download fehlgeschlagen");
+        }
+
+        // 5. Erst wenn alles geprüft ist: übernehmen (nicht mitten in einem Azan), wählen, Alte löschen
+        while (busy())
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        for (Want &w : files)
+            if (w.need)
+            {
+                LittleFS.remove("/azans/" + w.name);
+                LittleFS.rename("/azans/" + w.name + ".new", "/azans/" + w.name);
+            }
+        if (entry["files"]["f"].isNull())
+            LittleFS.remove("/azans/" + id + "_fajr.mp3"); // alte Fajr-Fassung passt nicht mehr
+        if (!azan::setVoice(id))
+            return voiceState(VoiceState::FAILED, "Speichern fehlgeschlagen");
+        dropVoices(id, "");
+        Serial.printf("Bibliothek: %s geladen (%u Bytes)\n", id.c_str(), (unsigned)needBytes);
+        voiceState(VoiceState::DONE, nullptr, 100);
+    }
+
+    bool requestVoice(const String &id)
+    {
+        if (!validVoiceId(id))
+            return false;
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        const bool free = s_wantVoice.isEmpty() && s_voice.state != VoiceState::LOADING;
+        if (free)
+        {
+            s_wantVoice = id;
+            s_voice.state = VoiceState::LOADING;
+            s_voice.progress = 0;
+            s_voice.error[0] = 0;
+            strlcpy(s_voice.id, id.c_str(), sizeof(s_voice.id));
+        }
+        xSemaphoreGive(s_lock);
+        return free;
+    }
+
+    VoiceJob voiceJob()
+    {
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        VoiceJob j = s_voice;
+        xSemaphoreGive(s_lock);
+        return j;
+    }
+
+    // Angefragte Stimme laden (im Update-Task, damit nie zwei Downloads gleichzeitig laufen)
+    static void serveVoice()
+    {
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        const String id = s_wantVoice;
+        xSemaphoreGive(s_lock);
+        if (id.isEmpty())
+            return;
+        if (WiFi.status() != WL_CONNECTED)
+            voiceState(VoiceState::FAILED, "Kein Internet");
+        else
+            installVoice(id);
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        s_wantVoice = "";
+        xSemaphoreGive(s_lock);
+    }
+
     // Nachts, wenn in den nächsten 30 Minuten weder Gebet noch Wecker anstehen
     static bool quietNight(const struct tm &now)
     {
@@ -447,13 +648,19 @@ namespace selfupdate
 
     static void task(void *)
     {
-        vTaskDelay(pdMS_TO_TICKS(90 * 1000)); // nach dem Start erst Zeit, WLAN und Gebetszeiten
+        // nach dem Start erst Zeit, WLAN und Gebetszeiten (eine gewählte Azan-Stimme wird sofort geladen)
+        for (int i = 0; i < 90; i++)
+        {
+            serveVoice();
+            vTaskDelay(pdMS_TO_TICKS(1000));
+        }
         int lastAutoDay = -1;
         const int autoMinute = (uint32_t)ESP.getEfuseMac() % 50; // Uhren verteilen sich über die Stunde
         bool firstCheck = true;
         for (;;)
         {
             vTaskDelay(pdMS_TO_TICKS(1000));
+            serveVoice();
             if (WiFi.status() != WL_CONNECTED)
                 continue;
             if (firstCheck)

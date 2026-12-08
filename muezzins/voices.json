@@ -1,0 +1,335 @@
+[
+  {
+    "id": "alafasy",
+    "name": {
+      "ar": "الشيخ مشاري راشد العفاسي",
+      "de": "Scheich Mishary Rashid Alafasy",
+      "en": "Sheikh Mishary Rashid Alafasy",
+      "tr": "Şeyh Mişari Raşid el-Afasi"
+    },
+    "country": "KW",
+    "license": "ungeklärt (war schon im Projekt)"
+  },
+  {
+    "id": "islam_sobhi",
+    "name": {
+      "ar": "الشيخ إسلام صبحي",
+      "de": "Scheich Islam Sobhi",
+      "en": "Sheikh Islam Sobhi",
+      "tr": "Şeyh İslam Subhi"
+    },
+    "country": "EG",
+    "license": "ungeklärt (war schon im Projekt)"
+  },
+  {
+    "id": "sabah_fakhri",
+    "name": {
+      "ar": "صباح فخري",
+      "de": "Sabah Fakhri",
+      "en": "Sabah Fakhri",
+      "tr": "Sabah Fahri"
+    },
+    "country": "SY",
+    "source": "https://commons.wikimedia.org/wiki/File:Call_to_prayer_by_Sabah_Fakhry.mp3",
+    "license": "Gemeinfrei (Wikimedia Commons)"
+  },
+  {
+    "id": "aaqib_azeez",
+    "name": {
+      "ar": "عاقب عزيز",
+      "de": "Aaqib Azeez",
+      "en": "Aaqib Azeez",
+      "tr": "Aaqib Azeez"
+    },
+    "source": "https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3",
+    "license": "CC0 (Wikimedia Commons)"
+  },
+  {
+    "id": "asim_javed",
+    "name": {
+      "ar": "عاصم جاويد",
+      "de": "Asim Javed",
+      "en": "Asim Javed",
+      "tr": "Asım Cavid"
+    },
+    "country": "GB",
+    "source": "https://archive.org/details/icr-friday-prayer-1st-adhan-17th-may-2024-9th-dhul-qadah-1445-by-asim-javed",
+    "license": "CC0 (archive.org)"
+  },
+  {
+    "id": "doha",
+    "name": {
+      "ar": "مسجد في الدوحة (قطر)",
+      "de": "Moschee in Doha (Katar)",
+      "en": "Mosque in Doha (Qatar)",
+      "tr": "Doha'da bir cami (Katar)"
+    },
+    "country": "QA",
+    "source": "https://archive.org/details/adhan.recordings.from.doha.qatar",
+    "license": "Public Domain Mark (archive.org)"
+  },
+  {
+    "id": "al_ain",
+    "name": {
+      "ar": "مسجد في العين (الإمارات)",
+      "de": "Moschee in Al Ain (VAE)",
+      "en": "Mosque in Al Ain (UAE)",
+      "tr": "El Ayn'da bir cami (BAE)"
+    },
+    "country": "AE",
+    "source": "https://freesound.org/people/Agim/sounds/417865/",
+    "license": "CC0, Agim (Freesound)"
+  },
+  {
+    "id": "abu_dhabi",
+    "name": {
+      "ar": "مسجد في أبوظبي (الإمارات)",
+      "de": "Moschee in Abu Dhabi (VAE)",
+      "en": "Mosque in Abu Dhabi (UAE)",
+      "tr": "Abu Dabi'de bir cami (BAE)"
+    },
+    "country": "AE",
+    "source": "https://freesound.org/people/nikitralala/sounds/331438/",
+    "license": "CC0, nikitralala (Freesound)"
+  },
+  {
+    "id": "diafarabe",
+    "name": {
+      "ar": "مؤذن في ديافارابي (مالي)",
+      "de": "Muezzin in Diafarabé (Mali), ohne Lautsprecher",
+      "en": "Muezzin in Diafarabé (Mali), unamplified",
+      "tr": "Diafarabé'de bir müezzin (Mali), hoparlörsüz"
+    },
+    "country": "ML",
+    "source": "https://freesound.org/people/felix.blume/sounds/133832/",
+    "license": "CC0, felix.blume (Freesound)"
+  },
+  {
+    "id": "azemour",
+    "name": {
+      "ar": "مسجد في أزمور (المغرب)",
+      "de": "Moschee in Azemmour (Marokko)",
+      "en": "Mosque in Azemmour (Morocco)",
+      "tr": "Azemmur'da bir cami (Fas)"
+    },
+    "country": "MA",
+    "source": "https://freesound.org/people/Gvido/sounds/36997/",
+    "license": "CC BY 3.0, Gvido (Freesound)"
+  },
+  {
+    "id": "aroumd",
+    "name": {
+      "ar": "مسجد في أرومد (المغرب)",
+      "de": "Moschee in Aroumd (Marokko)",
+      "en": "Mosque in Aroumd (Morocco)",
+      "tr": "Arumd'da bir cami (Fas)"
+    },
+    "country": "MA",
+    "source": "https://freesound.org/people/iainmccurdy/sounds/807484/",
+    "license": "CC BY 4.0, Iain McCurdy (Freesound)"
+  },
+  {
+    "id": "hamtramck",
+    "name": {
+      "ar": "مسجد في هامترامك (الولايات المتحدة)",
+      "de": "Moschee in Hamtramck (USA)",
+      "en": "Mosque in Hamtramck (USA)",
+      "tr": "Hamtramck'te bir cami (ABD)"
+    },
+    "country": "US",
+    "source": "https://freesound.org/people/RJStefanski/sounds/255231/",
+    "license": "CC BY 3.0, R.J. Stefanski (Freesound)"
+  },
+  {
+    "id": "leh",
+    "name": {
+      "ar": "مسجد في ليه، لداخ (الهند)",
+      "de": "Moschee in Leh, Ladakh (Indien)",
+      "en": "Mosque in Leh, Ladakh (India)",
+      "tr": "Leh'te bir cami, Ladakh (Hindistan)"
+    },
+    "country": "IN",
+    "source": "https://freesound.org/people/snotch/sounds/73206/",
+    "license": "CC BY 4.0, snotch (Freesound)"
+  },
+  {
+    "id": "abdulbasit",
+    "name": {
+      "ar": "عبد الباسط عبد الصمد",
+      "de": "Abdul Basit Abdus-Samad",
+      "en": "Abdul Basit Abdus-Samad",
+      "tr": "Abdülbasıt Abdüssamed"
+    },
+    "country": "EG",
+    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "ahmed_naina",
+    "name": {
+      "ar": "أحمد نعينع",
+      "de": "Ahmed Naina",
+      "en": "Ahmed Naina",
+      "tr": "Ahmed Nuayna"
+    },
+    "country": "EG",
+    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "mohamed_refaat",
+    "name": {
+      "ar": "محمد رفعت",
+      "de": "Mohamed Refaat",
+      "en": "Mohamed Refaat",
+      "tr": "Muhammed Rifat"
+    },
+    "country": "EG",
+    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "minshawi",
+    "name": {
+      "ar": "محمد صديق المنشاوي",
+      "de": "Mohamed Siddiq al-Minshawi",
+      "en": "Mohamed Siddiq al-Minshawi",
+      "tr": "Muhammed Sıddık el-Minşavi"
+    },
+    "country": "EG",
+    "source": "https://github.com/abodehq/Athan-MP3",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "harak",
+    "name": {
+      "ar": "عبد الناصر حركة",
+      "de": "Abdel Nasser Harak",
+      "en": "Abdel Nasser Harak",
+      "tr": "Abdünnasır Harak"
+    },
+    "country": "EG",
+    "source": "https://archive.org/details/adhan-from-egypt-abdulnasser-harak",
+    "license": "ungeklärt (Hochlader: Public Domain Mark)"
+  },
+  {
+    "id": "suraihi",
+    "name": {
+      "ar": "عبد المجيد السريحي (مسجد قباء)",
+      "de": "Abdulmajid Al-Suraihi (Quba-Moschee)",
+      "en": "Abdulmajid Al-Suraihi (Quba Mosque)",
+      "tr": "Abdülmecid es-Suraihi (Kuba Mescidi)"
+    },
+    "country": "SA",
+    "source": "https://archive.org/details/zied_hadj_hassen1",
+    "license": "ungeklärt (Hochlader: Public Domain Mark)"
+  },
+  {
+    "id": "qatami",
+    "name": {
+      "ar": "ناصر القطامي",
+      "de": "Nasser Al-Qatami",
+      "en": "Nasser Al-Qatami",
+      "tr": "Nasır el-Katami"
+    },
+    "country": "SA",
+    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "zahrani",
+    "name": {
+      "ar": "منصور الزهراني",
+      "de": "Mansour Az-Zahrani",
+      "en": "Mansour Az-Zahrani",
+      "tr": "Mansur ez-Zehrani"
+    },
+    "country": "SA",
+    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "daghriri",
+    "name": {
+      "ar": "حمد الدغريري",
+      "de": "Hamad Al-Daghriri",
+      "en": "Hamad Al-Daghriri",
+      "tr": "Hamad ed-Dağriri"
+    },
+    "country": "SA",
+    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "arkani",
+    "name": {
+      "ar": "إبراهيم الأركاني",
+      "de": "Ibrahim Al-Arkani",
+      "en": "Ibrahim Al-Arkani",
+      "tr": "İbrahim el-Erkani"
+    },
+    "country": "SA",
+    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "hamathani",
+    "name": {
+      "ar": "ماجد الهمذاني",
+      "de": "Majed Al-Hamathani",
+      "en": "Majed Al-Hamathani",
+      "tr": "Macid el-Hemedani"
+    },
+    "country": "SA",
+    "source": "https://github.com/abodehq/Athan-MP3 (tvquran.com)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "hamdan_malki",
+    "name": {
+      "ar": "حمدان المالكي (مسجد الملك فهد، نجران)",
+      "de": "Hamdan Al-Malki (König-Fahd-Moschee, Nadschran)",
+      "en": "Hamdan Al-Malki (King Fahd Mosque, Najran)",
+      "tr": "Hamdan el-Maliki (Kral Fahd Camii, Necran)"
+    },
+    "country": "SA",
+    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
+    "license": "ungeklärt"
+  },
+  {
+    "id": "ghoriri",
+    "name": {
+      "ar": "عبد الله الغريري (شقراء)",
+      "de": "Abdullah Al-Ghoriri (Schaqra)",
+      "en": "Abdullah Al-Ghoriri (Shaqra)",
+      "tr": "Abdullah el-Ğuriri (Şakra)"
+    },
+    "country": "SA",
+    "source": "https://archive.org/details/abdullah-alghoriri-shaqra",
+    "license": "ungeklärt (Hochlader: Public Domain Mark)"
+  },
+  {
+    "id": "makkah",
+    "name": {
+      "ar": "المسجد الحرام (مكة المكرمة)",
+      "de": "Masjid al-Haram (Mekka)",
+      "en": "Masjid al-Haram (Makkah)",
+      "tr": "Mescid-i Haram (Mekke)"
+    },
+    "country": "SA",
+    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net); Fajr: https://archive.org/details/28MayFajrAdhanMakkah",
+    "license": "ungeklärt (Fajr, Hochlader: CC0)"
+  },
+  {
+    "id": "suhaib_hani",
+    "name": {
+      "ar": "صهيب هاني (فلسطين)",
+      "de": "Suhaib Hani (Palästina)",
+      "en": "Suhaib Hani (Palestine)",
+      "tr": "Suheyb Hani (Filistin)"
+    },
+    "country": "PS",
+    "source": "https://github.com/abodehq/Athan-MP3 (islamweb.net)",
+    "license": "ungeklärt"
+  }
+]
