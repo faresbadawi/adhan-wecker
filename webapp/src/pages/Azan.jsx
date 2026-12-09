@@ -1,7 +1,7 @@
 // Azan-Benachrichtigung: Muezzin, Azan je Gebet mit Lautstärke und Probehören, Test mit Anzeige auf der Uhr
 import { useEffect, useRef, useState } from 'react';
 import { IonPage, IonContent, IonList, IonItem, IonLabel, IonToggle, IonIcon, IonButton, IonRange, IonSpinner, IonSelect, IonSelectOption, IonSegment, IonSegmentButton, IonSearchbar, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonInput, IonTextarea } from '@ionic/react';
-import { play, stop, checkmark, cloudDownloadOutline, volumeLowOutline, volumeHighOutline, removeOutline, addOutline, cloudUploadOutline, trashOutline, addCircleOutline, moonOutline, chevronDown, chevronUp, libraryOutline, sendOutline } from 'ionicons/icons';
+import { play, stop, checkmark, cloudDownloadOutline, volumeLowOutline, volumeHighOutline, removeOutline, addOutline, cloudUploadOutline, trashOutline, addCircleOutline, moonOutline, chevronDown, chevronUp, libraryOutline, sendOutline, chevronBack, chevronForward } from 'ionicons/icons';
 import { Bar, BigTitle } from '../components/Header.jsx';
 import Section from '../components/Section.jsx';
 import Svg from '../components/Svg.jsx';
@@ -284,20 +284,20 @@ function Voices({ voices, setVoices, playOn }) {
     return libPlay(id, fajr, setPhonePlay);
   }
   const isOn = (id, fajr) => (onClock(id) ? playOn.on(fajr ? { id, prayer: 'fajr' } : { id }) : phonePlay === id + '|' + (fajr ? 'fajr' : ''));
-  function sub(id) {
+  function sub(id, compact) {
     if (job && job.id === id && job.state === 'loading') return t('lib_loading').replace('{p}', job.progress || 0);
     const v = inLib(id);
-    const same = v && !v.files.f ? ' · ' + t('lib_same_fajr') : ''; // keine eigene Fajr-Fassung
+    const same = v && !v.files.f && !compact ? ' · ' + t('lib_same_fajr') : ''; // keine eigene Fajr-Fassung (in der Liste: kein Fajr-Knopf)
     const land = v ? [libPlace(v) || countryName(v.country), v.files.n && dur(v.files.n[2])].filter(Boolean).join(' · ') + ' · ' : '';
     if (onClock(id)) return lib && lib.voices.length ? land + t('lib_on_clock') + same : '';
     return v ? land + mb(libBytes(v)) + same : ''; // Wolke = Tippen lädt auf die Uhr (steht im Hinweis)
   }
   const hasFajr = id => (inLib(id) ? !!inLib(id).files.f : onClock(id));
-  const row = id => (
+  const row = (id, compact) => (
     <IonItem key={id} button detail={false} disabled={loading && job.id !== id} onClick={() => choose(id)}>
       <IonIcon slot="start" icon={onClock(id) || (job && job.id === id && loading) ? checkmark : cloudDownloadOutline}
         className={'check' + (id === voices.selected || !onClock(id) ? '' : ' hidden')} />
-      <IonLabel className="ion-text-wrap">{inLib(id) && inLib(id).country ? <span className="lib-flag">{flag(inLib(id).country)}</span> : null}{voiceName(id)}{sub(id) && <p>{sub(id)}</p>}</IonLabel>
+      <IonLabel className="ion-text-wrap">{inLib(id) && inLib(id).country ? <span className="lib-flag">{flag(inLib(id).country)}</span> : null}{voiceName(id)}{sub(id, compact) && <p>{sub(id, compact)}</p>}</IonLabel>
       {job && job.id === id && loading && <IonSpinner slot="end" name="crescent" />}
       {hasFajr(id) && <IonButton slot="end" fill="clear" className="play fajr-btn" onClick={e => listen(e, id, true)} aria-label={t('fajr') + ' – ' + t(isOn(id, true) ? 'stop' : 'listen')}>
         <span className="fajr-lbl">{t('fajr')}</span><IonIcon slot="end" icon={isOn(id, true) ? stop : play} />
@@ -310,7 +310,7 @@ function Voices({ voices, setVoices, playOn }) {
   return (
     <Section title={t('azan_voice')} hint={t('azan_lib_hint')}>
       <IonList inset>
-        {onClockIds.map(row)}
+        {onClockIds.map(id => row(id))}
         {ids.length > 0 && (
           <IonItem button detail onClick={() => setOpen(true)} disabled={loading}>
             <IonIcon slot="start" icon={libraryOutline} className="check" />
@@ -341,31 +341,29 @@ function Voices({ voices, setVoices, playOn }) {
       {voices.sd && <Store voices={voices} setVoices={setVoices} />}
       {o.input}
 
-      {/* Bibliothek als Fenster von unten: Suche, Filter, scrollbare Liste */}
-      <IonModal isOpen={open} onDidDismiss={() => { setOpen(false); libStop(); setPhonePlay(''); }} initialBreakpoint={0.9} breakpoints={[0, 0.9, 1]} className="sheet lib-sheet">
+      {/* Bibliothek als eigene Vollbild-Seite: oben Suche und Filter, darunter die Liste; Einsenden oben rechts */}
+      <IonModal isOpen={open} onDidDismiss={() => { setOpen(false); libStop(); setPhonePlay(''); }} className="lib-page">
         <IonHeader>
           <IonToolbar>
+            <IonButtons slot="start"><IonButton onClick={() => setOpen(false)} aria-label={t('back')}><IonIcon slot="icon-only" icon={document.dir === 'rtl' ? chevronForward : chevronBack} /></IonButton></IonButtons>
             <IonTitle>{t('lib_title')}</IonTitle>
-            <IonButtons slot="end"><IonButton onClick={() => setOpen(false)}>{t('close')}</IonButton></IonButtons>
+            <IonButtons slot="end"><IonButton className="lib-send" onClick={() => setSending(true)}><IonIcon slot="start" icon={addOutline} />{t('sub_short')}</IonButton></IonButtons>
           </IonToolbar>
-          <IonToolbar>
-            <IonSearchbar value={q} onIonInput={e => setQ(e.detail.value || '')} placeholder={t('lib_search').replace('{n}', ids.length)} debounce={0} />
-          </IonToolbar>
+          <div className="lib-search">
+            <IonSearchbar value={q} onIonInput={e => setQ(e.detail.value || '')} placeholder={t('lib_search_short')} debounce={0} showClearButton="always" />
+          </div>
           {chips.length > 0 && <div className="lib-chips" role="toolbar">{chips.map(([f, label, n]) => (
             <button key={f} type="button" className={'lib-chip' + (filter === f ? ' on' : '')} aria-pressed={filter === f} onClick={() => setFilter(f)}>{label} <span>{n}</span></button>
           ))}</div>}
         </IonHeader>
         <IonContent>
-          <IonList inset>
-            {!shown.length && <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>{t('lib_none')}</p></IonLabel></IonItem>}
-            {shown.map(row)}
-          </IonList>
-          <IonList inset>
-            <IonItem button detail onClick={() => setSending(true)}>
-              <IonIcon slot="start" icon={sendOutline} className="check" />
-              <IonLabel className="ion-text-wrap">{t('sub_open')}<p>{t('sub_open_sub')}</p></IonLabel>
-            </IonItem>
-          </IonList>
+          <p className="lib-count">{t('lib_count').replace('{n}', shown.length)}</p>
+          {shown.length > 0 && <IonList className="lib-list">{shown.map(id => row(id, true))}</IonList>}
+          <div className="lib-missing">
+            <b>{t('lib_missing')}</b>
+            <p>{t('sub_open_sub')}</p>
+            <IonButton size="small" onClick={() => setSending(true)}><IonIcon slot="start" icon={sendOutline} />{t('sub_open')}</IonButton>
+          </div>
         </IonContent>
       </IonModal>
       <SubmitAzan open={sending} onClose={() => setSending(false)} />
@@ -409,7 +407,7 @@ function SubmitAzan({ open, onClose }) {
     </IonItem>
   );
   return (
-    <IonModal isOpen={open} onDidDismiss={onClose} initialBreakpoint={1} breakpoints={[0, 1]} className="sheet">
+    <IonModal isOpen={open} onDidDismiss={onClose} className="lib-page">
       <IonHeader>
         <IonToolbar>
           <IonTitle>{t('sub_title')}</IonTitle>
