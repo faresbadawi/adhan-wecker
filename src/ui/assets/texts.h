@@ -45,6 +45,7 @@ enum TextId
     TXT_WIFI_1,
     TXT_WIFI_2,
     TXT_WIFI_3,
+    TXT_LANG_SELF,
     TXT_VERSE,
     TXT_NIGHTCOL_0,
     TXT_NIGHTCOL_1,

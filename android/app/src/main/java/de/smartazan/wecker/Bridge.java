@@ -4,7 +4,6 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
-import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.net.Uri;
@@ -106,12 +105,12 @@ public class Bridge {
         if (id == null || !VOICE.matcher(id).matches()) return;
         act.runOnUiThread(() -> {
             stopPreview();
-            String[] names = fajr ? new String[]{"azans/" + id + "_fajr.mp3", "azans/" + id + ".mp3"} : new String[]{"azans/" + id + ".mp3"};
+            String[] names = fajr ? new String[]{id + "_fajr.mp3", id + ".mp3"} : new String[]{id + ".mp3"};
             for (String n : names) {
-                try (AssetFileDescriptor afd = act.getAssets().openFd(n)) {
+                try {
                     MediaPlayer p = new MediaPlayer();
                     p.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-                    p.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                    if (!Voices.source(act, p, n)) { p.release(); continue; }
                     p.setOnCompletionListener(m -> stopPreview());
                     p.prepare();
                     p.start();
@@ -125,6 +124,33 @@ public class Bridge {
             }
         });
     }
+
+    // ---------- Stimme aus der Azan-Bibliothek aufs Handy laden (genau eine; ersetzt die vorige)
+    // Antwort über window.__bilalCb(id, ok, text); Prüfsummen aus der Bibliotheksliste
+    @JavascriptInterface
+    public void downloadVoice(final int cb, final String id, final String shaN, final String shaF) {
+        new Thread(() -> {
+            boolean ok = false;
+            String result = "";
+            try {
+                if (id == null || !VOICE.matcher(id).matches() || shaN == null || !shaN.matches("[0-9a-f]{64}")
+                        || (shaF != null && !shaF.isEmpty() && !shaF.matches("[0-9a-f]{64}"))) throw new SecurityException("ungültig");
+                Voices.download(act, id, shaN, shaF == null || shaF.isEmpty() ? null : shaF);
+                ok = true;
+                result = id;
+            } catch (Exception e) {
+                result = String.valueOf(e.getMessage());
+            }
+            final String js = "window.__bilalCb(" + cb + "," + ok + "," + JSONObject.quote(result) + ")";
+            act.runOnUiThread(() -> web.evaluateJavascript(js, null));
+        }).start();
+    }
+
+    @JavascriptInterface
+    public int downloadProgress() { return Voices.progress; }
+
+    @JavascriptInterface
+    public String downloadedVoice() { return Voices.downloaded(act); }
 
     @JavascriptInterface
     public void stopPreview() {

@@ -40,7 +40,7 @@ namespace prayer_screen
 
         lv_obj_t *card = box(s_wifi);
         lv_obj_set_size(card, 400, 230);
-        lv_obj_center(card);
+        lv_obj_align(card, LV_ALIGN_CENTER, 0, -22); // darunter die Sprachwahl
         lv_obj_set_style_radius(card, 14, 0);
         setRole(card, Role::ACCENT);
         surface(card);
@@ -60,6 +60,30 @@ namespace prayer_screen
         else
             lv_obj_align_to(ip, step2, LV_ALIGN_OUT_RIGHT_MID, 8, 0);
         alignStart(image(card, lang::text(TXT_WIFI_3), Role::MAIN), 24, 170);
+
+        // Sprachwahl: jede Sprache in ihrer eigenen Schrift; Antippen speichert sie und startet die Uhr neu
+        // (die Texte stehen als Bilder je Sprache bereit und werden beim Start gewählt)
+        static const char *const CODES[] = {"ar", "de", "en"};
+        for (int i = 0; i < 3; i++)
+        {
+            lv_obj_t *b = box(s_wifi);
+            lv_obj_set_size(b, 120, 38);
+            lv_obj_align(b, LV_ALIGN_BOTTOM_MID, (i - 1) * 132, -10);
+            lv_obj_set_style_radius(b, 19, 0);
+            const bool cur = (int)lang::get() == i;
+            setRole(b, cur ? Role::ACCENT : Role::MUTED);
+            surface(b);
+            lv_obj_set_style_border_width(b, cur ? 2 : 1, 0);
+            lv_obj_set_style_border_opa(b, cur ? LV_OPA_80 : LV_OPA_40, 0);
+            lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
+            lv_obj_center(image(b, ui_texts[i][TXT_LANG_SELF], cur ? Role::ACCENT : Role::MAIN));
+            lv_obj_add_event_cb(b, [](lv_event_t *e) {
+                const char *code = (const char *)lv_event_get_user_data(e);
+                if (strcmp(code, lang::code()) == 0 || !lang::save(code))
+                    return;
+                lv_timer_create([](lv_timer_t *) { ESP.restart(); }, 300, nullptr);
+            }, LV_EVENT_CLICKED, (void *)CODES[i]);
+        }
     }
 
     // Vollflächig und klickbar: ein Tippen irgendwo beendet den Azan

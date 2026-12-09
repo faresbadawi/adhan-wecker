@@ -12,6 +12,35 @@ export const VOICES = [
   { id: 'alafasy', fajr: true }, { id: 'islam_sobhi', fajr: true },
 ];
 export const voiceFile = (id, fajr) => { const v = VOICES.find(x => x.id === id) || VOICES[0]; return `${v.id}${fajr && v.fajr ? '_fajr' : ''}.mp3`; };
+// Dazu genau eine Stimme aus der Azan-Bibliothek, die die Android-App aufs Handy lädt (neuere App-Versionen)
+export const canDownload = () => { const n = native(); return !!(n && n.downloadVoice); };
+export const downloadedVoice = () => { try { return canDownload() ? native().downloadedVoice() || '' : ''; } catch (e) { return ''; } };
+export const phoneHas = id => VOICES.some(v => v.id === id) || (!!id && id === downloadedVoice());
+// Stimme aufs Handy holen (v = Eintrag aus der Bibliothek); onProgress(Prozent). Danach ist sie die Handy-Stimme.
+export function downloadToPhone(v, onProgress) {
+  if (phoneHas(v.id)) return saveLocal({ voice: v.id });
+  return new Promise((res, rej) => {
+    const n = native();
+    if (!canDownload()) { rej(new Error('old-app')); return; }
+    const id = ++dlId;
+    dlWait[id] = { res, rej };
+    const tm = setInterval(() => { try { const p = n.downloadProgress(); if (p >= 0 && onProgress) onProgress(p); } catch (e) { /* alt */ } }, 400);
+    dlWait[id].done = () => clearInterval(tm);
+    n.downloadVoice(id, v.id, v.files.n[1], v.files.f ? v.files.f[1] : '');
+  }).then(() => saveLocal({ voice: v.id }));
+}
+const dlWait = {};
+let dlId = 100000; // eigener Nummernbereich neben nativeFetchText
+if (typeof window !== 'undefined') {
+  const prev = window.__bilalCb;
+  window.__bilalCb = (id, ok, text) => {
+    const w = dlWait[id];
+    if (!w) { if (prev) prev(id, ok, text); return; }
+    delete dlWait[id];
+    w.done();
+    if (ok) w.res(text); else w.rej(new Error(text));
+  };
+}
 
 const five = v => Object.fromEntries(DAILY.map(k => [k, v]));
 const DEFAULTS = {
@@ -19,10 +48,11 @@ const DEFAULTS = {
   method: 3, madhhab: 0, offsets: five(0),
   azan: five(true), azanVolume: five(90), azanDelay: five(0), azanRemind: five(0),
   source: 'calculated', mawaqit: { slug: '', name: '' },
-  voice: 'alafasy', alerts: true, remindNotify: true,
+  voice: 'alafasy', voiceMode: 'clock', alerts: true, remindNotify: true,
   azanOnPhone: true, azanOnClock: true, azanMaxSec: 0, phoneVolume: 90, phoneAzanSec: 0, // wo der Azan ertönt, Dauer (0 = ganz), Lautstärke am Handy
   colors: { main: '#FFF4E6', accent: '#E8A04E', muted: '#A08E7C' },
 };
+const phoneList = () => [...VOICES.map(v => v.id), ...(downloadedVoice() && !VOICES.some(v => v.id === downloadedVoice()) ? [downloadedVoice()] : [])];
 const merge = (a, b) => {
   const o = { ...a };
   for (const [k, v] of Object.entries(b || {})) o[k] = v && typeof v === 'object' && !Array.isArray(v) && a[k] && typeof a[k] === 'object' ? { ...a[k], ...v } : v;
@@ -33,7 +63,7 @@ let P = null;
 export function phone() {
   if (!P) {
     P = merge(DEFAULTS, kvGet('P', {}));
-    if (!VOICES.some(v => v.id === P.voice)) { P.voice = VOICES[0].id; persist(); } // entfernte Stimme -> Standard
+    if (!phoneHas(P.voice)) { P.voice = VOICES[0].id; persist(); } // Stimme nicht (mehr) auf dem Handy -> Standard
     if (P.method === 0 || P.method === 7) { P.method = 3; persist(); } // schiitische Methoden entfernt
   }
   return P;
@@ -109,7 +139,7 @@ export function localSettings() {
     alarms: [], alarmsMax: 0, pages: [], rotate: { seconds: 0, pages: [] },
   };
 }
-const SETTABLE = ['remindNotify', 'azanOnPhone', 'azanOnClock', 'azanMaxSec', 'phoneVolume', 'phoneAzanSec', 'city', 'country', 'latitude', 'longitude', 'method', 'madhhab', 'offsets', 'azan', 'azanVolume', 'azanDelay', 'azanRemind', 'source', 'mawaqit', 'timezone', 'colors', 'voice', 'alerts'];
+const SETTABLE = ['remindNotify', 'azanOnPhone', 'azanOnClock', 'azanMaxSec', 'phoneVolume', 'phoneAzanSec', 'city', 'country', 'latitude', 'longitude', 'method', 'madhhab', 'offsets', 'azan', 'azanVolume', 'azanDelay', 'azanRemind', 'source', 'mawaqit', 'timezone', 'colors', 'voice', 'voiceMode', 'alerts'];
 export async function saveLocal(part) {
   const p = phone();
   const before = JSON.stringify([p.latitude, p.longitude, p.method, p.madhhab, p.source, p.mawaqit]);
@@ -184,11 +214,11 @@ export async function localApi(url, body) {
       if (body === undefined) return ok(localSettings());
       if (!(await saveLocal(body))) return { ok: false, status: 400, data: { error: 'invalid' } };
       return ok(localSettings());
-    case '/api/azan/voices': return ok({ list: VOICES.map(v => v.id), selected: phone().voice });
+    case '/api/azan/voices': return ok({ list: phoneList(), selected: phone().voice });
     case '/api/azan/voice':
-      if (!VOICES.some(v => v.id === (body && body.id))) return { ok: false, status: 400, data: null };
+      if (!phoneHas(body && body.id)) return { ok: false, status: 400, data: null };
       await saveLocal({ voice: body.id });
-      return ok({ list: VOICES.map(v => v.id), selected: phone().voice });
+      return ok({ list: phoneList(), selected: phone().voice });
     case '/api/azan/preview': {
       const id = (body && body.id) || phone().voice;
       playVoice(id, !!(body && body.prayer === 'fajr'));

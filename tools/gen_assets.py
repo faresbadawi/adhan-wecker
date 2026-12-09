@@ -443,6 +443,8 @@ TEXTS = {
     "wifi_2": (21, False, {"ar": "٢. افتح في المتصفح", "de": "2. Im Browser öffnen", "en": "2. Open in the browser"}),
     "wifi_3": (21, False, {"ar": "٣. اختر شبكتك وأدخل كلمة المرور", "de": "3. Eigenes WLAN wählen, Passwort eingeben",
                            "en": "3. Choose your Wi-Fi, enter the password"}),
+    # Name jeder Sprache in ihr selbst – für die Sprachwahl auf dem Einrichtungsbildschirm (ui_texts[Sprache][TXT_LANG_SELF])
+    "lang_self": (21, False, {"ar": "العربية", "de": "Deutsch", "en": "English"}),
 }
 
 HIJRI = {

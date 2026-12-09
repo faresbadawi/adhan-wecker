@@ -3,6 +3,7 @@
 #include <WiFiManager.h>
 #include "extra/libs/qrcode/qrcodegen.h"
 #include "web_server.h"
+#include "../ui/lang.h"
 
 namespace wifimgr
 {
@@ -61,7 +62,8 @@ namespace wifimgr
         s_wm.setConfigPortalBlocking(false);
         s_wm.setWebServerCallback([] { s_wm.server->on("/qr.svg", handleQr); });
         s_wm.setTitle("Bilal");
-        // Einrichtungsseite schlicht halten: nur "Netz wählen" (Texte arabisch, siehe include/wm_strings_ar.h)
+        s_wm.setClass(lang::code()); // Sprache der Uhr als Vorgabe für die Einrichtungsseite (dort umschaltbar)
+        // Einrichtungsseite schlicht halten: nur "Netz wählen" (Texte in drei Sprachen, siehe include/wm_strings_ar.h)
         static std::vector<const char *> menu = {}; // der Knopf "Netz wählen" steht in der Startseite selbst (HTTP_ROOT_MAIN)
         s_wm.setMenu(menu);
         s_wm.setScanDispPerc(false);

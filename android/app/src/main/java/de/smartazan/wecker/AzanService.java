@@ -3,7 +3,6 @@ package de.smartazan.wecker;
 import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
-import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.MediaPlayer;
 import android.os.Build;
@@ -53,15 +52,15 @@ public class AzanService extends Service {
     private void play(String voice, boolean fajr, int vol) {
         release();
         String[] names = fajr
-                ? new String[]{"azans/" + voice + "_fajr.mp3", "azans/" + voice + ".mp3", "azans/alafasy.mp3"}
-                : new String[]{"azans/" + voice + ".mp3", "azans/alafasy.mp3"};
+                ? new String[]{voice + "_fajr.mp3", voice + ".mp3", "alafasy.mp3"}
+                : new String[]{voice + ".mp3", "alafasy.mp3"};
         for (String n : names) {
-            try (AssetFileDescriptor afd = getAssets().openFd(n)) {
+            try {
                 MediaPlayer p = new MediaPlayer();
                 p.setAudioAttributes(new AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
                         .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
-                p.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+                if (!Voices.source(this, p, n)) { p.release(); continue; } // geladene Stimme oder in der App
                 float v = Math.max(0f, Math.min(1f, vol / 100f));
                 p.setVolume(v, v);
                 p.setOnCompletionListener(m -> finish());

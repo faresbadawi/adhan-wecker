@@ -11,7 +11,7 @@ import { PRAYERS } from '../lib/constants.js';
 import { useApp, api, save, toast, toMin, two, mb, confirmBox, refreshStatus } from '../lib/store.js';
 import { encodeAzan } from '../lib/azanFile.js';
 import { hasNative } from '../lib/native.js';
-import { phone, saveLocal, scheduleSoon, playVoice, VOICES } from '../lib/phone.js';
+import { phone, saveLocal, scheduleSoon, playVoice, VOICES, canDownload, phoneHas, downloadToPhone } from '../lib/phone.js';
 import { loadLibrary, libName, libBytes, libPlay, libStop, submitAzan } from '../lib/library.js';
 
 const REMINDS = [0, 5, 10, 15, 20, 30, 45, 60];
@@ -103,25 +103,87 @@ function ClockDuration({ S }) {
   );
 }
 
-// Azan-Stimme für die Alarme auf dem Handy (nur in der Android-App neben der Uhr; ohne Uhr ist es die Hauptliste)
-function PhoneVoices() {
+// Azan-Stimme auf dem Handy (nur in der Android-App). Neben der Uhr: „Wie auf der Uhr“ (das Handy lädt dieselbe
+// Stimme) oder „Andere Stimme“ aus der Bibliothek. Ohne Uhr: direkt die Auswahl. Ältere Android-Apps kennen nur
+// die zwei Stimmen, die in der App liegen.
+function PhoneVoices({ clockVoice, local }) {
   const [sel, setSel] = useState(phone().voice);
+  const [mode, setMode] = useState(local ? 'own' : phone().voiceMode || 'clock');
   const [vol, setVol] = useState(phone().phoneVolume ?? 90);
-  const [dur, setDur] = useState(phone().phoneAzanSec || 0);
+  const [sec, setSec] = useState(phone().phoneAzanSec || 0);
+  const [lib, setLib] = useState(null);
+  const [open, setOpen] = useState(false);
+  const [dl, setDl] = useState(null); // { id, p } während des Ladens aufs Handy
+  const [webPlay, setWebPlay] = useState('');
+  const can = canDownload();
+  useEffect(() => { loadLibrary().then(setLib); return libStop; }, []);
+  const inLib = id => lib && lib.voices.find(v => v.id === id);
+  const name = id => libName(inLib(id)) || (t('voice_' + id) === 'voice_' + id ? id : t('voice_' + id));
+  async function take(id, quiet) {
+    if (dl) return;
+    const v = inLib(id);
+    try {
+      if (!phoneHas(id)) {
+        if (!v || !can) { if (!quiet) toast(can ? t('offline') : t('phone_old_app'), true); return; }
+        setDl({ id, p: 0 });
+        await downloadToPhone(v, p => setDl({ id, p }));
+      } else await saveLocal({ voice: id });
+      setSel(id); scheduleSoon(); setOpen(false);
+      if (!quiet) toast(t('saved'));
+    } catch (e) { if (!quiet) toast(t('lib_failed') + ' (' + e.message + ')', true); }
+    setDl(null);
+  }
+  // „Wie auf der Uhr“: dieselbe Stimme aufs Handy holen, sobald die Uhr eine andere hat
+  const follow = !local && mode === 'clock' && clockVoice && clockVoice !== 'custom';
+  useEffect(() => { if (follow && lib && clockVoice !== sel) take(clockVoice, true); }, [follow, lib, clockVoice]);
+  async function pickMode(m) {
+    setMode(m);
+    await saveLocal({ voiceMode: m });
+    if (m === 'clock' && clockVoice && clockVoice !== 'custom') take(clockVoice);
+  }
   if (!hasNative()) return null;
-  const choose = async id => { setSel(id); await saveLocal({ voice: id }); scheduleSoon(); toast(t('saved')); };
+  const hasFajr = id => (inLib(id) ? !!inLib(id).files.f : VOICES.some(v => v.id === id && v.fajr));
+  const listen = (e, id, fajr) => { e.stopPropagation(); if (phoneHas(id)) { libStop(); setWebPlay(''); playVoice(id, fajr); } else libPlay(id, fajr, setWebPlay); };
+  const playBtns = id => <>
+    {hasFajr(id) && <IonButton slot="end" fill="clear" className="play fajr-btn" onClick={e => listen(e, id, true)} aria-label={t('fajr') + ' – ' + t('listen')}><span className="fajr-lbl">{t('fajr')}</span><IonIcon slot="end" icon={webPlay === id + '|fajr' ? stop : play} /></IonButton>}
+    <IonButton slot="end" fill="clear" className="play" onClick={e => listen(e, id, false)} aria-label={t('listen')}><IonIcon slot="icon-only" icon={webPlay === id + '|' ? stop : play} /></IonButton>
+  </>;
+  const subOf = id => {
+    if (dl && dl.id === id) return t('phone_loading').replace('{p}', dl.p);
+    const v = inLib(id);
+    const where = v ? [libPlace(v) || countryName(v.country), v.files.n && dur(v.files.n[2])].filter(Boolean).join(' · ') : '';
+    return [where, phoneHas(id) ? t('phone_on_phone') : v ? mb(libBytes(v)) : ''].filter(Boolean).join(' · ');
+  };
+  const row = (id, compact) => (
+    <IonItem key={id} button detail={false} disabled={!!dl && dl.id !== id} onClick={() => take(id)}>
+      <IonIcon slot="start" icon={phoneHas(id) ? checkmark : cloudDownloadOutline} className={'check' + (id === sel || !phoneHas(id) ? '' : ' hidden')} />
+      <IonLabel className="ion-text-wrap">{inLib(id) && inLib(id).country ? <span className="lib-flag">{flag(inLib(id).country)}</span> : null}{name(id)}<p>{subOf(id)}</p></IonLabel>
+      {dl && dl.id === id && <IonSpinner slot="end" name="crescent" />}
+      {playBtns(id)}
+    </IonItem>
+  );
+  const clockIsOwn = clockVoice === 'custom';
   return (
-    <Section title={t('phone_voice')} hint={t('phone_voice_hint')}>
+    <Section title={t('phone_voice')} hint={mode === 'clock' && !local ? t('phone_same_hint') : t('phone_voice_hint')}>
+      {!local && can && <div className="pad-x mb">
+        <IonSegment value={mode} onIonChange={e => e.detail.value !== mode && pickMode(e.detail.value)}>
+          <IonSegmentButton value="clock"><IonLabel>{t('phone_same')}</IonLabel></IonSegmentButton>
+          <IonSegmentButton value="own"><IonLabel>{t('phone_other')}</IonLabel></IonSegmentButton>
+        </IonSegment>
+      </div>}
       <IonList inset>
-        {VOICES.map(v => (
-          <IonItem key={v.id} button detail={false} onClick={() => choose(v.id)}>
-            <IonIcon slot="start" icon={checkmark} className={'check' + (v.id === sel ? '' : ' hidden')} />
-            <IonLabel>{t('voice_' + v.id) === 'voice_' + v.id ? v.id : t('voice_' + v.id)}</IonLabel>
-            {v.fajr && <IonButton slot="end" fill="clear" className="play fajr-btn" onClick={e => { e.stopPropagation(); playVoice(v.id, true); }} aria-label={t('fajr') + ' – ' + t('listen')}><span className="fajr-lbl">{t('fajr')}</span><IonIcon slot="end" icon={play} /></IonButton>}
-            <IonButton slot="end" fill="clear" className="play" onClick={e => { e.stopPropagation(); playVoice(v.id, false); }} aria-label={t('listen')}><IonIcon slot="icon-only" icon={play} /></IonButton>
-          </IonItem>
-        ))}
+        {!can ? VOICES.map(v => row(v.id)) : <>
+          {row(dl && !phoneHas(dl.id) ? dl.id : sel)}
+          {mode === 'clock' && !local && clockIsOwn && <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>{t('phone_clock_own')}</p></IonLabel></IonItem>}
+          {(mode === 'own' || local) && lib && lib.voices.length > 0 && (
+            <IonItem button detail onClick={() => setOpen(true)} disabled={!!dl}>
+              <IonIcon slot="start" icon={libraryOutline} className="check" />
+              <IonLabel className="ion-text-wrap">{t('phone_choose')}<p>{t('lib_open_sub').replace('{n}', lib.voices.length)}</p></IonLabel>
+            </IonItem>
+          )}
+        </>}
       </IonList>
+      {!can && <p className="section-hint">{t('phone_old_app')}</p>}
       <div className="pad-x mt">
         <p className="muted top">{t('phone_volume')}</p>
         <IonRange min={0} max={100} value={vol} pin pinFormatter={v => v + '%'}
@@ -130,10 +192,11 @@ function PhoneVoices() {
           <IonIcon slot="end" icon={volumeHighOutline} />
         </IonRange>
         <p className="muted">{t('dur_phone_hint')}</p>
-        <IonSegment value={String(dur)} onIonChange={e => { const v = Number(e.detail.value); setDur(v); saveLocal({ phoneAzanSec: v }).then(scheduleSoon); }}>
+        <IonSegment value={String(sec)} onIonChange={e => { const v = Number(e.detail.value); setSec(v); saveLocal({ phoneAzanSec: v }).then(scheduleSoon); }}>
           {DURATIONS.map(v => <IonSegmentButton key={v} value={String(v)}><IonLabel>{durLabel(v)}</IonLabel></IonSegmentButton>)}
         </IonSegment>
       </div>
+      <LibraryPage open={open} onClose={() => { setOpen(false); libStop(); setWebPlay(''); }} lib={lib} title={t('phone_lib_title')} row={id => row(id, true)} />
     </Section>
   );
 }
@@ -225,23 +288,6 @@ function Voices({ voices, setVoices, playOn }) {
   const onClockIds = [...voices.list.filter(id => id !== 'custom'), ...(loading && !voices.list.includes(job.id) ? [job.id] : [])];
   const ids = ((lib && lib.voices) || []).map(v => v.id);
   const [open, setOpen] = useState(false);
-  const [sending, setSending] = useState(false);
-  const [q, setQ] = useState('');
-  const [filter, setFilter] = useState('all'); // all | fajr | h | cc:XX
-  const words = norm(q).split(/\s+/).filter(Boolean);
-  const hay = id => { const v = inLib(id) || {}; return norm([id, voiceName(id), ...Object.values(v.name || {}), ...Object.values(v.place || {}), v.country, countryName(v.country)].join(' ')); };
-  const pass = (id, f) => { const v = inLib(id); if (f === 'all') return true; if (!v) return false; return f === 'fajr' ? !!v.files.f : f === 'h' ? !!v.h : 'cc:' + v.country === f; };
-  const shown = ids.filter(id => pass(id, filter) && (!words.length || words.every(w => hay(id).includes(w))));
-  // Filter wie Chips: Alle, mit eigenem Fajr-Azan, Haramain, dann die Länder nach Anzahl
-  const chips = (() => {
-    if (!lib || lib.voices.length < 8) return [];
-    const count = f => ids.filter(id => pass(id, f)).length;
-    const cc = {};
-    for (const v of lib.voices) if (v.country) cc[v.country] = (cc[v.country] || 0) + 1;
-    return [['all', t('lib_all'), ids.length], ['fajr', t('lib_with_fajr'), count('fajr')], ['h', t('lib_haramain'), count('h')],
-      ...Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([c, n]) => ['cc:' + c, flag(c) + ' ' + countryName(c), n])].filter(c => c[2] > 0);
-  })();
-
   // Läuft auf der Uhr schon ein Download (z. B. von einem anderen Handy)? Dann den Fortschritt zeigen
   useEffect(() => { api('/api/azan/install').then(r => r.data && r.data.state === 'loading' && setJob(r.data)).catch(() => {}); }, []);
   useEffect(() => {
@@ -341,34 +387,59 @@ function Voices({ voices, setVoices, playOn }) {
       {voices.sd && <Store voices={voices} setVoices={setVoices} />}
       {o.input}
 
-      {/* Bibliothek als eigene Vollbild-Seite: oben Suche und Filter, darunter die Liste; Einsenden oben rechts */}
-      <IonModal isOpen={open} onDidDismiss={() => { setOpen(false); libStop(); setPhonePlay(''); }} className="lib-page">
-        <IonHeader>
-          <IonToolbar>
-            <IonButtons slot="start"><IonButton onClick={() => setOpen(false)} aria-label={t('back')}><IonIcon slot="icon-only" icon={document.dir === 'rtl' ? chevronForward : chevronBack} /></IonButton></IonButtons>
-            <IonTitle>{t('lib_title')}</IonTitle>
-            <IonButtons slot="end"><IonButton className="lib-send" onClick={() => setSending(true)}><IonIcon slot="start" icon={addOutline} />{t('sub_short')}</IonButton></IonButtons>
-          </IonToolbar>
-          <div className="lib-search">
-            <IonSearchbar value={q} onIonInput={e => setQ(e.detail.value || '')} placeholder={t('lib_search_short')} debounce={0} showClearButton="always" />
-          </div>
-          {chips.length > 0 && <div className="lib-chips" role="toolbar">{chips.map(([f, label, n]) => (
-            <button key={f} type="button" className={'lib-chip' + (filter === f ? ' on' : '')} aria-pressed={filter === f} onClick={() => setFilter(f)}>{label} <span>{n}</span></button>
-          ))}</div>}
-        </IonHeader>
-        <IonContent>
-          <p className="lib-count">{t('lib_count').replace('{n}', shown.length)}</p>
-          {shown.length > 0 && <IonList className="lib-list">{shown.map(id => row(id, true))}</IonList>}
-          <div className="lib-missing">
-            <b>{t('lib_missing')}</b>
-            <p>{t('sub_open_sub')}</p>
-            <IonButton size="small" onClick={() => setSending(true)}><IonIcon slot="start" icon={sendOutline} />{t('sub_open')}</IonButton>
-          </div>
-        </IonContent>
-      </IonModal>
-      <SubmitAzan open={sending} onClose={() => setSending(false)} />
+      <LibraryPage open={open} onClose={() => { setOpen(false); libStop(); setPhonePlay(''); }} lib={lib} row={id => row(id, true)} />
     </Section>
   );
+}
+
+// Azan-Bibliothek als eigene Vollbild-Seite: Suche, Filter (Fajr, Haramain, Länder), Liste, Einsenden.
+// row(id) zeichnet einen Eintrag – für die Uhr (laden auf die Uhr) oder fürs Handy (laden aufs Handy).
+function LibraryPage({ open, onClose, lib, row, title }) {
+  const [sending, setSending] = useState(false);
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState('all'); // all | fajr | h | cc:XX
+  const all = (lib && lib.voices) || [];
+  const byId = Object.fromEntries(all.map(v => [v.id, v]));
+  const ids = all.map(v => v.id);
+  const words = norm(q).split(/\s+/).filter(Boolean);
+  const hay = id => { const v = byId[id]; return norm([id, libName(v), ...Object.values(v.name || {}), ...Object.values(v.place || {}), v.country, countryName(v.country)].join(' ')); };
+  const pass = (id, f) => { const v = byId[id]; if (f === 'all') return true; return f === 'fajr' ? !!v.files.f : f === 'h' ? !!v.h : 'cc:' + v.country === f; };
+  const shown = ids.filter(id => pass(id, filter) && (!words.length || words.every(w => hay(id).includes(w))));
+  const chips = (() => {
+    if (all.length < 8) return [];
+    const count = f => ids.filter(id => pass(id, f)).length;
+    const cc = {};
+    for (const v of all) if (v.country) cc[v.country] = (cc[v.country] || 0) + 1;
+    return [['all', t('lib_all'), ids.length], ['fajr', t('lib_with_fajr'), count('fajr')], ['h', t('lib_haramain'), count('h')],
+      ...Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([c, n]) => ['cc:' + c, flag(c) + ' ' + countryName(c), n])].filter(c => c[2] > 0);
+  })();
+  return (<>
+    <IonModal isOpen={open} onDidDismiss={onClose} className="lib-page">
+      <IonHeader>
+        <IonToolbar>
+          <IonButtons slot="start"><IonButton onClick={onClose} aria-label={t('back')}><IonIcon slot="icon-only" icon={document.dir === 'rtl' ? chevronForward : chevronBack} /></IonButton></IonButtons>
+          <IonTitle>{title || t('lib_title')}</IonTitle>
+          <IonButtons slot="end"><IonButton className="lib-send" onClick={() => setSending(true)}><IonIcon slot="start" icon={addOutline} />{t('sub_short')}</IonButton></IonButtons>
+        </IonToolbar>
+        <div className="lib-search">
+          <IonSearchbar value={q} onIonInput={e => setQ(e.detail.value || '')} placeholder={t('lib_search_short')} debounce={0} showClearButton="always" />
+        </div>
+        {chips.length > 0 && <div className="lib-chips" role="toolbar">{chips.map(([f, label, n]) => (
+          <button key={f} type="button" className={'lib-chip' + (filter === f ? ' on' : '')} aria-pressed={filter === f} onClick={() => setFilter(f)}>{label} <span>{n}</span></button>
+        ))}</div>}
+      </IonHeader>
+      <IonContent>
+        <p className="lib-count">{t('lib_count').replace('{n}', shown.length)}</p>
+        {shown.length > 0 && <IonList className="lib-list">{shown.map(row)}</IonList>}
+        <div className="lib-missing">
+          <b>{t('lib_missing')}</b>
+          <p>{t('sub_open_sub')}</p>
+          <IonButton size="small" onClick={() => setSending(true)}><IonIcon slot="start" icon={sendOutline} />{t('sub_open')}</IonButton>
+        </div>
+      </IonContent>
+    </IonModal>
+    <SubmitAzan open={sending} onClose={() => setSending(false)} />
+  </>);
 }
 
 // Eigenen Azan für die Bibliothek einsenden: wird auf dem Handy komprimiert und landet in der Zentrale,
@@ -537,7 +608,7 @@ export default function Azan() {
         <BigTitle title={t('title_audio')} />
         {!S ? <div className="center pad"><IonSpinner /></div> : <>
           {!local && (voices ? <Voices voices={voices} setVoices={setVoices} playOn={playOn} /> : <div className="center pad"><IonSpinner /></div>)}
-          <PhoneVoices />
+          <PhoneVoices clockVoice={voices && voices.selected} local={local} />
 
           <Section title={t('azan')} hint={perOpen ? t('azan_volume_hint') : null}>
             <IonList inset className="azan-list">
