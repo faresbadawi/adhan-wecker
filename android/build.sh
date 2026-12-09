@@ -5,9 +5,9 @@
 # Ergebnis: build/Bilal.apk
 set -euo pipefail
 cd "$(dirname "$0")"
-VERSION_CODE=${VERSION_CODE:-8}
-VERSION_NAME=${VERSION_NAME:-3.0}
-export JAVA_HOME=$(ls -d ~/.local/jdk/jdk-21* | head -1)
+VERSION_CODE=${VERSION_CODE:-9}
+VERSION_NAME=${VERSION_NAME:-3.5}
+export JAVA_HOME=${JAVA_HOME:-$(ls -d ~/.local/jdk/jdk-21* | head -1)}
 export PATH=$JAVA_HOME/bin:$PATH
 SDK=~/Android/Sdk
 BT=$SDK/build-tools/36.1.0
