@@ -10,7 +10,7 @@
 //   POST /api/interest         Produktseite: {"email","lang"} (nur von der Produktseite, gedrosselt)
 import PAGE from './page.html';
 import LAME from './vendor/lame.min.txt';
-import { library } from './library.js';
+import { library, submit } from './library.js';
 
 const MANIFEST = 'https://faresbadawi.github.io/adhan-wecker/ota/manifest.json';
 const json = (data, status = 200) => new Response(JSON.stringify(data), {
@@ -126,6 +126,7 @@ export default {
     const { pathname } = new URL(req.url);
     if (pathname === '/api/hello' && req.method === 'POST') return hello(req, env);
     if (pathname === '/api/interest' && (req.method === 'POST' || req.method === 'OPTIONS')) return interest(req, env);
+    if (pathname === '/api/submit' && (req.method === 'POST' || req.method === 'OPTIONS')) return submit(req, env); // Azan aus der App einsenden
     if (pathname.startsWith('/admin/api/')) return admin(req, env, pathname);
     // MP3-Encoder für das Komprimieren im Browser (lamejs, LGPL, src/vendor/)
     if (pathname === '/lame.js') return new Response(LAME, { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400' } });

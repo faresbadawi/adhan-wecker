@@ -11,7 +11,7 @@ export async function loadLibrary() {
   const ctl = new AbortController();
   const tm = setTimeout(() => ctl.abort(), 8000);
   try {
-    const r = await fetch(LIB_BASE + 'library.json', { cache: 'no-cache', signal: ctl.signal });
+    const r = await fetch(LIB_BASE + 'library.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-cache', signal: ctl.signal }) // GitHub Pages hält sonst bis zu 10 Min. die alte Liste;
     if (!r.ok) throw new Error('http ' + r.status);
     const d = await r.json();
     try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) { /* voll */ }
@@ -44,4 +44,17 @@ export function libPlay(id, fajr, onChange) {
 export function libStop() {
   if (audio) { audio.pause(); audio.src = ''; audio = null; }
   playingKey = '';
+}
+
+// Eigenen Azan für die Bibliothek einsenden (schon auf dem Handy komprimiert). Landet in der Zentrale des
+// Herausgebers; erst wenn er ihn annimmt, erscheint er in der Bibliothek.
+export const ZENTRALE = 'https://bilal-zentrale.stretching-reminder-worker.workers.dev';
+export async function submitAzan(meta, normal, fajr) {
+  const fd = new FormData();
+  fd.append('meta', JSON.stringify(meta));
+  fd.append('n', normal, 'azan.mp3');
+  if (fajr) fd.append('f', fajr, 'fajr.mp3');
+  const r = await fetch(ZENTRALE + '/api/submit', { method: 'POST', body: fd });
+  if (!r.ok) throw new Error('http ' + r.status);
+  return r.json();
 }

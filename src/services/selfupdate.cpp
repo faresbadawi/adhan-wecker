@@ -481,22 +481,44 @@ namespace selfupdate
         // 1. Liste laden und Unterschrift prüfen
         String lib, sig;
         size_t done = 0;
-        StringSink ls(lib, 65536), ss(sig, 400);
+        StringSink ls(lib, 512 * 1024), ss(sig, 400); // ~250 Stimmen ≈ 70 KB; großer String liegt im PSRAM
         String sigUrl = AZAN_LIBRARY_URL;
         sigUrl.replace("library.json", "library.sig");
         if (!download(AZAN_LIBRARY_URL, ls, 0, nullptr, done, 0))
             return voiceState(VoiceState::FAILED, "Liste nicht erreichbar");
         if (!download(sigUrl, ss, 0, nullptr, done, 0) || !verify(lib, sig, LIBRARY_PUBLIC_KEY, sizeof(LIBRARY_PUBLIC_KEY)))
             return voiceState(VoiceState::FAILED, "Unterschrift ungueltig");
-        JsonDocument doc;
-        if (deserializeJson(doc, lib))
-            return voiceState(VoiceState::FAILED, "Liste fehlerhaft");
-        JsonObject entry;
-        for (JsonObject v : doc["voices"].as<JsonArray>())
-            if (id == (const char *)(v["id"] | ""))
-                entry = v;
-        if (entry.isNull())
+        // Nur den Eintrag dieser Stimme lesen: Die ganze Liste (200+ Stimmen) als JSON-Dokument belegt so viel
+        // internen RAM, dass danach keine TLS-Verbindung mehr aufgeht. Die Liste ist kompakt geschrieben
+        // ({"id":"…",…}, von der Zentrale bzw. tools/library.py), daher genügt die Suche nach dem Anfang.
+        const int at = lib.indexOf("{\"id\":\"" + id + "\"");
+        if (at < 0)
             return voiceState(VoiceState::FAILED, "Stimme unbekannt");
+        int end = at, depth = 0;
+        bool inStr = false;
+        for (; end < (int)lib.length(); end++)
+        {
+            const char c = lib[end];
+            if (inStr)
+            {
+                if (c == '\\')
+                    end++;
+                else if (c == '"')
+                    inStr = false;
+            }
+            else if (c == '"')
+                inStr = true;
+            else if (c == '{')
+                depth++;
+            else if (c == '}' && --depth == 0)
+                break;
+        }
+        JsonDocument doc;
+        if (depth != 0 || deserializeJson(doc, lib.c_str() + at, end - at + 1))
+            return voiceState(VoiceState::FAILED, "Liste fehlerhaft");
+        lib = String(); // Liste wird nicht mehr gebraucht
+        sig = String();
+        JsonObject entry = doc.as<JsonObject>();
 
         // 2. Welche Dateien fehlen oder sind veraltet?
         String base = AZAN_LIBRARY_URL;
@@ -556,7 +578,11 @@ namespace selfupdate
         {
             for (Want &w : files)
                 LittleFS.remove("/azans/" + w.name + ".new");
-            return voiceState(VoiceState::FAILED, "Download fehlgeschlagen");
+        {
+            char e[48]; // mit HTTP-Status und freiem internem RAM (Fehlersuche)
+            snprintf(e, sizeof(e), "Download fehlgeschlagen (%d, RAM %u)", s_lastCode, (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL) / 1024);
+            return voiceState(VoiceState::FAILED, e);
+        }
         }
 
         // 5. Erst wenn alles geprüft ist: übernehmen (nicht mitten in einem Azan), wählen, Alte löschen

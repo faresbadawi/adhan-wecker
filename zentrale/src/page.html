@@ -60,6 +60,8 @@
   .tabs { display: flex; gap: 6px; margin: -8px 0 20px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; width: max-content; max-width: 100%; }
   .tabs button { background: transparent; color: var(--muted); padding: 8px 16px; }
   .tabs button.on { background: var(--gold-soft); color: var(--gold); }
+  .badge { background: var(--bad); color: #fff; font-size: 11px; border-radius: 999px; padding: 1px 7px; margin-inline-start: 4px; font-weight: 700; }
+  .voice.sub { border-color: rgba(232,160,78,.45); }
   .search { margin: 0 0 12px; }
   .voice .name .ar { font-size: 17px; }
   .voice .name small { color: var(--muted); font-weight: 500; font-size: 13.5px; }
@@ -140,6 +142,7 @@ function renderLogin(err) {
 async function load() {
   const [c, i] = await Promise.all([call('/admin/api/clocks'), call('/admin/api/interest').catch(() => ({ interest: [] }))]);
   data = { ...c, interest: i.interest || [] };
+  await loadSubs();
   if (view === 'clocks') render(); else if (!lib) loadLib();
 }
 
@@ -149,7 +152,7 @@ try { view = localStorage.getItem('view') || 'clocks'; } catch (e) {}
 function head(sub) {
   return `<header><div class="logo">${LOGO}</div><div><h1>Bilal Zentrale</h1><p>${sub}</p></div>
       <span class="sp"></span><button class="ghost" id="out">Abmelden</button></header>
-    <nav class="tabs"><button data-view="clocks" class="${view === 'clocks' ? 'on' : ''}">Uhren</button><button data-view="lib" class="${view === 'lib' ? 'on' : ''}">Azan-Bibliothek</button></nav>`;
+    <nav class="tabs"><button data-view="clocks" class="${view === 'clocks' ? 'on' : ''}">Uhren</button><button data-view="lib" class="${view === 'lib' ? 'on' : ''}">Azan-Bibliothek${subs.length ? ` <b class="badge">${subs.length} neu</b>` : ''}</button></nav>`;
 }
 function bindHead() {
   $('#out').onclick = logout;
@@ -211,7 +214,7 @@ function render() {
 }
 
 // ---------- Azan-Bibliothek (src/library.js): Stimmen anlegen, ersetzen, komprimieren, sortieren, löschen
-let lib = null, libQ = '', player = null, playing = '';
+let lib = null, libQ = '', player = null, playing = '', subs = [];
 const FLAGS = { EG: 'Ägypten', SA: 'Saudi-Arabien', KW: 'Kuwait', AE: 'VAE', QA: 'Katar', PS: 'Palästina', SY: 'Syrien', TR: 'Türkei', MA: 'Marokko', ML: 'Mali', US: 'USA', IN: 'Indien', PK: 'Pakistan', GB: 'Großbritannien', DE: 'Deutschland', JO: 'Jordanien', IQ: 'Irak', LB: 'Libanon', DZ: 'Algerien', TN: 'Tunesien', LY: 'Libyen', SD: 'Sudan', YE: 'Jemen', OM: 'Oman', BH: 'Bahrain', ID: 'Indonesien', MY: 'Malaysia', BD: 'Bangladesch', IR: 'Iran', BA: 'Bosnien' };
 const MB = b => (b / 1048576).toFixed(b < 1048576 ? 2 : 1).replace('.', ',') + ' MB';
 const MIN = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
@@ -221,12 +224,14 @@ const EDIT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke
 const UP = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';
 const DOWN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
 
+async function loadSubs() { try { subs = (await call('/admin/api/library/submissions')).submissions || []; } catch (e) { subs = []; } }
 async function loadLib() {
+  loadSubs().then(() => { if (view === 'lib' && lib) renderLib(); });
   try { lib = await call('/admin/api/library'); } catch (e) { if (e.message !== 'login') toast('Bibliothek nicht erreichbar'); lib = lib || { voices: [], base: '', ready: false }; }
   if (view === 'lib') renderLib();
 }
 const vBytes = v => ((v.files.n && v.files.n[0]) || 0) + ((v.files.f && v.files.f[0]) || 0);
-const hay = v => [v.id, ...Object.values(v.name || {}), v.country, FLAGS[v.country], v.license].join(' ').toLowerCase();
+const hay = v => [v.id, ...Object.values(v.name || {}), ...Object.values(v.place || {}), v.country, FLAGS[v.country], v.license, v.h ? 'haramain mekka medina' : ''].join(' ').toLowerCase();
 
 function renderLib() {
   if (!lib) { $('#app').innerHTML = head('Azan-Bibliothek') + '<div class="empty">Lade …</div>'; bindHead(); return; }
@@ -234,12 +239,29 @@ function renderLib() {
   $('#app').innerHTML = head(`${lib.voices.length} Stimmen · ${MB(total)} online`) + `
     ${lib.ready ? '' : '<p class="note">Nur Ansicht: Zum Bearbeiten fehlen in der Zentrale noch die Geheimnisse GITHUB_TOKEN und LIBRARY_KEY (siehe zentrale/README.md).</p>'}
     <div class="bar"><h2>Azan-Bibliothek</h2><button class="btn" id="add" ${lib.ready ? '' : 'disabled'}>+ Neue Stimme</button></div>
+    ${subs.length ? `<div class="bar"><h2>Neue Einsendungen aus der App (${subs.length})</h2></div><div class="list" id="subs" style="margin-bottom:22px">${subs.map(x => `<div class="clock voice sub">
+      <span class="dot on"></span>
+      <div class="name"><span class="ar" dir="rtl">${esc(x.meta.ar)}</span>${x.meta.en ? ` <small>· ${esc(x.meta.en)}</small>` : ''}</div>
+      <div class="meta"><span>${esc([x.meta.place, x.meta.country].filter(Boolean).join(', ') || 'Ort nicht angegeben')}</span><span>${ago(Math.floor(Date.now() / 1000) - x.created)}</span>
+        <span>Azan ${MB(x.files.n || 0)}${x.files.f ? ' · Fajr ' + MB(x.files.f) : ''}</span>${x.meta.contact ? `<span>von ${esc(x.meta.contact)}</span>` : ''}${x.meta.note ? `<span>„${esc(x.meta.note)}“</span>` : ''}</div>
+      <div class="acts">
+        <button class="pbtn ${playing === 'sub' + x.id + 'n' ? 'on' : ''}" data-splay="${x.id}:n">${playing === 'sub' + x.id + 'n' ? STOP : PLAY} Azan</button>
+        ${x.files.f ? `<button class="pbtn ${playing === 'sub' + x.id + 'f' ? 'on' : ''}" data-splay="${x.id}:f">${playing === 'sub' + x.id + 'f' ? STOP : PLAY} Fajr</button>` : ''}
+        <button class="btn" data-acc="${x.id}" ${lib.ready ? '' : 'disabled'}>Prüfen &amp; aufnehmen</button>
+        <button class="icon-btn" data-sdel="${x.id}" title="Ablehnen und löschen" aria-label="Löschen">${TRASH}</button>
+      </div></div>`).join('')}</div>` : ''}
     <input class="search" id="q" type="search" placeholder="Suchen: Name, Land, Kennung …" value="${esc(libQ)}">
     <div class="list" id="vl"></div>
     <p class="hint">Änderungen sind nach 1–2 Minuten online. Jede Uhr hat nur die Stimme, die in der App gewählt wurde, und lädt sie erst dann. Ersetzt du die Datei einer Stimme, holt sich eine Uhr sie neu, wenn die Stimme dort noch einmal gewählt wird.</p>`;
   bindHead();
   $('#q').oninput = e => { libQ = e.target.value; libList(); };
   $('#add').onclick = () => editVoice(null);
+  document.querySelectorAll('[data-splay]').forEach(b => b.onclick = () => playSub(...b.dataset.splay.split(':')));
+  document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => editVoice(null, subs.find(x => x.id === Number(b.dataset.acc))));
+  document.querySelectorAll('[data-sdel]').forEach(b => b.onclick = async () => {
+    if (!confirm('Diese Einsendung ablehnen und löschen?')) return;
+    try { await call('/admin/api/library/submission/delete', { id: Number(b.dataset.sdel) }); toast('Gelöscht'); await loadSubs(); renderLib(); } catch (e) { toast('Löschen fehlgeschlagen'); }
+  });
   libList();
 }
 
@@ -254,7 +276,7 @@ function libList() {
     return `<div class="clock voice">
       <span class="dot on" style="visibility:hidden"></span>
       <div class="name"><span class="ar" dir="rtl">${esc(v.name.ar)}</span> <small>· ${esc(v.name.de || v.name.en)}</small></div>
-      <div class="meta"><span>${esc(FLAGS[v.country] || v.country || '—')}</span>
+      <div class="meta"><span>${esc([v.place && (v.place.de || v.place.en), FLAGS[v.country] || v.country].filter(Boolean).join(' · ') || '—')}</span>${v.h ? '<span class="tag">Haramain</span>' : ''}
         <span>Azan ${n ? MIN(n[2]) + ' · ' + MB(n[0]) : '—'}</span>
         <span>${f ? 'Fajr ' + MIN(f[2]) + ' · ' + MB(f[0]) : 'Fajr: gleicher Azan'}</span>
         <span class="tag">${esc(v.id)}</span>${open ? '<span class="tag old">Lizenz ungeklärt</span>' : ''}</div>
@@ -292,6 +314,23 @@ function playLib(key) {
   player.onended = end; player.onerror = () => { end(); toast('Datei noch nicht online'); };
   player.play().catch(end);
   libList();
+}
+
+async function subBytes(id, slot) {
+  const r = await fetch(`/admin/api/library/submission/${id}/${slot}`, { headers: { authorization: 'Bearer ' + pass } });
+  if (!r.ok) throw new Error('http');
+  return r.arrayBuffer();
+}
+async function playSub(id, slot) {
+  const key = 'sub' + id + slot;
+  if (player) { player.pause(); player = null; }
+  if (playing === key) { playing = ''; renderLib(); return; }
+  try {
+    const url = URL.createObjectURL(new Blob([await subBytes(id, slot)], { type: 'audio/mpeg' }));
+    playing = key; player = new Audio(url);
+    player.onended = () => { URL.revokeObjectURL(url); if (playing === key) { playing = ''; renderLib(); } };
+    player.play(); renderLib();
+  } catch (e) { toast('Datei nicht ladbar'); }
 }
 
 // ---------- Komprimieren im Browser: Mono, 22,05 kHz, Lautstärke angleichen, Stille weg, MP3 mit lamejs
@@ -359,22 +398,31 @@ async function uploadBlob(bytes) {
 const slug = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24);
 
 // ---------- Bearbeiten / neu anlegen
-function editVoice(v) {
+function editVoice(v, sub) {
   const isNew = !v;
-  v = v || { id: '', name: {}, files: {} };
+  v = v || (sub ? { id: '', name: { ar: sub.meta.ar, en: sub.meta.en, de: sub.meta.en }, place: sub.meta.place ? { ar: /[\u0600-\u06ff]/.test(sub.meta.place) ? sub.meta.place : '', en: /[\u0600-\u06ff]/.test(sub.meta.place) ? '' : sub.meta.place } : undefined,
+    country: /^[a-z]{2}$/i.test(sub.meta.country || '') ? sub.meta.country.toUpperCase() : undefined,
+    source: 'Einsendung aus der App' + (sub.meta.contact ? ' von ' + sub.meta.contact : ''), license: 'eingesendet', files: {} } : { id: '', name: {}, files: {} });
   const slots = { n: { src: null, out: null, busy: false, url: '' }, f: { src: null, out: null, busy: false, url: '', drop: false } };
   const bg = document.createElement('div');
   bg.className = 'sheet-bg';
   bg.innerHTML = `<form class="sheet" id="ed" autocomplete="off">
-    <h2>${isNew ? 'Neue Stimme' : 'Stimme bearbeiten'}</h2>
+    <h2>${sub ? 'Einsendung prüfen und aufnehmen' : isNew ? 'Neue Stimme' : 'Stimme bearbeiten'}</h2>
+    ${sub && sub.meta.country && !/^[a-z]{2}$/i.test(sub.meta.country) ? `<p class="note">Land laut Einsender: ${esc(sub.meta.country)} – bitte als zwei Buchstaben eintragen.</p>` : ''}
     <label>Name auf Arabisch *</label><input class="ar-in" name="ar" required value="${esc(v.name.ar || '')}" dir="rtl">
     <div class="grid2">
-      <div><label>Name auf Deutsch *</label><input name="de" required value="${esc(v.name.de || '')}"></div>
+      <div><label>Name auf Deutsch</label><input name="de" value="${esc(v.name.de || '')}" placeholder="sonst wie Englisch"></div>
       <div><label>Name auf Englisch *</label><input name="en" required value="${esc(v.name.en || '')}"></div>
       <div><label>Name auf Türkisch</label><input name="tr" value="${esc(v.name.tr || '')}" placeholder="sonst wie Englisch"></div>
       <div><label>Land (zwei Buchstaben, z. B. EG)</label><input name="country" maxlength="2" value="${esc(v.country || '')}"></div>
       <div><label>Kennung (Dateiname) ${isNew ? '*' : ''}</label><input name="id" ${isNew ? 'required' : 'readonly'} pattern="[a-z0-9_]{1,24}" value="${esc(v.id)}" placeholder="z. B. abdulbasit"></div>
       <div><label>Lizenz</label><input name="license" value="${esc(v.license || '')}" placeholder="z. B. CC BY 4.0 oder ungeklärt"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Moschee / Ort auf Arabisch</label><input class="ar-in" name="par" dir="rtl" value="${esc((v.place || {}).ar || '')}"></div>
+      <div><label>Moschee / Ort auf Englisch</label><input name="pen" value="${esc((v.place || {}).en || '')}"></div>
+      <div><label>Moschee / Ort auf Deutsch</label><input name="pde" value="${esc((v.place || {}).de || '')}" placeholder="sonst wie Englisch"></div>
+      <div style="padding-top:20px"><label class="check"><input type="checkbox" name="haram" ${v.h ? 'checked' : ''}> Haramain (Mekka oder Medina)</label></div>
     </div>
     <label>Quelle (Link)</label><input name="source" value="${esc(v.source || '')}">
     <div class="grid2">
@@ -434,6 +482,10 @@ function editVoice(v) {
   const close = () => { for (const k in slots) if (slots[k].url) URL.revokeObjectURL(slots[k].url); bg.remove(); };
   $('#cancel').onclick = () => { if (!slots.n.out && !slots.f.out || confirm('Änderungen verwerfen?')) close(); };
   status('n'); status('f');
+  if (sub) { // Dateien der Einsendung laden und wie eine gewählte Datei komprimieren
+    if (F.en.value) F.id.value = slug(F.en.value);
+    for (const k of ['n', 'f']) if (sub.files[k]) { slots[k].busy = 'Lade Einsendung …'; status(k); subBytes(sub.id, k).then(b => { slots[k].src = b; run(k); }).catch(() => { slots[k].busy = false; status(k); toast('Einsendung nicht ladbar'); }); }
+  }
   F.onsubmit = async e => {
     e.preventDefault();
     const err = t => { $('#ederr').textContent = t; };
@@ -453,11 +505,12 @@ function editVoice(v) {
         } else if (k === 'f' && s.drop) files.f = null;
       }
       btn.textContent = 'Speichere …';
-      const voice = { id, country: F.country.value, source: F.source.value, license: F.license.value, name: { ar: F.ar.value, de: F.de.value, en: F.en.value, tr: F.tr.value } };
+      const voice = { id, country: F.country.value, source: F.source.value, license: F.license.value, name: { ar: F.ar.value, de: F.de.value || F.en.value, en: F.en.value, tr: F.tr.value }, place: { ar: F.par.value, en: F.pen.value, de: F.pde.value }, h: F.haram.checked };
       const r = await fetch('/admin/api/library/save', { method: 'POST', headers: { authorization: 'Bearer ' + pass, 'content-type': 'application/json' }, body: JSON.stringify({ voice, files, isNew }) });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(d.error || 'Speichern fehlgeschlagen');
-      close(); toast('Gespeichert – in 1–2 Minuten online'); loadLib();
+      if (sub) await call('/admin/api/library/submission/delete', { id: sub.id }).catch(() => {});
+      close(); toast(sub ? 'Aufgenommen – in 1–2 Minuten online' : 'Gespeichert – in 1–2 Minuten online'); loadLib();
     } catch (x) { err(x.message); btn.disabled = false; btn.textContent = 'Speichern'; }
   };
 }

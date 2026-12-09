@@ -431,6 +431,19 @@ ion-tab-bar { border-top: 1px solid var(--sep); backdrop-filter: blur(14px); }
 .warn { color: var(--err); }
 .fajr-lbl { font-size: 12px; font-weight: 600; margin-inline-end: 2px; }
 ion-button.fajr-btn { --padding-start: 6px; --padding-end: 4px; }
+/* Azan-Bibliothek: Filter-Chips (Alle, Fajr, Haramain, Länder) – waagrecht wischbar */
+.lib-chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.lib-chips::-webkit-scrollbar { display: none; }
+.lib-chip { flex: none; font: inherit; font-size: 13.5px; color: var(--ion-text-color); background: var(--surface); border: 1px solid var(--sep); border-radius: 999px; padding: 7px 13px; white-space: nowrap; }
+.lib-chip span { color: var(--dim); font-size: 12px; margin-inline-start: 4px; }
+.lib-chip.on { background: linear-gradient(180deg, #e0c07c, #bf9a52); color: #16110a; border-color: transparent; }
+.lib-chip.on span { color: #3b2c12; }
+.lib-flag { margin-inline-end: 6px; }
+ion-modal.lib-sheet ion-header { background: #121414; }
+ion-modal.lib-sheet .lib-chips { padding-top: 0; }
+ion-modal.lib-sheet ion-item { --min-height: 52px; }
+ion-modal.lib-sheet ion-label p { font-size: 12.5px; }
+:root[data-theme=light] ion-modal.lib-sheet ion-header { background: #fbf7ee; }
 
 /* ---------- Startseite: Vers, Karten, Nachtkarte, zweispaltig auf breiten Bildschirmen */
 .verse { font-family: var(--arabic); color: var(--gold); text-align: center; font-size: 19px; line-height: 1.9; margin: 8px 6px 0; }

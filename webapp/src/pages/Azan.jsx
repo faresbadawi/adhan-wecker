@@ -1,7 +1,7 @@
 // Azan-Benachrichtigung: Muezzin, Azan je Gebet mit Lautstärke und Probehören, Test mit Anzeige auf der Uhr
 import { useEffect, useRef, useState } from 'react';
-import { IonPage, IonContent, IonList, IonItem, IonLabel, IonToggle, IonIcon, IonButton, IonRange, IonSpinner, IonSelect, IonSelectOption, IonSegment, IonSegmentButton, IonSearchbar } from '@ionic/react';
-import { play, stop, checkmark, cloudDownloadOutline, volumeLowOutline, volumeHighOutline, removeOutline, addOutline, cloudUploadOutline, trashOutline, addCircleOutline, moonOutline, chevronDown, chevronUp } from 'ionicons/icons';
+import { IonPage, IonContent, IonList, IonItem, IonLabel, IonToggle, IonIcon, IonButton, IonRange, IonSpinner, IonSelect, IonSelectOption, IonSegment, IonSegmentButton, IonSearchbar, IonModal, IonHeader, IonToolbar, IonTitle, IonButtons, IonInput, IonTextarea } from '@ionic/react';
+import { play, stop, checkmark, cloudDownloadOutline, volumeLowOutline, volumeHighOutline, removeOutline, addOutline, cloudUploadOutline, trashOutline, addCircleOutline, moonOutline, chevronDown, chevronUp, libraryOutline, sendOutline } from 'ionicons/icons';
 import { Bar, BigTitle } from '../components/Header.jsx';
 import Section from '../components/Section.jsx';
 import Svg from '../components/Svg.jsx';
@@ -12,7 +12,7 @@ import { useApp, api, save, toast, toMin, two, mb, confirmBox, refreshStatus } f
 import { encodeAzan } from '../lib/azanFile.js';
 import { hasNative } from '../lib/native.js';
 import { phone, saveLocal, scheduleSoon, playVoice, VOICES } from '../lib/phone.js';
-import { loadLibrary, libName, libBytes, libPlay, libStop } from '../lib/library.js';
+import { loadLibrary, libName, libBytes, libPlay, libStop, submitAzan } from '../lib/library.js';
 
 const REMINDS = [0, 5, 10, 15, 20, 30, 45, 60];
 const DURATIONS = [0, 60, 30, 15];
@@ -206,6 +206,9 @@ const norm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[\u03
 function countryName(code) {
   try { return code ? new Intl.DisplayNames([lang()], { type: 'region' }).of(code) : ''; } catch (e) { return code || ''; }
 }
+const flag = code => (code && code.length === 2 ? String.fromCodePoint(...[...code.toUpperCase()].map(c => 0x1f1a5 + c.charCodeAt(0))) : '');
+const libPlace = v => (v && v.place && (v.place[lang()] || v.place.en || v.place.ar)) || '';
+const dur = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
 
 function Voices({ voices, setVoices, playOn }) {
   const o = useOwn(voices, setVoices);
@@ -216,14 +219,28 @@ function Voices({ voices, setVoices, playOn }) {
   const inLib = id => lib && lib.voices.find(v => v.id === id);
   const voiceName = id => libName(inLib(id)) || (t('voice_' + id) === 'voice_' + id ? id : t('voice_' + id));
   const onClock = id => voices.list.includes(id);
-  // Reihenfolge: zuerst die Stimmen auf der Uhr, dann die Bibliothek
-  const ids = [...voices.list.filter(id => id !== 'custom'), ...((lib && lib.voices) || []).map(v => v.id).filter(id => !voices.list.includes(id))];
   const hasOwn = o.own.normal > 0 || o.own.fajr > 0;
   const loading = job && job.state === 'loading';
+  // Auf der Seite: nur die Stimme(n) auf der Uhr (und die gerade geladene); die ganze Bibliothek im Fenster
+  const onClockIds = [...voices.list.filter(id => id !== 'custom'), ...(loading && !voices.list.includes(job.id) ? [job.id] : [])];
+  const ids = ((lib && lib.voices) || []).map(v => v.id);
+  const [open, setOpen] = useState(false);
+  const [sending, setSending] = useState(false);
   const [q, setQ] = useState('');
+  const [filter, setFilter] = useState('all'); // all | fajr | h | cc:XX
   const words = norm(q).split(/\s+/).filter(Boolean);
-  const hay = id => { const v = inLib(id); return norm([id, voiceName(id), ...Object.values((v && v.name) || {}), v && v.country, v && countryName(v.country)].join(' ')); };
-  const shown = words.length ? ids.filter(id => words.every(w => hay(id).includes(w))) : ids;
+  const hay = id => { const v = inLib(id) || {}; return norm([id, voiceName(id), ...Object.values(v.name || {}), ...Object.values(v.place || {}), v.country, countryName(v.country)].join(' ')); };
+  const pass = (id, f) => { const v = inLib(id); if (f === 'all') return true; if (!v) return false; return f === 'fajr' ? !!v.files.f : f === 'h' ? !!v.h : 'cc:' + v.country === f; };
+  const shown = ids.filter(id => pass(id, filter) && (!words.length || words.every(w => hay(id).includes(w))));
+  // Filter wie Chips: Alle, mit eigenem Fajr-Azan, Haramain, dann die Länder nach Anzahl
+  const chips = (() => {
+    if (!lib || lib.voices.length < 8) return [];
+    const count = f => ids.filter(id => pass(id, f)).length;
+    const cc = {};
+    for (const v of lib.voices) if (v.country) cc[v.country] = (cc[v.country] || 0) + 1;
+    return [['all', t('lib_all'), ids.length], ['fajr', t('lib_with_fajr'), count('fajr')], ['h', t('lib_haramain'), count('h')],
+      ...Object.entries(cc).sort((a, b) => b[1] - a[1]).map(([c, n]) => ['cc:' + c, flag(c) + ' ' + countryName(c), n])].filter(c => c[2] > 0);
+  })();
 
   // Läuft auf der Uhr schon ein Download (z. B. von einem anderen Handy)? Dann den Fortschritt zeigen
   useEffect(() => { api('/api/azan/install').then(r => r.data && r.data.state === 'loading' && setJob(r.data)).catch(() => {}); }, []);
@@ -256,6 +273,7 @@ function Voices({ voices, setVoices, playOn }) {
       }
       const r = await api('/api/azan/install', { id });
       if (r.data) setJob(r.data);
+      if (r.ok) setOpen(false); // Fortschritt dann auf der Seite
       if (!r.ok) toast(t('lib_failed'), true);
     } catch (e) { toast(t('offline'), true); }
   }
@@ -270,30 +288,35 @@ function Voices({ voices, setVoices, playOn }) {
     if (job && job.id === id && job.state === 'loading') return t('lib_loading').replace('{p}', job.progress || 0);
     const v = inLib(id);
     const same = v && !v.files.f ? ' · ' + t('lib_same_fajr') : ''; // keine eigene Fajr-Fassung
-    const land = v && v.country ? countryName(v.country) + ' · ' : '';
+    const land = v ? [libPlace(v) || countryName(v.country), v.files.n && dur(v.files.n[2])].filter(Boolean).join(' · ') + ' · ' : '';
     if (onClock(id)) return lib && lib.voices.length ? land + t('lib_on_clock') + same : '';
-    return v ? land + t('lib_get').replace('{mb}', mb(libBytes(v))) + same : '';
+    return v ? land + mb(libBytes(v)) + same : ''; // Wolke = Tippen lädt auf die Uhr (steht im Hinweis)
   }
   const hasFajr = id => (inLib(id) ? !!inLib(id).files.f : onClock(id));
+  const row = id => (
+    <IonItem key={id} button detail={false} disabled={loading && job.id !== id} onClick={() => choose(id)}>
+      <IonIcon slot="start" icon={onClock(id) || (job && job.id === id && loading) ? checkmark : cloudDownloadOutline}
+        className={'check' + (id === voices.selected || !onClock(id) ? '' : ' hidden')} />
+      <IonLabel className="ion-text-wrap">{inLib(id) && inLib(id).country ? <span className="lib-flag">{flag(inLib(id).country)}</span> : null}{voiceName(id)}{sub(id) && <p>{sub(id)}</p>}</IonLabel>
+      {job && job.id === id && loading && <IonSpinner slot="end" name="crescent" />}
+      {hasFajr(id) && <IonButton slot="end" fill="clear" className="play fajr-btn" onClick={e => listen(e, id, true)} aria-label={t('fajr') + ' – ' + t(isOn(id, true) ? 'stop' : 'listen')}>
+        <span className="fajr-lbl">{t('fajr')}</span><IonIcon slot="end" icon={isOn(id, true) ? stop : play} />
+      </IonButton>}
+      <IonButton slot="end" fill="clear" className="play" onClick={e => listen(e, id, false)} aria-label={t(isOn(id, false) ? 'stop' : 'listen')}>
+        <IonIcon slot="icon-only" icon={isOn(id, false) ? stop : play} />
+      </IonButton>
+    </IonItem>
+  );
   return (
     <Section title={t('azan_voice')} hint={t('azan_lib_hint')}>
-      {ids.length > 6 && <IonSearchbar className="voice-search" value={q} onIonInput={e => setQ(e.detail.value || '')} placeholder={t('lib_search').replace('{n}', ids.length)} debounce={0} />}
       <IonList inset>
-        {words.length > 0 && !shown.length && <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>{t('lib_none')}</p></IonLabel></IonItem>}
-        {shown.map(id => (
-          <IonItem key={id} button detail={false} disabled={loading && job.id !== id} onClick={() => choose(id)}>
-            <IonIcon slot="start" icon={onClock(id) || (job && job.id === id && loading) ? checkmark : cloudDownloadOutline}
-              className={'check' + (id === voices.selected || !onClock(id) ? '' : ' hidden')} />
-            <IonLabel className="ion-text-wrap">{voiceName(id)}{sub(id) && <p>{sub(id)}</p>}</IonLabel>
-            {job && job.id === id && loading && <IonSpinner slot="end" name="crescent" />}
-            {hasFajr(id) && <IonButton slot="end" fill="clear" className="play fajr-btn" onClick={e => listen(e, id, true)} aria-label={t('fajr') + ' – ' + t(isOn(id, true) ? 'stop' : 'listen')}>
-              <span className="fajr-lbl">{t('fajr')}</span><IonIcon slot="end" icon={isOn(id, true) ? stop : play} />
-            </IonButton>}
-            <IonButton slot="end" fill="clear" className="play" onClick={e => listen(e, id, false)} aria-label={t(isOn(id, false) ? 'stop' : 'listen')}>
-              <IonIcon slot="icon-only" icon={isOn(id, false) ? stop : play} />
-            </IonButton>
+        {onClockIds.map(row)}
+        {ids.length > 0 && (
+          <IonItem button detail onClick={() => setOpen(true)} disabled={loading}>
+            <IonIcon slot="start" icon={libraryOutline} className="check" />
+            <IonLabel className="ion-text-wrap">{t('lib_open')}<p>{t('lib_open_sub').replace('{n}', ids.length)}</p></IonLabel>
           </IonItem>
-        ))}
+        )}
         {lib && !lib.online && !lib.voices.length && <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>{t('lib_offline')}</p></IonLabel></IonItem>}
         {hasOwn ? <>
           <IonItem button detail={false} lines="none" onClick={() => choose('custom')}>
@@ -317,7 +340,105 @@ function Voices({ voices, setVoices, playOn }) {
       {hasOwn && voices.target !== 'sd' && <p className="section-hint">{t('own_free').replace('{mb}', mb(Math.max(0, (voices.free || 0) - RESERVE)))}</p>}
       {voices.sd && <Store voices={voices} setVoices={setVoices} />}
       {o.input}
+
+      {/* Bibliothek als Fenster von unten: Suche, Filter, scrollbare Liste */}
+      <IonModal isOpen={open} onDidDismiss={() => { setOpen(false); libStop(); setPhonePlay(''); }} initialBreakpoint={0.9} breakpoints={[0, 0.9, 1]} className="sheet lib-sheet">
+        <IonHeader>
+          <IonToolbar>
+            <IonTitle>{t('lib_title')}</IonTitle>
+            <IonButtons slot="end"><IonButton onClick={() => setOpen(false)}>{t('close')}</IonButton></IonButtons>
+          </IonToolbar>
+          <IonToolbar>
+            <IonSearchbar value={q} onIonInput={e => setQ(e.detail.value || '')} placeholder={t('lib_search').replace('{n}', ids.length)} debounce={0} />
+          </IonToolbar>
+          {chips.length > 0 && <div className="lib-chips" role="toolbar">{chips.map(([f, label, n]) => (
+            <button key={f} type="button" className={'lib-chip' + (filter === f ? ' on' : '')} aria-pressed={filter === f} onClick={() => setFilter(f)}>{label} <span>{n}</span></button>
+          ))}</div>}
+        </IonHeader>
+        <IonContent>
+          <IonList inset>
+            {!shown.length && <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>{t('lib_none')}</p></IonLabel></IonItem>}
+            {shown.map(row)}
+          </IonList>
+          <IonList inset>
+            <IonItem button detail onClick={() => setSending(true)}>
+              <IonIcon slot="start" icon={sendOutline} className="check" />
+              <IonLabel className="ion-text-wrap">{t('sub_open')}<p>{t('sub_open_sub')}</p></IonLabel>
+            </IonItem>
+          </IonList>
+        </IonContent>
+      </IonModal>
+      <SubmitAzan open={sending} onClose={() => setSending(false)} />
     </Section>
+  );
+}
+
+// Eigenen Azan für die Bibliothek einsenden: wird auf dem Handy komprimiert und landet in der Zentrale,
+// dort prüft ihn der Herausgeber (annehmen, bearbeiten oder löschen)
+function SubmitAzan({ open, onClose }) {
+  const [f, setF] = useState({ ar: '', en: '', country: '', place: '', contact: '', note: '' });
+  const [files, setFiles] = useState({ n: null, f: null }); // { file, bytes, sec }
+  const [busy, setBusy] = useState('');
+  const pick = useRef({});
+  const set = k => e => setF({ ...f, [k]: e.detail.value || '' });
+  async function choose(slot, file) {
+    if (!file) return;
+    setBusy(t('sub_compress'));
+    try {
+      const out = await encodeAzan(file, 1600000, p => setBusy(t('sub_compress') + ' ' + p + ' %'));
+      setFiles(x => ({ ...x, [slot]: { name: file.name, blob: out } }));
+    } catch (e) { toast(t('own_bad'), true); }
+    setBusy('');
+  }
+  async function send() {
+    if (!f.ar.trim() || !files.n) { toast(t('sub_missing'), true); return; }
+    setBusy(t('sub_sending'));
+    try {
+      await submitAzan({ ...f, lang: lang() }, files.n.blob, files.f && files.f.blob);
+      toast(t('sub_done'));
+      setF({ ar: '', en: '', country: '', place: '', contact: '', note: '' }); setFiles({ n: null, f: null });
+      onClose();
+    } catch (e) { toast(t('sub_failed'), true); }
+    setBusy('');
+  }
+  const fileRow = (slot, label) => (
+    <IonItem button detail={false} disabled={!!busy} onClick={() => pick.current[slot].click()}>
+      <IonIcon slot="start" icon={files[slot] ? checkmark : addCircleOutline} className="check" />
+      <IonLabel className="ion-text-wrap">{label}<p>{files[slot] ? files[slot].name + ' · ' + mb(files[slot].blob.size) : t('sub_pick')}</p></IonLabel>
+      <input type="file" accept="audio/*" hidden ref={el => { pick.current[slot] = el; }} onChange={e => { choose(slot, e.target.files[0]); e.target.value = ''; }} />
+    </IonItem>
+  );
+  return (
+    <IonModal isOpen={open} onDidDismiss={onClose} initialBreakpoint={1} breakpoints={[0, 1]} className="sheet">
+      <IonHeader>
+        <IonToolbar>
+          <IonTitle>{t('sub_title')}</IonTitle>
+          <IonButtons slot="end"><IonButton onClick={onClose}>{t('cancel')}</IonButton></IonButtons>
+        </IonToolbar>
+      </IonHeader>
+      <IonContent>
+        <p className="section-hint">{t('sub_hint')}</p>
+        <IonList inset>
+          <IonItem><IonInput label={t('sub_name_ar')} labelPlacement="stacked" value={f.ar} onIonInput={set('ar')} dir="rtl" maxlength={80} /></IonItem>
+          <IonItem><IonInput label={t('sub_name_en')} labelPlacement="stacked" value={f.en} onIonInput={set('en')} maxlength={80} /></IonItem>
+          <IonItem><IonInput label={t('sub_place')} labelPlacement="stacked" value={f.place} onIonInput={set('place')} maxlength={80} /></IonItem>
+          <IonItem><IonInput label={t('sub_country')} labelPlacement="stacked" value={f.country} onIonInput={set('country')} maxlength={40} /></IonItem>
+        </IonList>
+        <IonList inset>
+          {fileRow('n', t('sub_file'))}
+          {fileRow('f', t('sub_fajr'))}
+        </IonList>
+        <IonList inset>
+          <IonItem><IonInput label={t('sub_contact')} labelPlacement="stacked" value={f.contact} onIonInput={set('contact')} maxlength={120} /></IonItem>
+          <IonItem><IonTextarea label={t('sub_note')} labelPlacement="stacked" value={f.note} onIonInput={set('note')} maxlength={500} autoGrow /></IonItem>
+        </IonList>
+        <div className="pad-x mt">
+          <IonButton expand="block" disabled={!!busy || !f.ar.trim() || !files.n} onClick={send}>
+            {busy ? <><IonSpinner name="crescent" />&nbsp;{busy}</> : <><IonIcon slot="start" icon={sendOutline} />{t('sub_send')}</>}
+          </IonButton>
+        </div>
+      </IonContent>
+    </IonModal>
   );
 }
 
