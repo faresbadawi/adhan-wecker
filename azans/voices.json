@@ -2176,5 +2176,13 @@
     "country": "TR",
     "source": "https://prayertime.live/audio/adhan/061-adhan-turkey-2.mp3",
     "license": "ungeklärt (prayertime.live)"
+  },
+  {
+    "id": "mohammed_jazi_abdullah",
+    "name": {
+      "ar": "محمد جازي عبد الله",
+      "en": "Mohammed Jazi Abdullah"
+    },
+    "country": "JO"
   }
 ]
