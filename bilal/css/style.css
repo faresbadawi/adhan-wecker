@@ -407,7 +407,8 @@ html[dir="rtl"] .city { padding: 5px 14px 5px 6px; }
 .city-list li:hover { background: rgba(201,164,92,.14); }
 .city-status { position: absolute; top: calc(100% + 6px); inset-inline-start: 18px; font-size: 14px; color: var(--amber); }
 .azan-ctl { display: flex; align-items: center; gap: 8px; }
-.azan-ctl select { background: rgba(4,6,7,.6); color: var(--ivory); border: 1px solid rgba(201,164,92,.35); border-radius: 999px; padding: 8px 12px; font: 15px "Josefin", sans-serif; }
+.azan-ctl select { background: rgba(4,6,7,.6); color: var(--ivory); border: 1px solid rgba(201,164,92,.35); border-radius: 999px; padding: 8px 12px; font: 15px "Josefin", sans-serif; max-width: 260px; text-overflow: ellipsis; }
+.azan-ctl select option, .azan-ctl select optgroup { background: #0f0c09; color: var(--ivory); }
 @media (max-width: 640px) { .sim-bar { flex-direction: column; align-items: stretch; } .sim-bar > * { min-width: 0; } .city { max-width: none; flex: none; } .azan-ctl { justify-content: center; flex-wrap: wrap; } .chip { padding: 7px 11px; } }
 
 /* ---------- Warum Bilal */

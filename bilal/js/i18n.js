@@ -285,6 +285,7 @@ export const T = {
   'sim.city':    { ar: 'ابحث عن مدينتك', de: 'Deine Stadt suchen', en: 'Find your city' },
   'sim.here':    { ar: 'موقعي', de: 'Mein Standort', en: 'My location' },
   'sim.azan':    { ar: 'استمع إلى الأذان', de: 'Azan anhören', en: 'Hear the Azan' },
+  'sim.other':   { ar: 'أصوات أخرى', de: 'Weitere Stimmen', en: 'More voices' },
   'sim.stop':    { ar: 'إيقاف الأذان', de: 'Azan stoppen', en: 'Stop the Azan' },
   'sim.loadingCity': { ar: 'جار تحميل المواقيت…', de: 'Zeiten werden geladen …', en: 'Loading times…' },
   'sim.cityErr': { ar: 'تعذر تحميل المدينة', de: 'Stadt konnte nicht geladen werden', en: 'Could not load the city' },

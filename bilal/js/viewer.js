@@ -128,7 +128,7 @@ export function start(stage, i18n) {
   };
   async function powerOn() {
     const id = ++boot;
-    const M = await window.BilalSim({ locateFile: f => 'sim/out/' + f + '?v=202611201000' });
+    const M = await window.BilalSim({ locateFile: f => 'sim/out/' + f + '?v=202612091330' });
     if (id !== boot) return;
     M.ccall('sim_init', null, ['string'], [i18n.lang()]);
     sim = M;
@@ -154,6 +154,40 @@ export function start(stage, i18n) {
   audio.preload = 'none';
   let azanOn = false;
   const azanBtn = document.getElementById('azanBtn'), voiceSel = document.getElementById('voice');
+  // Stimmenliste aus der Azan-Bibliothek (dieselbe Liste wie in der App), nach Land geordnet
+  let library = null;
+  const voiceName = (v, l) => (v.name && (v.name[l] || v.name.en)) || v.id;
+  function fillVoices() {
+    if (!library) return;
+    const l = i18n.lang(), keep = voiceSel.value || 'alafasy';
+    let land;
+    try { land = new Intl.DisplayNames([l], { type: 'region' }); } catch { land = null; }
+    const other = i18n.t('sim.other');
+    const country = c => (c && land ? (land.of(c) || c) : other);
+    const groups = new Map();
+    for (const v of library) {
+      const g = country(v.country);
+      if (!groups.has(g)) groups.set(g, []);
+      groups.get(g).push(v);
+    }
+    const coll = new Intl.Collator(l);
+    voiceSel.textContent = '';
+    // Stimmen ohne Land am Ende
+    for (const g of [...groups.keys()].sort((x, y) => (x === other) - (y === other) || coll.compare(x, y))) {
+      const og = document.createElement('optgroup');
+      og.label = g;
+      for (const v of groups.get(g).sort((x, y) => coll.compare(voiceName(x, l), voiceName(y, l)))) {
+        const o = document.createElement('option');
+        o.value = v.id;
+        o.textContent = voiceName(v, l);
+        og.append(o);
+      }
+      voiceSel.append(og);
+    }
+    voiceSel.value = library.some(v => v.id === keep) ? keep : 'alafasy';
+  }
+  fetch(VOICES + 'library.json').then(r => r.json()).then(d => { library = d.voices || []; fillVoices(); }).catch(() => {});
+  i18n.onLang(fillVoices);
   const showAzanBtn = () => {
     azanBtn.classList.toggle('on', azanOn);
     const s = azanBtn.querySelector('span');
@@ -174,9 +208,12 @@ export function start(stage, i18n) {
     // warten, bis Bilal hochgefahren ist und der Startbildschirm vorbei ist
     while (azanOn && (!sim || performance.now() - bootedAt < 4200)) await new Promise(r => setTimeout(r, 150));
     if (!azanOn) return;
-    const opt = voiceSel.selectedOptions[0];
-    const next = sim.ccall('sim_azan', 'number', ['number', 'string'], [1, opt.textContent]);
-    audio.src = VOICES + voiceSel.value + (next === 0 ? '_fajr' : '') + '.mp3'; // 0 = Fajr
+    const v = library && library.find(x => x.id === voiceSel.value);
+    // Die Schrift der Uhr kennt nur lateinische Buchstaben: englischer Name ohne „Sheikh“
+    const shown = v ? voiceName(v, 'en').replace(/^(Sheikh|Shaykh|Imam|Qari)\s+/i, '') : voiceSel.selectedOptions[0].textContent;
+    const next = sim.ccall('sim_azan', 'number', ['number', 'string'], [1, shown]);
+    const fajr = next === 0 && (!v || (v.files && v.files.f)); // 0 = Fajr; nicht jede Stimme hat einen eigenen Fajr-Azan
+    audio.src = VOICES + voiceSel.value + (fajr ? '_fajr' : '') + '.mp3';
     audio.currentTime = 0;
     audio.play().catch(() => {});
   }
