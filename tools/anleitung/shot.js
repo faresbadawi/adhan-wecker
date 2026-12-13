@@ -10,6 +10,7 @@ const SHOTS = [
   ['mawaqit', '#/prayer', { mawaqit: true }],
   ['azan', '#/azan'],
   ['azan2', '#/azan', { scroll: 520 }],
+  ['azanlib', '#/azan', { open: 'lib' }], // ganze Azan-Bibliothek (eigene Seite)
   ['alarm', '#/alarm'],
   ['alarm2', '#/alarm', { bottom: true }],
   ['settings', '#/settings'],
@@ -41,7 +42,7 @@ const SHOTS = [
         let j = null;
         try {
           // Beispielort statt des echten Ortes (die Anleitung wird weitergegeben)
-          const txt = (await r.text()).replace(/Koblenz/g, 'Berlin').replace(/كوبلنتس|كوبلنز/g, 'برلين');
+          const txt = (await r.text()).replace(/Koblenz|Braunschweig/g, 'Berlin').replace(/كوبلنتس|كوبلنز|براونشفايغ|براونشفايج/g, 'برلين');
           j = JSON.parse(txt);
         } catch (e) { return route.fulfill({ response: r }); }
         if (j && j.mawaqit && j.mawaqit.name) j.mawaqit.name = lang === 'ar' ? 'مسجد الهدى' : 'Al-Huda Moschee';
@@ -64,6 +65,11 @@ const SHOTS = [
           return o.bottom ? c.scrollToBottom(0) : c.scrollToPoint(0, o.scroll, 0);
         }, opt);
         await page.waitForTimeout(600);
+      }
+      if (opt.open === 'lib') {
+        // Eintrag „Azan-Bibliothek“ antippen (letzter Eintrag mit Bücher-Symbol in der Stimmenliste)
+        await page.evaluate(() => { const i = [...document.querySelectorAll('ion-item')].find(x => x.querySelector('ion-icon.check') && /217|2\d\d/.test(x.textContent)); if (i) i.click(); });
+        await page.waitForTimeout(2500);
       }
       await page.screenshot({ path: path.join(OUT, `${lang}-${name}.png`) });
       await ctx.unrouteAll({ behavior: 'ignoreErrors' });

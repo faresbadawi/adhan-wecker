@@ -61,16 +61,18 @@ const T = {
     iTip: '<b>Uhr vom iPhone aus einstellen:</b> Im WLAN zu Hause in Safari <code class="s">http://azan-clock.local</code> öffnen und diese Seite genauso zum Home-Bildschirm hinzufügen.',
     p3: 'Die Uhr einrichten', p3i: 'Beim ersten Einschalten kennt die Uhr dein WLAN noch nicht. Das geht in einer Minute:',
     c: [
-      ['Mit „Bilal-Setup“ verbinden', 'Uhr einschalten. Am Handy unter WLAN das Netz <b>„Bilal-Setup“</b> wählen. Die Einrichtungsseite öffnet sich von selbst (sonst <code class="s">http://192.168.4.1</code> öffnen).', 'portal'],
-      ['Heim-WLAN wählen', 'Auf der Einrichtungsseite dein WLAN auswählen, das Passwort eingeben und speichern. Die Uhr startet neu und verbindet sich.', null],
-      ['App öffnen', 'Handy wieder mit dem Heim-WLAN verbinden und Bilal öffnen. Die Android-App findet die Uhr im selben WLAN selbst. Ein Assistent führt durch Sprache, Ort, Azan und Wecker.', 'de-pwa.png'],
+      ['Sprache wählen, QR-Code scannen', 'Uhr einschalten. Unten auf dem Bildschirm die Sprache antippen: Arabisch, Deutsch oder Englisch. Dann den <b>QR-Code</b> mit der Handykamera scannen. Das Handy verbindet sich mit dem WLAN „Bilal-Setup“, und die Einrichtungsseite öffnet sich von selbst.', 'dev-setup'],
+      ['Ohne QR-Code', 'Am Handy unter WLAN das Netz <b>„Bilal-Setup“</b> wählen. Öffnet sich die Einrichtungsseite nicht von selbst, im Browser <code class="s">http://192.168.4.1</code> öffnen.', 'portal'],
+      ['Heim-WLAN wählen', 'Auf der Einrichtungsseite dein WLAN auswählen, das Passwort eingeben und speichern. Die Seite gibt es auf Arabisch, Deutsch und Englisch. Die Uhr startet neu und verbindet sich.', null],
+      ['App öffnen', 'Handy wieder mit dem Heim-WLAN verbinden und Bilal öffnen. Die Android-App findet die Uhr im selben WLAN selbst. Ein Assistent führt durch Sprache, Ort, Gebetszeiten, Azan (mit der ganzen Azan-Bibliothek) und Wecker.', 'de-pwa.png'],
     ],
     p4: 'Die App benutzen',
     u: [
       ['Start', 'Nächstes Gebet mit Countdown, Uhrzeit und Datum, Wetter mit Regenwahrscheinlichkeit, das letzte Drittel der Nacht und der Hijri-Kalender. Die Glocke neben einem Gebet schaltet den Azan dafür an oder aus.', 'home'],
       ['Gebetszeiten: Ort und Berechnung', 'Auf den Ort tippen und die Stadt suchen. Bei „Berechnung“ die Methode deiner Gegend wählen; unter „Korrekturen“ lässt sich jede Zeit um Minuten verschieben.', 'prayer'],
       ['Gebetszeiten deiner Moschee', '„Moschee von Mawaqit“ wählen. Mit einem kostenlosen Mawaqit-Konto einmal anmelden und dann nach Name, Ort oder Postleitzahl suchen – oder in der Mawaqit-App die Moschee teilen und „Bilal“ wählen.', 'mawaqit'],
-      ['Azan: Muezzin wählen', 'Muezzin antippen, ▶ spielt eine Hörprobe. Mit „Eigenen Azan hinzufügen“ lädst du eine eigene Aufnahme hoch.', 'azan'],
+      ['Azan: Muezzin wählen', 'Oben steht die Stimme auf der Uhr, ▶ spielt eine Hörprobe (auch die Fajr-Fassung). „Azan-Bibliothek“ öffnet über 200 Stimmen. Mit „Eigenen Azan hinzufügen“ lädst du eine eigene Aufnahme hoch.', 'azan'],
+      ['Azan-Bibliothek', 'Suche nach Name, Land oder Moschee, Filter für eigenen Fajr-Azan und Mekka & Medina. ▶ spielt die Stimme auf dem Handy, ein Tippen lädt sie auf die Uhr. Fehlt dir eine Stimme, schickst du sie über „Einsenden“. In der Android-App wählst du unter „Azan auf dem Handy“ dieselbe Stimme wie die Uhr oder eine andere.', 'azanlib'],
       ['Azan: je Gebet', '„Azan und Lautstärke je Gebet“ aufklappen: Azan je Gebet an/aus und Lautstärke. Darunter: Dauer, Azan später und Erinnerung vor dem Gebet.', 'azan2'],
       ['Wecker', '„Wecker hinzufügen“, Uhrzeit wählen, Wochentage antippen. Darunter der Wecker für das letzte Drittel der Nacht (Tahajjud).', 'alarm'],
       ['Weckton und Weckart', 'Weckton und Lautstärke wählen. <b>Leichtschläfer</b>: beginnt leise und wird langsam lauter. <b>Tiefschläfer</b>: sofort mit voller eingestellter Lautstärke.', 'alarm2'],
@@ -91,7 +93,7 @@ const T = {
     ],
     dTips: ['<b>Azan stoppen:</b> Während des Azans irgendwo auf den Bildschirm tippen.',
       '<b>Wecker:</b> Tippen auf den Bildschirm stoppt den Wecker. Die Taste in der Mitte lässt ihn schlummern; mit − und + stellst du 5 bis 30 Minuten ein.',
-      '<b>Seiten auswählen:</b> Welche Seiten die Uhr zeigt, in welcher Reihenfolge und ob sie von selbst wechselt, stellst du in der App unter Einstellungen → Darstellung ein.'],
+      '<b>Seiten auswählen:</b> Ab Werk wechselt die Uhr jede Minute zwischen Gebetszeiten, Uhr und Wetter. Welche Seiten sie zeigt, in welcher Reihenfolge und ob sie von selbst wechselt, stellst du in der App unter Einstellungen → Darstellung ein.'],
     mk_warn: 'Diese Art von Datei kann schädlich sein. Trotzdem herunterladen?', mk_cancel: 'Abbrechen', mk_download_anyway: 'Trotzdem herunterladen',
     mk_unknown_title: 'Unbekannte Apps installieren', mk_allow: 'Aus dieser Quelle zulassen', mk_unknown_note: 'Nur einmal nötig.',
     mk_install_q: 'Möchtest du diese App installieren?', mk_install: 'Installieren',
@@ -122,16 +124,18 @@ const T = {
     iTip: '<b>ضبط الساعة من الآيفون:</b> في شبكة البيت افتح في Safari العنوان <code class="s">http://azan-clock.local</code> وأضف هذه الصفحة أيضًا إلى الشاشة الرئيسية بالطريقة نفسها.',
     p3: 'إعداد الساعة', p3i: 'عند التشغيل الأول لا تعرف الساعة شبكة الواي فاي عندك بعد. الإعداد يستغرق دقيقة واحدة:',
     c: [
-      ['اتصل بشبكة <span class="nw">«<span class="l">Bilal-Setup</span>»</span>', 'شغّل الساعة. في إعدادات الواي فاي في الهاتف اختر الشبكة <b><span class="nw">«<span class="l">Bilal-Setup</span>»</span></b>. تفتح صفحة الإعداد وحدها (وإلا افتح <code class="s">http://192.168.4.1</code>).', 'portal'],
-      ['اختر شبكة البيت', 'في صفحة الإعداد اختر شبكتك، واكتب كلمة المرور واحفظ. تُعيد الساعة التشغيل وتتصل.', null],
-      ['افتح التطبيق', 'أعد الهاتف إلى شبكة البيت وافتح بلال. تطبيق أندرويد يجد الساعة في الشبكة نفسها تلقائيًا. يرشدك مساعد إلى اللغة والمكان والأذان والمنبه.', 'ar-pwa.png'],
+      ['اختر اللغة وامسح رمز QR', 'شغّل الساعة. في أسفل الشاشة اضغط على اللغة: العربية أو الألمانية أو الإنجليزية. ثم امسح <b>رمز QR</b> بكاميرا الهاتف، فيتصل الهاتف بشبكة <b><span class="nw">«<span class="l">Bilal-Setup</span>»</span></b> وتفتح صفحة الإعداد وحدها.', 'dev-setup'],
+      ['من دون رمز QR', 'في إعدادات الواي فاي في الهاتف اختر الشبكة <b><span class="nw">«<span class="l">Bilal-Setup</span>»</span></b>. وإن لم تفتح صفحة الإعداد وحدها فافتح في المتصفح <code class="s">http://192.168.4.1</code>.', 'portal'],
+      ['اختر شبكة البيت', 'في صفحة الإعداد اختر شبكتك، واكتب كلمة المرور واحفظ. الصفحة متوفرة بالعربية والألمانية والإنجليزية. تُعيد الساعة التشغيل وتتصل.', null],
+      ['افتح التطبيق', 'أعد الهاتف إلى شبكة البيت وافتح بلال. تطبيق أندرويد يجد الساعة في الشبكة نفسها تلقائيًا. يرشدك مساعد إلى اللغة والمكان والمواقيت والأذان (مع مكتبة الأذان كاملة) والمنبه.', 'ar-pwa.png'],
     ],
     p4: 'استخدام التطبيق',
     u: [
       ['الرئيسية', 'الصلاة القادمة مع العدّ التنازلي، والوقت والتاريخ، والطقس مع احتمال المطر، والثلث الأخير من الليل، والتقويم الهجري. الجرس بجانب كل صلاة يشغّل الأذان لها أو يوقفه.', 'home'],
       ['المواقيت: المكان والحساب', 'اضغط على المكان وابحث عن مدينتك. في «طريقة الحساب» اختر الطريقة المعتمدة في منطقتك؛ وفي «التصحيح» يمكن تقديم أو تأخير كل وقت بالدقائق.', 'prayer'],
       ['مواقيت مسجدك', 'اختر «مسجد من Mawaqit». سجّل الدخول مرة واحدة بحساب Mawaqit المجاني، ثم ابحث بالاسم أو المدينة أو الرمز البريدي – أو شارك المسجد من تطبيق Mawaqit واختر <span class="nw">«<span class="l">Bilal</span>»</span>.', 'mawaqit'],
-      ['الأذان: اختيار المؤذن', 'اضغط على المؤذن، و▶ للاستماع. ومن «إضافة أذان خاص» ترفع تسجيلًا من عندك.', 'azan'],
+      ['الأذان: اختيار المؤذن', 'في الأعلى الصوت الموجود على الساعة، و▶ للاستماع (وأذان الفجر أيضًا). «مكتبة الأذان» تفتح أكثر من 200 صوت. ومن «إضافة أذان خاص» ترفع تسجيلًا من عندك.', 'azan'],
+      ['مكتبة الأذان', 'ابحث بالاسم أو البلد أو المسجد، ومع تصفية لأذان الفجر الخاص وللحرمين. ▶ يُسمعك الصوت على الهاتف، والضغط على الصوت ينزّله إلى الساعة. وإن لم تجد صوتًا تحبه فأرسله من «إرسال». وفي تطبيق أندرويد تختار في «الأذان على الهاتف» صوت الساعة نفسه أو صوتًا آخر.', 'azanlib'],
       ['الأذان لكل صلاة', 'افتح «الأذان ومستوى الصوت لكل صلاة»: تشغيل الأذان أو إيقافه ومستوى الصوت لكل صلاة. وتحتها: المدة، وتأخير الأذان، والتذكير قبل الصلاة.', 'azan2'],
       ['المنبه', '«إضافة منبه»، اختر الوقت واضغط على أيام الأسبوع. وتحته منبه الثلث الأخير من الليل (التهجد).', 'alarm'],
       ['نغمة المنبه وطريقة الإيقاظ', 'اختر النغمة ومستوى الصوت. <b>نوم خفيف</b>: يبدأ بهدوء ويرتفع تدريجيًا. <b>نوم عميق</b>: يرنّ فورًا بالمستوى المضبوط.', 'alarm2'],
@@ -152,7 +156,7 @@ const T = {
     ],
     dTips: ['<b>إيقاف الأذان:</b> اضغط في أي مكان على الشاشة أثناء الأذان.',
       '<b>المنبه:</b> الضغط على الشاشة يوقف المنبه. الزر في الوسط للغفوة، وبالزرّين − و + تختار من ٥ إلى ٣٠ دقيقة.',
-      '<b>اختيار الصفحات:</b> من التطبيق، في الإعدادات ← المظهر، تختار الصفحات التي تعرضها الساعة وترتيبها وهل تتبدّل تلقائيًا.'],
+      '<b>اختيار الصفحات:</b> تتبدّل الساعة في الأصل كل دقيقة بين المواقيت والساعة والطقس. ومن التطبيق، في الإعدادات ← المظهر، تختار الصفحات التي تعرضها الساعة وترتيبها وهل تتبدّل تلقائيًا.'],
     mk_warn: 'قد يكون هذا النوع من الملفات ضارًا. هل تريد تنزيله على أي حال؟', mk_cancel: 'إلغاء', mk_download_anyway: 'التنزيل على أي حال',
     mk_unknown_title: 'تثبيت تطبيقات غير معروفة', mk_allow: 'السماح من هذا المصدر', mk_unknown_note: 'مرة واحدة فقط.',
     mk_install_q: 'هل تريد تثبيت هذا التطبيق؟', mk_install: 'تثبيت',
@@ -197,6 +201,8 @@ code.s { white-space: nowrap; word-break: normal; display: inline-block; }
 .steps.dev .step { flex-direction: column; gap: 2.5mm; }
 .device { width: 100%; border-radius: 3mm; overflow: hidden; border: 1.4mm solid #0B0A08; background: #0B0A08; }
 .device img { display: block; width: 100%; }
+.step.col { flex-direction: column; gap: 2.5mm; }
+.step.col .device { width: 72mm; }
 .tips { margin-top: 6mm; display: grid; gap: 3mm; }
 .tips .tip { margin: 0; }
 .qr { width: 26mm; margin-top: 3mm; display: block; }
@@ -250,10 +256,11 @@ async function page(t) {
   const pic = (key) => {
     if (!key) return '';
     if (mock[key]) return `<div class="phone mock-frame">${mock[key](t)}<div class="ex">${t.example}</div></div>`;
+    if (key.startsWith('dev-')) return `<div class="device"><img src="${shot(t.lang, key)}"></div>`;
     return `<div class="phone"><img src="${shot(t.lang, key)}"></div>`;
   };
   const steps = (list, cls = '', extra = '') => `<div class="steps ${cls}">${list.map(([h, p, k, q], i) => `
-    <div class="step">${pic(k)}<div class="txt"><h3><small>${i + 1}</small><span>${h}</span></h3><p>${p}</p>${q ? `<img class="qr" src="${qrs[q]}">` : ''}</div></div>`).join('')}${extra}</div>`;
+    <div class="step${k && k.startsWith('dev-') ? ' col' : ''}">${pic(k)}<div class="txt"><h3><small>${i + 1}</small><span>${h}</span></h3><p>${p}</p>${q ? `<img class="qr" src="${qrs[q]}">` : ''}</div></div>`).join('')}${extra}</div>`;
   return `<!doctype html><html lang="${t.lang}" dir="${t.dir}"><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body>
