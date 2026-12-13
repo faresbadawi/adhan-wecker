@@ -1,5 +1,5 @@
 // Bilal – Produktseite: Sprache, Scroll-Szenen, Muster zeichnen, Simulator bei Bedarf laden.
-import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612131300';
+import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612131700';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -30,7 +30,7 @@ function setLang(l) {
   movePill();
   $('#guideLink').href = GUIDE[l];
   $('#guideLink2').href = GUIDE_AR;
-  $('#guideLink2').style.display = l === 'en' ? '' : 'none';
+  $('#guideLink2').style.display = 'none'; // jede Sprache hat jetzt ihre eigene Anleitung
   splitStatement();
   listeners.forEach(fn => fn(l));
   requestAnimationFrame(onScroll);
@@ -483,7 +483,7 @@ const stage = $('#simStage');
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return;
   o.disconnect();
-  import('./viewer.js?v=202612131300').then(m => m.start(stage, { t, onLang, lang: () => lang }));
+  import('./viewer.js?v=202612131700').then(m => m.start(stage, { t, onLang, lang: () => lang }));
 }, { rootMargin: '700px 0px' }).observe(stage);
 
 setLang(lang);

@@ -398,9 +398,9 @@ export const T = {
   'guide.lead': {
     ar: 'كل ما تحتاجه لتشغيل بلال خطوة بخطوة: الاتصال بالشبكة، واختيار المدينة أو المسجد، والأذان والمنبه، والتطبيق.',
     de: 'Alles, um Bilal Schritt für Schritt einzurichten: WLAN, Stadt oder Moschee, Azan und Wecker, App.',
-    en: 'Everything to set up Bilal step by step: Wi-Fi, city or mosque, Azan and alarms, and the app. Available in Arabic and German.',
+    en: 'Everything to set up Bilal step by step: Wi-Fi, city or mosque, Azan and alarms, and the app.',
   },
-  'guide.dl':  { ar: 'تحميل الدليل', de: 'Anleitung herunterladen', en: 'Guide in German' },
+  'guide.dl':  { ar: 'تحميل الدليل', de: 'Anleitung herunterladen', en: 'Download the guide' },
   'guide.dl2': { ar: '', de: '', en: 'Guide in Arabic' },
   'guide.app': { ar: 'افتح التطبيق', de: 'App öffnen', en: 'Open the app' },
   'credit':    { ar: 'تصميم <b>فارس</b>', de: 'Design von <b>Fares</b>', en: 'Design by <b>Fares</b>' },
@@ -410,5 +410,5 @@ export const T = {
 // Anleitung je Sprache (Englisch: es gibt eine deutsche und eine arabische)
 // Die PDFs liegen schon auf GitHub Pages (Ordner anleitung/), daher nicht doppelt in der Seite
 const PDF = 'https://faresbadawi.github.io/adhan-wecker/anleitung/';
-export const GUIDE = { ar: PDF + 'Bilal-Anleitung-Arabisch.pdf', de: PDF + 'Bilal-Anleitung-Deutsch.pdf', en: PDF + 'Bilal-Anleitung-Deutsch.pdf' };
+export const GUIDE = { ar: PDF + 'Bilal-Anleitung-Arabisch.pdf', de: PDF + 'Bilal-Anleitung-Deutsch.pdf', en: PDF + 'Bilal-Guide-English.pdf' };
 export const GUIDE_AR = PDF + 'Bilal-Anleitung-Arabisch.pdf';
