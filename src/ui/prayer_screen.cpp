@@ -1,4 +1,5 @@
 #include "prayer_screen.h"
+#include "config.h"
 #include "theme.h"
 #include "ui.h"
 
@@ -39,7 +40,7 @@ namespace prayer_screen
         lv_obj_add_flag(s_wifi, LV_OBJ_FLAG_HIDDEN);
 
         lv_obj_t *card = box(s_wifi);
-        lv_obj_set_size(card, 400, 230);
+        lv_obj_set_size(card, 456, 230);
         lv_obj_align(card, LV_ALIGN_CENTER, 0, -22); // darunter die Sprachwahl
         lv_obj_set_style_radius(card, 14, 0);
         setRole(card, Role::ACCENT);
@@ -60,6 +61,23 @@ namespace prayer_screen
         else
             lv_obj_align_to(ip, step2, LV_ALIGN_OUT_RIGHT_MID, 8, 0);
         alignStart(image(card, lang::text(TXT_WIFI_3), Role::MAIN), 24, 170);
+
+        // QR-Code zum Verbinden mit dem offenen WLAN der Uhr; danach öffnet das Handy die Einrichtungsseite selbst.
+        // Auf der Endseite der Leserichtung (Arabisch links), weißer Rand als Ruhezone für die Kamera
+        lv_obj_t *qrBox = lv_obj_create(card);
+        lv_obj_remove_style_all(qrBox);
+        lv_obj_set_size(qrBox, 112, 112);
+        lv_obj_set_style_bg_color(qrBox, lv_color_white(), 0);
+        lv_obj_set_style_bg_opa(qrBox, LV_OPA_COVER, 0);
+        lv_obj_set_style_radius(qrBox, 8, 0);
+        lv_obj_clear_flag(qrBox, LV_OBJ_FLAG_SCROLLABLE);
+        lv_obj_align(qrBox, lang::rtl() ? LV_ALIGN_TOP_LEFT : LV_ALIGN_TOP_RIGHT, lang::rtl() ? 18 : -18, 78);
+        lv_obj_t *qr = lv_qrcode_create(qrBox, 100, lv_color_black(), lv_color_white());
+        static const char WIFI_QR[] = "WIFI:T:nopass;S:" SETUP_AP_NAME ";;";
+        lv_qrcode_update(qr, WIFI_QR, strlen(WIFI_QR));
+        lv_obj_center(qr);
+        lv_obj_t *scan = image(card, lang::text(TXT_WIFI_SCAN), Role::ACCENT);
+        lv_obj_align_to(scan, qrBox, LV_ALIGN_OUT_BOTTOM_MID, 0, 8);
 
         // Sprachwahl: jede Sprache in ihrer eigenen Schrift; Antippen speichert sie und startet die Uhr neu
         // (die Texte stehen als Bilder je Sprache bereit und werden beim Start gewählt)

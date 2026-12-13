@@ -438,11 +438,13 @@ TEXTS = {
     "sig_medium": (22, False, {"ar": "إشارة متوسطة", "de": "Signal mittel", "en": "Medium signal"}),
     "sig_weak": (22, False, {"ar": "إشارة ضعيفة", "de": "Signal schwach", "en": "Weak signal"}),
     "wifi_title": (28, True, {"ar": "إعداد الواي فاي", "de": "WLAN einrichten", "en": "Wi-Fi setup"}),
-    "wifi_1": (21, False, {"ar": "١. اتصل بالهاتف بشبكة Bilal-Setup", "de": "1. Handy mit dem WLAN Bilal-Setup verbinden",
-                           "en": "1. Connect your phone to the Wi-Fi Bilal-Setup"}),
-    "wifi_2": (21, False, {"ar": "٢. افتح في المتصفح", "de": "2. Im Browser öffnen", "en": "2. Open in the browser"}),
-    "wifi_3": (21, False, {"ar": "٣. اختر شبكتك وأدخل كلمة المرور", "de": "3. Eigenes WLAN wählen, Passwort eingeben",
-                           "en": "3. Choose your Wi-Fi, enter the password"}),
+    # kurz gehalten: daneben steht der QR-Code zum Verbinden
+    "wifi_1": (21, False, {"ar": "١. اتصل بشبكة Bilal-Setup", "de": "1. Mit WLAN Bilal-Setup verbinden",
+                           "en": "1. Join the Wi-Fi Bilal-Setup"}),
+    "wifi_2": (21, False, {"ar": "٢. افتح في المتصفح", "de": "2. Im Browser öffnen", "en": "2. Open in browser"}),
+    "wifi_3": (21, False, {"ar": "٣. اختر شبكتك وكلمة المرور", "de": "3. Eigenes WLAN und Passwort",
+                           "en": "3. Pick your Wi-Fi, enter password"}),
+    "wifi_scan": (18, False, {"ar": "امسح للاتصال", "de": "Hier scannen", "en": "Scan here"}),
     # Name jeder Sprache in ihr selbst – für die Sprachwahl auf dem Einrichtungsbildschirm (ui_texts[Sprache][TXT_LANG_SELF])
     "lang_self": (21, False, {"ar": "العربية", "de": "Deutsch", "en": "English"}),
 }
