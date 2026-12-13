@@ -106,7 +106,7 @@ function ClockDuration({ S }) {
 // Azan-Stimme auf dem Handy (nur in der Android-App). Neben der Uhr: „Wie auf der Uhr“ (das Handy lädt dieselbe
 // Stimme) oder „Andere Stimme“ aus der Bibliothek. Ohne Uhr: direkt die Auswahl. Ältere Android-Apps kennen nur
 // die zwei Stimmen, die in der App liegen.
-function PhoneVoices({ clockVoice, local }) {
+export function PhoneVoices({ clockVoice, local }) {
   const [sel, setSel] = useState(phone().voice);
   const [mode, setMode] = useState(local ? 'own' : phone().voiceMode || 'clock');
   const [vol, setVol] = useState(phone().phoneVolume ?? 90);
@@ -273,7 +273,7 @@ const flag = code => (code && code.length === 2 ? String.fromCodePoint(...[...co
 const libPlace = v => (v && v.place && (v.place[lang()] || v.place.en || v.place.ar)) || '';
 const dur = sec => Math.floor(sec / 60) + ':' + String(sec % 60).padStart(2, '0');
 
-function Voices({ voices, setVoices, playOn }) {
+export function Voices({ voices, setVoices, playOn, simple }) {
   const o = useOwn(voices, setVoices);
   const [lib, setLib] = useState(null); // { voices, online }
   const [job, setJob] = useState(null); // Download auf der Uhr: { state, id, progress }
@@ -354,7 +354,7 @@ function Voices({ voices, setVoices, playOn }) {
     </IonItem>
   );
   return (
-    <Section title={t('azan_voice')} hint={t('azan_lib_hint')}>
+    <Section title={t('azan_voice')} hint={simple ? null : t('azan_lib_hint')}>
       <IonList inset>
         {onClockIds.map(id => row(id))}
         {ids.length > 0 && (
@@ -364,7 +364,7 @@ function Voices({ voices, setVoices, playOn }) {
           </IonItem>
         )}
         {lib && !lib.online && !lib.voices.length && <IonItem lines="none"><IonLabel className="ion-text-wrap"><p>{t('lib_offline')}</p></IonLabel></IonItem>}
-        {hasOwn ? <>
+        {simple ? null : hasOwn ? <>
           <IonItem button detail={false} lines="none" onClick={() => choose('custom')}>
             <IonIcon slot="start" icon={checkmark} className={'check' + (voices.selected === 'custom' ? '' : ' hidden')} />
             <IonLabel className="ion-text-wrap">{t('voice_custom')}<p>{ownSub(o, 'normal', voices.where)}</p></IonLabel>
@@ -383,8 +383,8 @@ function Voices({ voices, setVoices, playOn }) {
           </IonItem>
         )}
       </IonList>
-      {hasOwn && voices.target !== 'sd' && <p className="section-hint">{t('own_free').replace('{mb}', mb(Math.max(0, (voices.free || 0) - RESERVE)))}</p>}
-      {voices.sd && <Store voices={voices} setVoices={setVoices} />}
+      {!simple && hasOwn && voices.target !== 'sd' && <p className="section-hint">{t('own_free').replace('{mb}', mb(Math.max(0, (voices.free || 0) - RESERVE)))}</p>}
+      {!simple && voices.sd && <Store voices={voices} setVoices={setVoices} />}
       {o.input}
 
       <LibraryPage open={open} onClose={() => { setOpen(false); libStop(); setPhonePlay(''); }} lib={lib} row={id => row(id, true)} />
@@ -566,15 +566,10 @@ function Ramadan({ S, voices, setVoices, playOn }) {
   );
 }
 
-export default function Azan() {
-  const { S, ST, local } = useApp();
-  const [voices, setVoices] = useState(null);
-  const [perOpen, setPerOpen] = useState(false); // Azan und Lautstärke je Gebet: eingeklappt
-  useEffect(() => {
-    api('/api/azan/voices').then(r => { if (r.data) setVoices(sortV(r.data)); })
-      .catch(() => setVoices({ list: [], selected: '' }));
-  }, []);
-  // Hörprobe: läuft ganz durch; der Knopf wird solange zum Stopp-Knopf. Die Uhr meldet im Status, welche läuft
+// Hörprobe auf der Uhr: läuft ganz durch; der Knopf wird solange zum Stopp-Knopf (auch im Einrichtungsassistenten)
+export function usePlayOn() {
+  const { ST, local } = useApp();
+  // Die Uhr meldet im Status, welche läuft
   // (so stimmt die Anzeige auch auf einem zweiten Handy und nach dem Ende des Azans).
   const [cur, setCur] = useState(null); // { key, at }: eigener Tipp gilt, bis der Status der Uhr nachzieht
   const live = (ST && ST.azan && ST.azan.preview) || '';
@@ -598,6 +593,18 @@ export default function Azan() {
   }
   playOn.on = body => !!playing && playing === keyOf(body);
   const stopAzan = () => api('/api/azan/stop', {}).then(() => { setCur({ key: '', at: Date.now() }); refreshStatus(); }).catch(() => toast(t('offline'), true));
+  return playOn;
+}
+
+export default function Azan() {
+  const { S, ST, local } = useApp();
+  const [voices, setVoices] = useState(null);
+  const [perOpen, setPerOpen] = useState(false); // Azan und Lautstärke je Gebet: eingeklappt
+  useEffect(() => {
+    api('/api/azan/voices').then(r => { if (r.data) setVoices(sortV(r.data)); })
+      .catch(() => setVoices({ list: [], selected: '' }));
+  }, []);
+  const playOn = usePlayOn();
   const vName = id => (t('voice_' + id) === 'voice_' + id ? id : t('voice_' + id));
   const selName = voices && voices.selected ? vName(voices.selected) : '';
 

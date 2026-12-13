@@ -31,6 +31,13 @@ struct SerialStub
 };
 extern SerialStub Serial;
 
+// Neustart nach der Sprachwahl im Einrichtungsbildschirm: im Simulator ohne Wirkung
+struct EspStub
+{
+    void restart() {}
+};
+static EspStub ESP;
+
 class String
 {
   public:

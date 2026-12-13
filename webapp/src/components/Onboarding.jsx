@@ -5,7 +5,7 @@ import {
   IonModal, IonContent, IonButton, IonIcon, IonList, IonItem, IonLabel, IonToggle, IonSearchbar, IonSpinner,
   IonSegment, IonSegmentButton, IonSelect, IonSelectOption, IonInput, IonDatetime,
 } from '@ionic/react';
-import { locationOutline, checkmark, play, linkOutline, chevronForward, chevronBack } from 'ionicons/icons';
+import { locationOutline, checkmark, linkOutline, chevronForward, chevronBack } from 'ionicons/icons';
 import Svg from './Svg.jsx';
 import { t, lang, LANGS } from '../lib/i18n.js';
 import { PAGE_ICON } from '../lib/icons.js';
@@ -14,6 +14,7 @@ import { useApp, api, save, saveLater, toast, parseMawaqit, resolveMosque } from
 import { takeSearchedPlace, takeMosque } from '../lib/place.js';
 import { loadLed, ledSend } from '../lib/led.js';
 import { reloadApp } from '../lib/errors.js';
+import { Voices, PhoneVoices, usePlayOn } from '../pages/Azan.jsx';
 
 const CLOCK_STEPS = ['welcome', 'place', 'times', 'azan', 'alarm', 'display', 'light', 'done'];
 const PHONE_STEPS = ['welcome', 'place', 'times', 'azan', 'done']; // ohne Uhr: keine Schritte für Wecker, Anzeige und Licht der Uhr
@@ -110,31 +111,21 @@ function TimesStep({ S }) {
   </>;
 }
 
-// ---------- Schritt: Azan (Muezzin, an/aus)
-function AzanStep({ S }) {
+// ---------- Schritt: Azan (an/aus und Stimme aus der ganzen Azan-Bibliothek, mit Hörprobe)
+function AzanStep({ S, local }) {
   const [voices, setVoices] = useState(null);
-  useEffect(() => { api('/api/azan/voices').then(r => r.data && setVoices(r.data)).catch(() => {}); }, []);
+  const playOn = usePlayOn();
+  useEffect(() => {
+    if (!local) api('/api/azan/voices').then(r => r.data && setVoices({ ...r.data, list: r.data.list.slice().sort() })).catch(() => {});
+  }, [local]);
   const allOn = Object.values(S.azan).every(Boolean);
-  const voiceName = id => (t('voice_' + id) === 'voice_' + id ? id : t('voice_' + id));
-  async function choose(id) {
-    const r = await api('/api/azan/voice', { id });
-    if (r.ok) setVoices(r.data);
-  }
   return <>
     <IonList inset>
       <IonItem><IonToggle checked={allOn} onIonChange={e => save({ azan: { fajr: e.detail.checked, dhuhr: e.detail.checked, asr: e.detail.checked, maghrib: e.detail.checked, isha: e.detail.checked } }, true)}>{t('ob_azan_all')}</IonToggle></IonItem>
     </IonList>
-    <h3 className="ob-sub">{t('azan_voice')}</h3>
-    <IonList inset>
-      {!voices && <IonItem><IonSpinner /></IonItem>}
-      {voices && voices.list.slice().sort().map(id => (
-        <IonItem key={id} button detail={false} onClick={() => choose(id)}>
-          <IonIcon slot="start" icon={checkmark} className={'check' + (id === voices.selected ? '' : ' hidden')} />
-          <IonLabel>{voiceName(id)}</IonLabel>
-          <IonButton slot="end" fill="clear" className="play" onClick={e => { e.stopPropagation(); api('/api/azan/preview', { id }); }}><IonIcon slot="icon-only" icon={play} /></IonButton>
-        </IonItem>
-      ))}
-    </IonList>
+    {local ? <PhoneVoices local />
+      : voices ? <Voices voices={voices} setVoices={setVoices} playOn={playOn} simple />
+        : <div className="center pad"><IonSpinner /></div>}
   </>;
 }
 
@@ -250,7 +241,7 @@ export default function Onboarding({ open, onClose }) {
             )}
             {id === 'place' && <PlaceStep S={S} />}
             {id === 'times' && <TimesStep S={S} />}
-            {id === 'azan' && <AzanStep S={S} />}
+            {id === 'azan' && <AzanStep S={S} local={local} />}
             {id === 'alarm' && <AlarmStep S={S} />}
             {id === 'display' && <DisplayStep S={S} />}
             {id === 'light' && <LightStep />}

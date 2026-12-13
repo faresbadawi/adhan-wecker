@@ -225,7 +225,8 @@ namespace prayer_screen
         lv_obj_set_size(s_content, SCREEN_W, SCREEN_H);
         lv_obj_add_flag(s_content, LV_OBJ_FLAG_HIDDEN);
 
-        // Shuruq links neben "Nächstes Gebet": Sonnenaufgangs-Symbol, Name, Uhrzeit
+        // Shuruq links neben "Nächstes Gebet": Sonnenaufgangs-Symbol und Uhrzeit. Ohne Namen: „Sonnenaufgang“
+        // ragte auf Deutsch und Englisch in „Nächstes Gebet“ hinein
         s_sunRow = box(s_content);
         lv_obj_set_size(s_sunRow, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
         lv_obj_set_style_base_dir(s_sunRow, lang::rtl() ? LV_BASE_DIR_RTL : LV_BASE_DIR_LTR, 0);
@@ -234,7 +235,6 @@ namespace prayer_screen
         lv_obj_set_style_pad_column(s_sunRow, 5, 0);
         lv_obj_set_pos(s_sunRow, MARGIN + 2, 125);
         image(s_sunRow, &img_sunrise, Role::ACCENT);
-        image(s_sunRow, prayerName(model::SUNRISE, false), Role::MUTED);
         s_sunTime = label(s_sunRow, &font_josefin_17, Role::MAIN, "--:--");
         lv_obj_set_style_base_dir(s_sunTime, LV_BASE_DIR_LTR, 0); // Uhrzeit immer 07:46, auch auf Arabisch
 
