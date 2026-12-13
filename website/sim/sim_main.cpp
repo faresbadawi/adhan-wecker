@@ -383,11 +383,11 @@ extern "C"
 
     EMSCRIPTEN_KEEPALIVE void sim_page(int page) { ui::showPage((ui::Page)page); }
 
-    // Azan-Anzeige für das nächste Gebet ein- oder ausblenden (der Ton kommt von der Webseite)
-    // label: Name des Muezzins, erscheint wie bei der Hörprobe auf der Uhr unter dem Gebet
     // Einrichtungsbildschirm (ohne WLAN) zum Ansehen
     EMSCRIPTEN_KEEPALIVE void sim_setup(int show) { prayer_screen::showWifiSetup(show); }
 
+    // Azan-Anzeige für das nächste Gebet ein- oder ausblenden (der Ton kommt von der Webseite)
+    // label: Name des Muezzins, erscheint wie bei der Hörprobe auf der Uhr unter dem Gebet
     EMSCRIPTEN_KEEPALIVE int sim_azan(int on, const char *label)
     {
         struct tm now;
