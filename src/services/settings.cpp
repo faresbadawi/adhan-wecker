@@ -460,7 +460,7 @@ namespace settings
     {
         Preferences p;
         p.begin("ui", true);
-        const uint16_t sec = p.getUShort("rot", 0);
+        const uint16_t sec = p.getUShort("rot", 60); // ab Werk: jede Minute die nächste Seite; aus = 0 gespeichert
         p.end();
         return sec;
     }
