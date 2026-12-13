@@ -23,7 +23,7 @@ const SHOTS = [
 (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
-  for (const lang of (process.argv[2] ? [process.argv[2]] : ['ar', 'de'])) {
+  for (const lang of (process.argv[2] ? [process.argv[2]] : ['ar', 'de', 'en'])) {
     for (const [name, hash, opt = {}] of SHOTS) {
       const file = path.join(OUT, `${lang}-${name}.png`);
       try { if (require('fs').statSync(file).size > 60000) continue; } catch (e) { /* fehlt */ }
@@ -45,8 +45,8 @@ const SHOTS = [
           const txt = (await r.text()).replace(/Koblenz|Braunschweig/g, 'Berlin').replace(/كوبلنتس|كوبلنز|براونشفايغ|براونشفايج/g, 'برلين');
           j = JSON.parse(txt);
         } catch (e) { return route.fulfill({ response: r }); }
-        if (j && j.mawaqit && j.mawaqit.name) j.mawaqit.name = lang === 'ar' ? 'مسجد الهدى' : 'Al-Huda Moschee';
-        if (j && j.name && j.slug && req.url().includes('mawaqit')) j.name = lang === 'ar' ? 'مسجد الهدى' : 'Al-Huda Moschee';
+        if (j && j.mawaqit && j.mawaqit.name) j.mawaqit.name = ({ ar: 'مسجد الهدى', de: 'Al-Huda Moschee', en: 'Al-Huda Mosque' })[lang];
+        if (j && j.name && j.slug && req.url().includes('mawaqit')) j.name = ({ ar: 'مسجد الهدى', de: 'Al-Huda Moschee', en: 'Al-Huda Mosque' })[lang];
         if (j && typeof j === 'object' && !Array.isArray(j)) {
           if ('lang' in j) j.lang = lang; // Sprache der Uhr nur für die App vortäuschen
           if (opt.mawaqit && req.url().endsWith('/api/settings')) j.source = 'mawaqit';

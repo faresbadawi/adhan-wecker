@@ -1,4 +1,4 @@
-// Anleitung als PDF (Deutsch und Arabisch): Installation und Bedienung, mit Bildschirmfotos
+// Anleitung als PDF (Deutsch, Englisch und Arabisch): Installation und Bedienung, mit Bildschirmfotos
 const { chromium } = require('playwright-core');
 const QR = require('qrcode');
 const fs = require('fs');
@@ -100,6 +100,69 @@ const T = {
     mk_copy: 'Kopieren', mk_reading: 'Zur Leseliste', mk_home: 'Zum Home-Bildschirm', mk_bookmark: 'Lesezeichen hinzufügen',
     mk_add: 'Hinzufügen', mk_home_note: 'Ein Symbol wird zum Home-Bildschirm hinzugefügt.', mk_wifi: 'WLAN', mk_open: 'offen',
     example: 'Beispieldarstellung', step: 'Schritt',
+  },
+  en: {
+    lang: 'en', dir: 'ltr', title: 'Bilal – User Guide', sub: 'Prayer times, azan and alarm',
+    toc: ['Install the app: Android', 'Install the app: iPhone', 'Set up the clock', 'Using the app', 'The clock screens'],
+    note: 'The pictures of the app and the clock are real screenshots, with Berlin as the example city. Pictures with a grey frame are drawn: they show roughly what the window looks like on your phone.',
+    p1: 'Install the app: Android', p1i: 'The Android app does not come from the Play Store but directly from GitHub. That is safe; Android just asks once.',
+    a: [
+      ['Open the download page', `Scan the QR code or open in the browser:<br><code>${APK_URL}</code>`, 'github.png', 'qr-apk'],
+      ['Tap “Bilal.apk”', 'Under “Assets”, tap <b>Bilal.apk</b>. The file downloads (about 5 MB).', 'github2.png'],
+      ['Confirm the download', 'Chrome warns about apps from the internet. Tap <b>“Download anyway”</b>.', 'chromeWarn'],
+      ['Allow installing', 'Open the file. The first time, Android asks: turn on <b>“Allow from this source”</b> and go back.', 'unknown'],
+      ['Install', 'Tap <b>“Install”</b>, then <b>“Open”</b>. Done – Bilal is now on your home screen.', 'install'],
+    ],
+    aTip: '<b>New version?</b> Just install the new Bilal.apk the same way – all settings are kept.',
+    p2: 'Install the app: iPhone', p2i: 'On the iPhone, Bilal is a web app: you add it to the home screen from Safari, and then it looks like a normal app.',
+    i: [
+      ['Open the page in Safari', `Important: use <b>Safari</b> (not Chrome). Scan the QR code or type:<br><code>${PWA_URL}</code>`, 'pwa', 'qr-pwa'],
+      ['Tap Share', 'In the bar at the bottom, tap the <b>Share icon</b> (a square with an arrow pointing up).', 'safariBar'],
+      ['Add to Home Screen', 'Swipe down a little in the list and choose <b>“Add to Home Screen”</b>.', 'shareSheet'],
+      ['Add', 'Tap <b>“Add”</b> at the top right. From now on, Bilal opens from its icon on the home screen.', 'addHome'],
+    ],
+    iTip: '<b>Set up the clock from the iPhone:</b> on your home Wi-Fi, open <code class="s">http://azan-clock.local</code> in Safari and add this page to the home screen the same way.',
+    p3: 'Set up the clock', p3i: 'When you first switch it on, the clock does not know your Wi-Fi yet. Setup takes one minute:',
+    c: [
+      ['Choose the language, scan the QR code', 'Switch on the clock. At the bottom of the screen, tap the language: Arabic, German or English. Then scan the <b>QR code</b> with your phone camera. The phone joins the Wi-Fi “Bilal-Setup” and the setup page opens by itself.', 'dev-setup'],
+      ['Without the QR code', 'On your phone, choose the Wi-Fi network <b>“Bilal-Setup”</b>. If the setup page does not open by itself, open <code class="s">http://192.168.4.1</code> in the browser.', 'portal'],
+      ['Choose your home Wi-Fi', 'On the setup page, pick your Wi-Fi, enter the password and save. The page is available in Arabic, German and English. The clock restarts and connects.', null],
+      ['Open the app', 'Connect the phone to your home Wi-Fi again and open Bilal. The Android app finds the clock on the same Wi-Fi by itself. A guide takes you through language, place, prayer times, azan (with the whole azan library) and alarm.', 'en-pwa.png'],
+    ],
+    p4: 'Using the app',
+    u: [
+      ['Home', 'Next prayer with countdown, time and date, weather with chance of rain, the last third of the night and the Hijri calendar. The bell next to a prayer turns its azan on or off.', 'home'],
+      ['Prayer times: place and method', 'Tap the place and search for your city. Under “Calculation”, choose the method used in your region; under “Adjustments (minutes)” you can move each time by minutes.', 'prayer'],
+      ['Your mosque’s times', 'Choose “Mosque from Mawaqit”. Sign in once with a free Mawaqit account, then search by name, city or postcode – or share the mosque from the Mawaqit app and choose “Bilal”.', 'mawaqit'],
+      ['Azan: choose the muezzin', 'At the top is the voice on the clock; ▶ plays a sample (also the Fajr version). “Azan library” opens more than 200 voices. With “Add your own azan” you upload your own recording.', 'azan'],
+      ['Azan library', 'Search by name, country or mosque, with filters for a separate Fajr azan and for Mecca & Medina. ▶ plays the voice on the phone; tapping it loads it onto the clock. If a voice is missing, send it with “Send in”. In the Android app, under “Azan on the phone”, you choose the same voice as the clock or a different one.', 'azanlib'],
+      ['Azan per prayer', 'Open “Azan and volume per prayer”: azan on/off and volume for each prayer. Below: length, delayed azan and reminder before the prayer.', 'azan2'],
+      ['Alarm', '“Add alarm”, choose the time, tap the weekdays. Below is the alarm for the last third of the night (Tahajjud).', 'alarm'],
+      ['Alarm sound and style', 'Choose the sound and volume. <b>Light sleeper</b>: starts quietly and slowly gets louder. <b>Deep sleeper</b>: straight away at the full volume you set.', 'alarm2'],
+      ['Settings', 'Gear icon at the top right: app look, clock display, language, Wi-Fi and device.', 'settings'],
+      ['Clock colours', 'Under “Appearance”: background, page order and colour themes. The default is <b>Amber</b>.', 'display2'],
+      ['Name and updates', 'Under “Device”: the clock’s name and updates. The clock updates itself at night; “Check for update now” works straight away too.', 'device2'],
+    ],
+    p5: 'The clock screens', p5i: 'The clock has several pages. Swipe left or right on the screen to change the page. The dots at the bottom show which page you are on.',
+    d: [
+      ['Start screen', 'Shown briefly after switching on.', 'splash'],
+      ['Prayer times', 'The main page. At the top: time, date, weather and place. In the middle: the next prayer and the time until it. At the bottom: the five prayer times, with the next one framed. The alarm icon shows the next alarm.', '2'],
+      ['Clock', 'Large time with seconds; below it the weekday, Hijri date and date. The next alarm is at the top right.', '1'],
+      ['Weather', 'Temperature and sky right now, next to it feels-like temperature, humidity and wind. At the bottom: a three-day forecast with highs and lows.', '3'],
+      ['Calendar', 'The month in both calendars: large the normal day, small next to it the Hijri day. Today is marked.', '4'],
+      ['Moon & Hijri', 'The moon phase, the Hijri date and the White Days (13th to 15th of the month). At the bottom: how much of the moon is lit.', '7'],
+      ['Last third of the night', 'Shows when the last third of the night begins (the time for Tahajjud), with Maghrib, midnight, Fajr and sunrise.', '6'],
+      ['Settings', 'Always the last page. Scan the QR code with your phone to open the clock’s settings page. Next to it: Wi-Fi, signal strength and the clock’s address.', '5'],
+    ],
+    dTips: ['<b>Stop the azan:</b> tap anywhere on the screen while the azan is playing.',
+      '<b>Alarm:</b> tapping the screen stops the alarm. The button in the middle snoozes it; with − and + you set 5 to 30 minutes.',
+      '<b>Choose pages:</b> out of the box, the clock switches every minute between prayer times, clock and weather. Which pages it shows, in what order and whether it switches by itself is set in the app under Settings → Appearance.'],
+    mk_warn: 'This type of file can harm your device. Download anyway?', mk_cancel: 'Cancel', mk_download_anyway: 'Download anyway',
+    mk_unknown_title: 'Install unknown apps', mk_allow: 'Allow from this source', mk_unknown_note: 'Only needed once.',
+    mk_install_q: 'Do you want to install this app?', mk_install: 'Install',
+    mk_copy: 'Copy', mk_reading: 'Add to Reading List', mk_home: 'Add to Home Screen', mk_bookmark: 'Add Bookmark',
+    mk_add: 'Add', mk_home_note: 'An icon will be added to your home screen.', mk_wifi: 'Wi-Fi', mk_open: 'open',
+    example: 'Illustration', step: 'Step',
   },
   ar: {
     lang: 'ar', dir: 'rtl', title: 'بلال – دليل الاستخدام', sub: 'مواقيت الصلاة والأذان والمنبه',
@@ -279,13 +342,13 @@ async function page(t) {
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
-  for (const lang of ['de', 'ar']) {
+  for (const lang of (process.argv[2] ? [process.argv[2]] : ['de', 'en', 'ar'])) {
     const html = await page(T[lang]);
     fs.writeFileSync(path.join(__dirname, `guide-${lang}.html`), html);
     const p = await b.newPage();
     await p.setContent(html, { waitUntil: 'networkidle' });
     await p.evaluate(() => document.fonts.ready);
-    const name = lang === 'de' ? 'Bilal-Anleitung-Deutsch.pdf' : 'Bilal-Anleitung-Arabisch.pdf';
+    const name = { de: 'Bilal-Anleitung-Deutsch.pdf', en: 'Bilal-Guide-English.pdf', ar: 'Bilal-Anleitung-Arabisch.pdf' }[lang];
     await p.pdf({ path: path.join(OUT, name), format: 'A4', printBackground: true, margin: { top: '14mm', bottom: '16mm', left: '14mm', right: '14mm' },
       displayHeaderFooter: true, headerTemplate: '<span></span>',
       footerTemplate: `<div style="width:100%;font-size:8px;color:#999;text-align:center;font-family:sans-serif"><span class="pageNumber"></span> / <span class="totalPages"></span></div>` });

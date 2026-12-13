@@ -8,7 +8,7 @@ const PAGES = { 1: 0, 2: 1, 3: 2, 4: 3, 5: 4, 6: 5, 7: 6 }; // Schlüssel der An
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
   const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome', headless: true });
-  for (const lang of ['ar', 'de']) {
+  for (const lang of ['ar', 'de', 'en']) {
     const p = await b.newPage({ viewport: { width: 1000, height: 700 } });
     const save = async name => {
       const url = await p.evaluate(() => document.getElementById('c').toDataURL('image/png'));
