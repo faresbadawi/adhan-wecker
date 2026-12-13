@@ -593,6 +593,7 @@ export function usePlayOn() {
   }
   playOn.on = body => !!playing && playing === keyOf(body);
   const stopAzan = () => api('/api/azan/stop', {}).then(() => { setCur({ key: '', at: Date.now() }); refreshStatus(); }).catch(() => toast(t('offline'), true));
+  playOn.stop = stopAzan;
   return playOn;
 }
 
@@ -658,7 +659,7 @@ export default function Azan() {
             <div className="pad-x btnrow">
               <IonButton shape="round" onClick={() => playOn('/api/azan/test', { prayer: 'dhuhr' })}><IonIcon slot="start" icon={play} />{t('azan_test_normal')}</IonButton>
               <IonButton shape="round" onClick={() => playOn('/api/azan/test', { prayer: 'fajr' })}><IonIcon slot="start" icon={play} />{t('azan_test_fajr')}</IonButton>
-              <IonButton shape="round" color="danger" fill="outline" onClick={stopAzan}><IonIcon slot="start" icon={stop} />{t('stop')}</IonButton>
+              <IonButton shape="round" color="danger" fill="outline" onClick={playOn.stop}><IonIcon slot="start" icon={stop} />{t('stop')}</IonButton>
             </div>
           </Section>
 
