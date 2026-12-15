@@ -456,6 +456,27 @@ namespace settings
         return true;
     }
 
+    void mawaqitApi(const char *slug, String &uuid, String &token)
+    {
+        Preferences p;
+        p.begin("mawaqit", true);
+        const bool same = p.getString("slug", "") == slug;
+        uuid = same ? p.getString("uuid", "") : String();
+        token = same ? p.getString("tok", "") : String();
+        p.end();
+    }
+
+    void setMawaqitApi(const char *slug, const String &uuid, const String &token)
+    {
+        Preferences p;
+        p.begin("mawaqit", false);
+        p.putString("slug", slug);
+        p.putString("uuid", uuid.length() <= 40 ? uuid : String());
+        p.putString("tok", token.length() <= 200 ? token : String());
+        p.end();
+        s_version++; // Gebetszeiten neu laden
+    }
+
     uint16_t rotateSeconds()
     {
         Preferences p;

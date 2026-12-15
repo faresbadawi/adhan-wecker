@@ -4,6 +4,7 @@
 #include <WiFiClientSecure.h>
 #include "http_util.h"
 #include "net_lock.h"
+#include <mbedtls/base64.h>
 
 namespace mawaqit
 {
@@ -81,40 +82,107 @@ namespace mawaqit
         return out;
     }
 
-    // Findet das JSON-Objekt hinter "confData =" (Klammern zählen, Zeichenketten beachten)
-    static bool findConfData(const String &html, int &start, int &end)
+    // ---------- Öffentliche Moscheeseite
+    // Die Daten der Seite (u. a. der Jahreskalender) stehen Base64-kodiert in <script id="screen-payload">:
+    // 16 Bytes Zufall, danach JSON, jedes Byte mit dem Zufall und einem festen Schlüssel aus Mawaqits Skript verknüpft.
+    static const char *const KEY0 = "k3Yq9vT2mW8xR4pL7nB1cZ6hJ0sD5fGa";
+    static String s_key; // zuletzt passender Schlüssel (leer = KEY0)
+
+    static bool xorDecode(const uint8_t *b, size_t n, const String &key, String &out)
     {
-        const int key = html.indexOf("confData");
-        if (key < 0)
+        if (n <= 16 || key.length() != 32)
             return false;
-        start = html.indexOf('{', key);
-        if (start < 0)
+        char *buf = (char *)malloc(n - 16 + 1);
+        if (!buf)
             return false;
-        int depth = 0;
-        bool inString = false, escaped = false;
-        for (int i = start; i < (int)html.length(); i++)
+        for (size_t i = 16; i < n; i++)
+            buf[i - 16] = b[i] ^ b[(i - 16) % 16] ^ key[(i - 16) % 32];
+        buf[n - 16] = 0;
+        out = String();
+        out.concat(buf, n - 16);
+        free(buf);
+        int j = 0;
+        while (j < (int)out.length() && isspace((uint8_t)out[j]))
+            j++;
+        return j < (int)out.length() && out[j] == '{' && out.indexOf("\"calendar\"") >= 0;
+    }
+
+    // Neuer Schlüssel, falls Mawaqit ihn tauscht: steht im Skript der Seite vor getElementById("screen-payload")
+    static String findKey(const String &html)
+    {
+        for (int p = html.indexOf("src=\"/build/"); p >= 0; p = html.indexOf("src=\"/build/", p + 1))
         {
-            const char c = html[i];
-            if (inString)
+            const int s = p + 5, e = html.indexOf('"', s);
+            if (e < 0)
+                break;
+            String js;
+            if (!get("https://mawaqit.net" + html.substring(s, e), js))
+                continue;
+            const int q = js.indexOf("screen-payload");
+            for (int i = q - 1; q > 0 && i >= 33 && i > q - 800; i--)
             {
-                if (escaped)
-                    escaped = false;
-                else if (c == '\\')
-                    escaped = true;
-                else if (c == '"')
-                    inString = false;
-            }
-            else if (c == '"')
-                inString = true;
-            else if (c == '{')
-                depth++;
-            else if (c == '}' && --depth == 0)
-            {
-                end = i + 1;
-                return true;
+                if (js[i] != '"' || js[i - 33] != '"')
+                    continue;
+                bool ok = true;
+                for (int k = i - 32; k < i && ok; k++)
+                    ok = isalnum((uint8_t)js[k]);
+                if (ok)
+                    return js.substring(i - 32, i);
             }
         }
-        return false;
+        return String();
+    }
+
+    // JSON-Daten der Moscheeseite entschlüsseln
+    static bool payload(const String &html, String &json)
+    {
+        int p = html.indexOf("id=\"screen-payload\"");
+        p = p >= 0 ? html.indexOf('>', p) : -1;
+        const int e = p >= 0 ? html.indexOf("</script>", p) : -1;
+        if (e < 0)
+            return false;
+        String b64 = html.substring(p + 1, e);
+        b64.trim();
+        const size_t cap = b64.length() * 3 / 4 + 4;
+        uint8_t *buf = (uint8_t *)malloc(cap);
+        if (!buf)
+            return false;
+        size_t n = 0;
+        bool ok = mbedtls_base64_decode(buf, cap, &n, (const uint8_t *)b64.c_str(), b64.length()) == 0;
+        b64 = String();
+        if (ok)
+        {
+            ok = xorDecode(buf, n, s_key.length() ? s_key : String(KEY0), json);
+            if (!ok)
+            {
+                const String k = findKey(html);
+                ok = k.length() == 32 && xorDecode(buf, n, k, json);
+                if (ok)
+                    s_key = k;
+            }
+        }
+        free(buf);
+        return ok;
+    }
+
+    // Text zwischen a und dem Zeichen end
+    static String between(const String &h, const char *a, char end)
+    {
+        int p = h.indexOf(a);
+        if (p < 0)
+            return String();
+        p += strlen(a);
+        const int e = h.indexOf(end, p);
+        return e < 0 ? String() : h.substring(p, e);
+    }
+
+    // ---------- Offizielle Schnittstelle (Konto des Nutzers): ganzes Jahr mit Angaben zur Moschee
+    static bool apiTimes(const char *uuid, const char *token, String &body)
+    {
+        int code = 0;
+        return uuid && uuid[0] && token && token[0] &&
+               apiGet("https://mawaqit.net/api/2.0/mosque/" + urlEncode(uuid) + "/prayer-times", nullptr, nullptr, token,
+                      body, code);
     }
 
     static int parseHHMM(const char *s)
@@ -124,34 +192,18 @@ namespace mawaqit
         return atoi(s) * 60 + atoi(s + 3);
     }
 
-    bool fetchMonth(const char *slug, int month, uint16_t minutes[31][6], int &days)
+    // calendar[Monat]["Tag"] = [Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha] aus JSON lesen
+    static bool readCalendar(const String &json, int month, uint16_t minutes[31][6], int &days)
     {
-        if (!slug || !slug[0] || month < 1 || month > 12)
-            return false;
-        String html;
-        if (!get("https://mawaqit.net/de/" + urlEncode(slug), html))
-            return false;
-
-        int start, end;
-        if (!findConfData(html, start, end))
-        {
-            Serial.println("Mawaqit: Kalender auf der Moscheeseite nicht gefunden");
-            return false;
-        }
-
-        // Nur den Kalender auswerten: calendar[Monat]["Tag"] = [Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha]
         JsonDocument filter;
         filter["calendar"] = true;
         JsonDocument doc;
-        const DeserializationError err =
-            deserializeJson(doc, html.c_str() + start, end - start, DeserializationOption::Filter(filter));
-        html = String(); // Speicher früh freigeben
+        const DeserializationError err = deserializeJson(doc, json, DeserializationOption::Filter(filter));
         if (err)
         {
             Serial.printf("Mawaqit: JSON-Fehler %s\n", err.c_str());
             return false;
         }
-
         JsonObject cal = doc["calendar"][month - 1];
         if (cal.isNull())
             return false;
@@ -178,8 +230,64 @@ namespace mawaqit
         return days >= 28;
     }
 
-    bool resolve(const char *slug, const char *id, Info &out)
+    bool fetchMonth(const char *slug, const char *uuid, const char *token, int month, uint16_t minutes[31][6], int &days)
     {
+        if (month < 1 || month > 12)
+            return false;
+        String body;
+        if (apiTimes(uuid, token, body))
+        {
+            if (readCalendar(body, month, minutes, days))
+                return true;
+            Serial.println("Mawaqit-API: kein Kalender, versuche die Seite");
+        }
+        body = String();
+        if (!slug || !slug[0])
+            return false;
+        String html, json;
+        if (!get("https://mawaqit.net/de/" + urlEncode(slug), html))
+            return false;
+        const bool ok = payload(html, json);
+        html = String(); // Speicher früh freigeben
+        if (!ok)
+        {
+            Serial.println("Mawaqit: Kalender auf der Moscheeseite nicht gefunden");
+            return false;
+        }
+        return readCalendar(json, month, minutes, days);
+    }
+
+    bool resolve(const char *slug, const char *id, const char *uuid, const char *token, Info &out)
+    {
+        // 1. Mit Konto: offizielle Schnittstelle
+        String body;
+        if (apiTimes(uuid, token, body) && body.indexOf("\"calendar\"") >= 0)
+        {
+            JsonDocument filter;
+            filter["name"] = filter["label"] = filter["countryCode"] = filter["timezone"] = true;
+            filter["latitude"] = filter["longitude"] = filter["url"] = true;
+            JsonDocument doc;
+            if (!deserializeJson(doc, body, DeserializationOption::Filter(filter)))
+            {
+                const String url = doc["url"] | "";
+                const String tail = url.substring(url.lastIndexOf('/') + 1);
+                out.slug = tail.length() && tail != "id" ? tail : String(slug ? slug : "");
+                out.uuid = uuid;
+                out.name = doc["name"] | (doc["label"] | "");
+                out.country = doc["countryCode"] | "";
+                out.timezone = doc["timezone"] | "";
+                out.latitude = doc["latitude"] | 0.0f;
+                out.longitude = doc["longitude"] | 0.0f;
+                out.name.trim();
+                if (!out.name.length())
+                    out.name = out.slug;
+                if (out.slug.length())
+                    return true;
+            }
+        }
+        body = String();
+
+        // 2. Ohne Konto: öffentliche Seite
         String url = "https://mawaqit.net/de/";
         if (id && id[0])
             url += "id/" + urlEncode(id);
@@ -201,29 +309,45 @@ namespace mawaqit
             if (h >= 0 && e > h)
             {
                 const String href = html.substring(h + 6, e);
-                const int last = href.lastIndexOf('/');
-                const String tail = href.substring(last + 1);
+                const String tail = href.substring(href.lastIndexOf('/') + 1);
                 if (tail.length() && tail != "id")
                     out.slug = tail;
             }
         }
-
-        int start, end;
-        if (!out.slug.length() || !findConfData(html, start, end) || html.indexOf("\"calendar\"", start) < 0)
+        String json;
+        if (!out.slug.length() || !payload(html, json)) // ohne Kalender keine brauchbare Moschee
             return false;
-        JsonDocument filter;
-        filter["name"] = filter["latitude"] = filter["longitude"] = filter["countryCode"] = filter["timezone"] = true;
-        JsonDocument doc;
-        const DeserializationError err = deserializeJson(doc, html.c_str() + start, end - start, DeserializationOption::Filter(filter));
-        html = String();
-        if (err)
-            return false;
-        out.name = doc["name"] | "";
-        out.country = doc["countryCode"] | "";
-        out.timezone = doc["timezone"] | "";
-        out.latitude = doc["latitude"] | 0.0f;
-        out.longitude = doc["longitude"] | 0.0f;
+        json = String();
+        // Name aus der Überschrift (voller Name, z. B. "DMK e.V - Braunschweig"), sonst aus og:title
+        const int a = html.indexOf("<h1>"), z = a >= 0 ? html.indexOf("</h1>", a) : -1;
+        out.name = String();
+        for (int i = a + 4, tag = 0; a >= 0 && z > a && i < z; i++)
+        {
+            const char ch = html[i];
+            if (ch == '<')
+                tag = 1;
+            else if (ch == '>')
+                tag = 0;
+            else if (!tag && !(ch == '\n' || ch == '\r' || (ch == ' ' && out.name.endsWith(" "))))
+                out.name += ch;
+        }
         out.name.trim();
+        if (!out.name.length())
+            out.name = between(html, "property=\"og:title\" content=\"", '"');
+        out.name.replace("&quot;", "\"");
+        out.name.replace("&#039;", "'");
+        out.name.replace("&#39;", "'");
+        out.name.replace("&lt;", "<");
+        out.name.replace("&gt;", ">");
+        out.name.replace("&amp;", "&");
+        out.name.trim();
+        out.latitude = between(html, "let latitude = ", ';').toFloat();
+        out.longitude = between(html, "let longitude = ", ';').toFloat();
+        const String locale = between(html, "let locale = '", '\''); // z. B. "de-FR"
+        out.country = locale.length() > 3 ? locale.substring(locale.lastIndexOf('-') + 1) : String();
+        const String u = between(html, "/api/2.0/mosque/", '/');
+        out.uuid = u.length() == 36 ? u : String(uuid ? uuid : "");
+        out.timezone = String();
         if (!out.name.length())
             out.name = out.slug;
         return true;

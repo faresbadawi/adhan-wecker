@@ -160,7 +160,9 @@ namespace prayers
             return true;
         static uint16_t mq[31][6];
         int days = 0;
-        if (!mawaqit::fetchMonth(st.mawaqitSlug, c.month, mq, days))
+        String uuid, token; // mit Konto über die Schnittstelle, sonst über die Seite
+        settings::mawaqitApi(st.mawaqitSlug, uuid, token);
+        if (!mawaqit::fetchMonth(st.mawaqitSlug, uuid.c_str(), token.c_str(), c.month, mq, days))
         {
             Serial.printf("Mawaqit: Kalender von %s nicht geladen\n", st.mawaqitSlug);
             return false; // alte Zeiten behalten, später erneut versuchen

@@ -5,6 +5,7 @@ import TZDB from './tzdb.json';
 import { t, lang } from './i18n.js';
 import { dhikrOfDay } from './adhkar.js';
 import { kvGet, kvSet, native, hasNative, nativeFetchText } from './native.js';
+import { resolveMosque as resolveMawaqit } from './mawaqit.js';
 import { DAILY, KEYS, dayTimes, ensureData, epochOf, addDays, zoned, hm, maxDelay, deviceTz } from './times.js';
 
 // Azan-Stimmen im Handy (liegen in der App bzw. auf dem Server der Web-App); fajr = eigene Fassung für Fajr
@@ -47,7 +48,7 @@ const DEFAULTS = {
   city: 'Braunschweig', country: 'DE', latitude: 52.2689, longitude: 10.5268, timezone: 'Europe/Berlin',
   method: 3, madhhab: 0, offsets: five(0),
   azan: five(true), azanVolume: five(90), azanDelay: five(0), azanRemind: five(0),
-  source: 'calculated', mawaqit: { slug: '', name: '' },
+  source: 'calculated', mawaqit: { slug: '', name: '', uuid: '' },
   voice: 'alafasy', voiceMode: 'clock', alerts: true, remindNotify: true,
   azanOnPhone: true, azanOnClock: true, azanMaxSec: 0, phoneVolume: 90, phoneAzanSec: 0, // wo der Azan ertönt, Dauer (0 = ganz), Lautstärke am Handy
   colors: { main: '#FFF4E6', accent: '#E8A04E', muted: '#A08E7C' },
@@ -159,24 +160,10 @@ export async function saveLocal(part) {
   return true;
 }
 
-// ---------- Moschee (Mawaqit) prüfen – nur über die Android-App möglich
+// ---------- Moschee (Mawaqit) prüfen – nur über die Android-App möglich (siehe mawaqit.js)
 async function resolveMosque(ref) {
   if (!hasNative()) throw new Error('no-native');
-  let slug = ref.slug;
-  if (!slug && ref.id) {
-    const html = await nativeFetchText('https://mawaqit.net/en/id/' + encodeURIComponent(ref.id));
-    const m = /rel="canonical"\s+href="https:\/\/mawaqit\.net\/[a-z]{2}\/([^"/?#]+)"/i.exec(html) || /href="https:\/\/mawaqit\.net\/[a-z]{2}\/([^"/?#]+)"\s+rel="canonical"/i.exec(html);
-    slug = m && m[1];
-  }
-  if (!slug) return null;
-  const html = await nativeFetchText('https://mawaqit.net/de/' + encodeURIComponent(slug));
-  const key = html.indexOf('confData');
-  const start = html.indexOf('{', key);
-  if (key < 0 || start < 0) return null;
-  const pick = k => { const r = new RegExp('"' + k + '"\\s*:\\s*("(?:[^"\\\\]|\\\\.)*"|-?[0-9.]+)').exec(html.slice(start, start + 60000)); try { return r ? JSON.parse(r[1]) : null; } catch (e) { return null; } };
-  const name = pick('name');
-  if (!name || html.indexOf('"calendar"', start) < 0) return null;
-  return { slug, name, country: pick('countryCode') || '', timezone: pick('timezone') || '', lat: pick('latitude') || 0, lon: pick('longitude') || 0 };
+  return resolveMawaqit(ref);
 }
 
 // ---------- Mawaqit-Konto: Anmeldung und Moscheesuche (wie bei der Uhr, nur über die Android-App)
@@ -197,8 +184,8 @@ async function mawaqitSearch(b) {
     const out = [];
     for (const m of Array.isArray(list) ? list : []) {
       const slug = m.slug || String(m.url || '').split('/').pop();
-      if (!slug) continue;
-      out.push({ slug, name: m.name || m.label || slug, place: m.localisation || '', lat: m.latitude, lon: m.longitude });
+      if (!slug && !m.uuid) continue;
+      out.push({ slug, uuid: m.uuid || '', name: m.name || m.label || slug, place: m.localisation || '', lat: m.latitude, lon: m.longitude });
       if (out.length >= 40) break;
     }
     return { ok: true, status: 200, data: out };

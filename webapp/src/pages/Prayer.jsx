@@ -84,12 +84,20 @@ function MosqueSearch({ S, onPick }) {
     setBusy(true);
     try {
       const r = await api('/api/mawaqit/login', { user: user.trim(), pass });
-      if (r.ok && r.data && r.data.token) { kvSet('mawaqitToken', r.data.token); setToken(r.data.token); setPass(''); toast(t('mq_logged_in')); }
+      if (r.ok && r.data && r.data.token) { kvSet('mawaqitToken', r.data.token); setToken(r.data.token); setPass(''); toast(t('mq_logged_in')); shareToken(r.data.token); }
       else toast(t(r.status === 401 ? 'mq_login_bad' : 'mq_error'), true);
     } catch (e) { toast(t('mq_error'), true); }
     setBusy(false);
   }
-  function logout() { kvDel('mawaqitToken'); setToken(''); setRes(null); }
+  function logout() { kvDel('mawaqitToken'); setToken(''); setRes(null); shareToken(''); }
+  // Gewählte Moschee: Schlüssel an die Uhr geben (Zeiten über das Konto) bzw. wieder entfernen
+  async function shareToken(tok) {
+    const mq = S.mawaqit;
+    if (!mq || !mq.slug) return;
+    let uuid = mq.uuid;
+    if (!uuid && tok) { const m = await resolveMosque({ slug: mq.slug }); uuid = m && m.uuid; }
+    if (uuid) save({ mawaqit: { slug: mq.slug, name: mq.name, uuid, token: tok } });
+  }
   async function search(near) {
     const word = q.trim();
     if (!near && word.length < 2) return;
@@ -106,7 +114,7 @@ function MosqueSearch({ S, onPick }) {
   }
   async function pick(m) {
     setBusy(true);
-    await onPick(m.slug);
+    await onPick({ slug: m.slug, uuid: m.uuid });
     setBusy(false);
   }
 
@@ -141,8 +149,8 @@ function MosqueSearch({ S, onPick }) {
       {Array.isArray(res) && res.length > 0 && (
         <IonList inset>
           {res.map(m => (
-            <IonItem key={m.slug} button detail={false} disabled={busy} onClick={() => pick(m)}>
-              <IonIcon icon={S.mawaqit.slug === m.slug ? checkmarkCircle : locationOutline} slot="start" className="accent" />
+            <IonItem key={m.uuid || m.slug} button detail={false} disabled={busy} onClick={() => pick(m)}>
+              <IonIcon icon={(m.slug && S.mawaqit.slug === m.slug) || (m.uuid && S.mawaqit.uuid === m.uuid) ? checkmarkCircle : locationOutline} slot="start" className="accent" />
               <IonLabel><h3>{m.name}</h3>{m.place && <p>{m.place}</p>}</IonLabel>
               {m.km != null && <IonNote slot="end">{m.km < 10 ? m.km.toFixed(1) : Math.round(m.km)} km</IonNote>}
             </IonItem>
@@ -186,6 +194,9 @@ export default function Prayer() {
   async function takeText(text) {
     const ref = parseMawaqit(text);
     if (!ref) return false;
+    return takeRef(ref);
+  }
+  async function takeRef(ref) {
     setBusy(true);
     const m = await resolveMosque(ref);
     setBusy(false);
@@ -248,7 +259,7 @@ export default function Prayer() {
               </IonList>
             </Section>
 
-            <MosqueSearch S={S} onPick={slug => takeText('https://mawaqit.net/de/' + slug)} />
+            <MosqueSearch S={S} onPick={takeRef} />
 
             <Section title={t('mosque_how')}>
               <div className="card-pad howto">

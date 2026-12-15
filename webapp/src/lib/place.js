@@ -2,6 +2,7 @@
 // Koordinaten für Gebetszeiten und Wetter, Zeitzone für die Uhrzeit. Die Oberfläche bleibt in der Sprache des Nutzers.
 import TZDB from './tzdb.json';
 import { save } from './store.js';
+import { kvGet } from './native.js';
 
 // Landessprache je Ländercode (häufige Länder; sonst Englisch)
 const COUNTRY_LANG = {
@@ -53,7 +54,8 @@ export async function takeSearchedPlace(p) {
 // Mawaqit-Moschee übernehmen: Zeiten von der Moschee, Ort, Zeitzone und Wetter von ihrem Standort
 export async function takeMosque(m) {
   const place = m.lat ? await localCityName(m.lat, m.lon, m.country) : null;
-  const part = { source: 'mawaqit', mawaqit: { slug: m.slug, name: m.name } };
+  // uuid und Schlüssel: die Uhr holt die Zeiten dann über das Mawaqit-Konto (sonst über die Moscheeseite)
+  const part = { source: 'mawaqit', mawaqit: { slug: m.slug, name: m.name, uuid: m.uuid || '', token: kvGet('mawaqitToken', '') } };
   if (m.lat) {
     part.latitude = Number(m.lat.toFixed(4));
     part.longitude = Number(m.lon.toFixed(4));

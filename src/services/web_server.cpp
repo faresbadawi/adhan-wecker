@@ -243,6 +243,12 @@ namespace web
         doc["source"] = st.prayerSource == settings::SOURCE_MAWAQIT ? "mawaqit" : "calculated";
         doc["mawaqit"]["slug"] = st.mawaqitSlug;
         doc["mawaqit"]["name"] = st.mawaqitName;
+        {
+            String uuid, token;
+            settings::mawaqitApi(st.mawaqitSlug, uuid, token);
+            doc["mawaqit"]["uuid"] = uuid;
+            doc["mawaqit"]["api"] = token.length() > 0; // Zeiten über das Konto (Schlüssel selbst bleibt auf der Uhr)
+        }
 
         // Seiten in Reihenfolge: [{"id":"night","on":true}, {"id":"prayer","on":true}, ...]
         JsonArray pages = doc["pages"].to<JsonArray>();
@@ -402,6 +408,9 @@ namespace web
             s_server.send(400, "application/json", "{\"error\":\"mosque\"}");
             return;
         }
+        // Mit der Moschee: uuid und Zugangsschlüssel für die offizielle Schnittstelle (Schlüssel leer = ohne Konto)
+        if (doc["mawaqit"]["uuid"].is<const char *>() && st.mawaqitSlug[0])
+            settings::setMawaqitApi(st.mawaqitSlug, doc["mawaqit"]["uuid"] | "", doc["mawaqit"]["token"] | "");
 
         // Seiten: vollständige Liste in neuer Reihenfolge, z. B. Nacht- und Mondseite frei verschiebbar
         JsonArray pages = doc["pages"];
@@ -612,14 +621,15 @@ namespace web
         s_restartAt = millis() + 1500;
     }
 
-    // Mawaqit-Moschee prüfen: {"slug": "..."} oder {"id": "24653"} (Nummer aus dem App-Link).
-    // Antwort: {"slug","name","country","timezone","lat","lon"}; 404, wenn es die Moschee nicht gibt.
+    // Mawaqit-Moschee prüfen: {"slug": "..."}, {"id": "24653"} (Nummer aus dem App-Link) oder mit Konto
+    // {"uuid", "token"} (aus der Suche). Antwort: {"slug","name","country","timezone","lat","lon","uuid"};
+    // 404, wenn es die Moschee nicht gibt.
     static void resolveMosque()
     {
         JsonDocument in;
         deserializeJson(in, s_server.arg("plain"));
         mawaqit::Info info;
-        if (!mawaqit::resolve(in["slug"] | "", in["id"] | "", info))
+        if (!mawaqit::resolve(in["slug"] | "", in["id"] | "", in["uuid"] | "", in["token"] | "", info))
         {
             s_server.send(404, "application/json", "{\"error\":\"mawaqit\"}");
             return;
@@ -631,6 +641,7 @@ namespace web
         doc["timezone"] = info.timezone;
         doc["lat"] = info.latitude;
         doc["lon"] = info.longitude;
+        doc["uuid"] = info.uuid;
         String out;
         serializeJson(doc, out);
         s_server.send(200, "application/json", out);
@@ -657,7 +668,7 @@ namespace web
     }
 
     // Moscheesuche: {"token", "q"} oder {"token", "lat", "lon"} -> Liste
-    // [{"slug","name","place","dist","lat","lon"}]; 401, wenn der Schlüssel nicht mehr gilt.
+    // [{"slug","uuid","name","place","dist","lat","lon"}]; 401, wenn der Schlüssel nicht mehr gilt.
     static void mawaqitSearch()
     {
         JsonDocument in;
@@ -671,7 +682,7 @@ namespace web
             return;
         }
         JsonDocument filter;
-        for (const char *k : {"slug", "name", "label", "localisation", "proximity", "latitude", "longitude", "url"})
+        for (const char *k : {"slug", "uuid", "name", "label", "localisation", "proximity", "latitude", "longitude", "url"})
             filter[0][k] = true;
         JsonDocument res;
         if (deserializeJson(res, body, DeserializationOption::Filter(filter)))
@@ -692,10 +703,12 @@ namespace web
                 if (i >= 0)
                     slug = url.substring(i + 1);
             }
-            if (!slug.length())
+            const char *uuid = m["uuid"] | "";
+            if (!slug.length() && !uuid[0])
                 continue;
             JsonObject o = out.add<JsonObject>();
             o["slug"] = slug;
+            o["uuid"] = uuid;
             o["name"] = m["name"] | (m["label"] | "");
             o["place"] = m["localisation"] | "";
             if (!m["proximity"].isNull())

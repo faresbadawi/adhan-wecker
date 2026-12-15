@@ -172,10 +172,11 @@ export function parseMawaqit(text) {
   return id ? { id } : null;
 }
 
-// Moschee bei der Uhr prüfen lassen: liefert {slug, name, country, timezone, lat, lon} oder null
+// Moschee bei der Uhr prüfen lassen: liefert {slug, name, country, timezone, lat, lon, uuid} oder null.
+// Mit Mawaqit-Konto (Schlüssel im Handy) und uuid über die offizielle Schnittstelle, sonst über die Moscheeseite.
 export async function resolveMosque(ref) {
   try {
-    const r = await api('/api/mawaqit/resolve', ref);
+    const r = await api('/api/mawaqit/resolve', { ...ref, token: kvGet('mawaqitToken', '') });
     if (!r.ok || !r.data || !r.data.slug) return null;
     try { localStorage.setItem('mosque:' + r.data.slug, JSON.stringify(r.data)); } catch (e) { /* privat */ }
     return r.data;

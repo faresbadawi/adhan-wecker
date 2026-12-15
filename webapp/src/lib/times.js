@@ -1,9 +1,10 @@
 // Gebetszeiten auf dem Handy – gleiche Quellen wie die Uhr:
-//  1. Moschee (Mawaqit): ganzes Jahr aus der Moscheeseite (nur über die Android-App, wegen der Browser-Sperre CORS)
+//  1. Moschee (Mawaqit): ganzes Jahr über das Konto oder aus der Moscheeseite (nur über die Android-App, wegen der Browser-Sperre CORS)
 //  2. Berechnung: Monatskalender von Aladhan (api.aladhan.com), wird nach dem Laden gespeichert
 //  3. ohne Netz: eigene Berechnung (adhan-js), kann um 1–2 Minuten von Aladhan abweichen
 import * as adhan from 'adhan';
 import { kvGet, kvSet, kvDel, hasNative, nativeFetchText } from './native.js';
+import { fetchCalendar } from './mawaqit.js';
 
 export const KEYS = ['fajr', 'sunrise', 'dhuhr', 'asr', 'maghrib', 'isha'];
 export const DAILY = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
@@ -83,28 +84,9 @@ async function fetchAladhan(P, y, m) {
   return days;
 }
 
-// ---------- Mawaqit (nur Android-App)
-function findConfData(html) {
-  const key = html.indexOf('confData');
-  if (key < 0) return null;
-  const start = html.indexOf('{', key);
-  if (start < 0) return null;
-  let depth = 0, inStr = false, esc = false;
-  for (let i = start; i < html.length; i++) {
-    const c = html[i];
-    if (inStr) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inStr = false; }
-    else if (c === '"') inStr = true;
-    else if (c === '{') depth++;
-    else if (c === '}' && --depth === 0) return html.slice(start, i + 1);
-  }
-  return null;
-}
-async function fetchMawaqit(slug) {
-  const html = await nativeFetchText('https://mawaqit.net/de/' + encodeURIComponent(slug));
-  const raw = findConfData(html);
-  if (!raw) throw new Error('mawaqit conf');
-  const conf = JSON.parse(raw);
-  const cal = conf.calendar;
+// ---------- Mawaqit (nur Android-App): mit Konto über die Schnittstelle, sonst über die Moscheeseite
+async function fetchMawaqit(mq) {
+  const { cal, tz } = await fetchCalendar(mq.slug, mq.uuid, kvGet('mawaqitToken', ''));
   if (!Array.isArray(cal) || cal.length < 12) throw new Error('mawaqit calendar');
   // Meist 6 Zeiten [Fajr, Shuruq, Dhuhr, Asr, Maghrib, Isha]; bei 7 Zeiten: Fajr = erste, Rest = die letzten fünf
   const year = cal.map(month => {
@@ -118,7 +100,7 @@ async function fetchMawaqit(slug) {
     }
     return out;
   });
-  return { year, tz: conf.timezone || '' };
+  return { year, tz };
 }
 
 // ---------- Zugriff
@@ -164,7 +146,7 @@ export async function ensureData(P, months = 3) {
       const key = `mq:${P.mawaqit.slug}:${y}`;
       keep.push(key);
       if (kvGet(key) || y !== now.y) continue; // Kalender gilt für das laufende Jahr
-      try { kvSet(key, await fetchMawaqit(P.mawaqit.slug)); changed = true; } catch (e) { /* offline */ }
+      try { kvSet(key, await fetchMawaqit(P.mawaqit)); changed = true; } catch (e) { /* offline */ }
     }
   } else {
     for (let i = 0; i < months; i++) {

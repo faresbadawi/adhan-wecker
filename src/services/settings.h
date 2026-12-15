@@ -150,6 +150,11 @@ namespace settings
     String timezoneName();
     bool setTimezone(const String &name, const String &posix); // erhöht version()
 
+    // Mawaqit-Schnittstelle (NVS-Bereich "mawaqit"): uuid der Moschee und Zugangsschlüssel des Nutzers.
+    // Gelten nur für den Slug, mit dem sie gespeichert wurden; sonst liefert mawaqitApi leere Werte.
+    void mawaqitApi(const char *slug, String &uuid, String &token);
+    void setMawaqitApi(const char *slug, const String &uuid, const String &token);
+
     // Seiten automatisch wechseln (NVS-Bereich "ui"): alle seconds Sekunden ohne Berührung zur nächsten
     // der gewählten Seiten (Schlüssel wie bei pageLayout, kommagetrennt). seconds = 0: aus.
     uint16_t rotateSeconds();
