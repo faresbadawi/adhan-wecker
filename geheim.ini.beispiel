@@ -3,6 +3,8 @@
 ; Einmal per USB aufspielen (pio run -e usb -t upload), danach geht es über WLAN:
 ;   pio run -e ota -t upload      (Firmware)
 ;   pio run -e ota -t uploadfs    (Web-App und Dateien)
+; Auch das Hochladen einer Update-Datei in der Web-App ist nur in dieser Version an.
+; Anmeldung dort: Benutzer bilal, dieses Passwort.
 
 [geheim]
 ota_passwort = HIER_EIGENES_PASSWORT

@@ -575,13 +575,24 @@ namespace web
 
     // Update aus der App: firmware.bin (beginnt mit 0xE9) oder littlefs.bin (App-Dateien, Töne, Bilder).
     // Die Art wird am ersten Byte erkannt; danach startet die Uhr neu.
+    // Nur in der Entwickler-Version (geheim.ini) und nur mit deren Passwort; Kunden-Versionen
+    // nehmen ausschließlich signierte Updates aus dem Internet an (selfupdate.cpp).
+#ifdef OTA_PASSWORD
+    static const char *UPDATE_USER = "bilal";
     static bool s_updStarted = false;
+    static bool s_updAllowed = false;
     static void updateData()
     {
         HTTPUpload &up = s_server.upload();
         if (up.status == UPLOAD_FILE_START)
         {
             s_updStarted = false;
+            s_updAllowed = s_server.authenticate(UPDATE_USER, OTA_PASSWORD);
+        }
+        if (!s_updAllowed)
+            return;
+        if (up.status == UPLOAD_FILE_START)
+        {
             audio::stop();
         }
         else if (up.status == UPLOAD_FILE_WRITE)
@@ -603,6 +614,11 @@ namespace web
 
     static void updateDone()
     {
+        if (!s_server.authenticate(UPDATE_USER, OTA_PASSWORD))
+        {
+            s_server.requestAuthentication();
+            return;
+        }
         if (!s_updStarted || Update.hasError() || !Update.isFinished())
         {
             s_server.send(500, "application/json", "{\"error\":\"update\"}");
@@ -611,6 +627,7 @@ namespace web
         s_server.send(200, "application/json", "{}");
         s_restartAt = millis() + 1500;
     }
+#endif
 
     // Mawaqit-Moschee prüfen: {"slug": "..."} oder {"id": "24653"} (Nummer aus dem App-Link).
     // Antwort: {"slug","name","country","timezone","lat","lon"}; 404, wenn es die Moschee nicht gibt.
@@ -876,6 +893,9 @@ namespace web
         dev["uptime"] = millis() / 1000;
         dev["fsUsed"] = LittleFS.usedBytes();   // Dateien (Azan, Hintergründe, App)
         dev["fsTotal"] = LittleFS.totalBytes();
+#ifdef OTA_PASSWORD
+        dev["upload"] = true; // Update-Datei hochladen erlaubt (nur Entwickler-Version)
+#endif
         dev["appUsed"] = ESP.getSketchSize();    // Programm
         dev["appTotal"] = ESP.getFreeSketchSpace(); // Größe einer App-Partition (die andere ist gleich groß)
 
@@ -1376,7 +1396,9 @@ namespace web
         s_server.on("/api/selfupdate", HTTP_POST, postSelfUpdate);
         s_server.on("/api/mawaqit/search", HTTP_POST, mawaqitSearch);
         s_server.on("/api/backgrounds", HTTP_GET, sendBackgrounds);
+#ifdef OTA_PASSWORD
         s_server.on("/api/update", HTTP_POST, updateDone, updateData);
+#endif
         s_server.on("/api/background/upload", HTTP_POST, backgroundUploadDone, backgroundUploadData);
         s_server.on("/api/background/delete", HTTP_POST, backgroundDelete);
         s_server.on("/api/dedication/upload", HTTP_POST, dedicationUploadDone, dedicationUploadData);
