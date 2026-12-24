@@ -16,3 +16,6 @@ webapp/public/css/
 android/build/
 pwa/
 widmung/
+
+# eigenes Passwort für Updates über WLAN
+geheim.ini

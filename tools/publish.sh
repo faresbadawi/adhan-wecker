@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 ROOT=$PWD
 
 (cd webapp && npm run build && npm run build:pwa)
-pio run -e ota
+pio run -e esp32-s3 # ohne WLAN-Update-Passwort
 
 WT=$(mktemp -d)
 trap 'git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true' EXIT
