@@ -5,6 +5,8 @@ export const LANGS = ['ar', 'de', 'en'];
 
 export const T = {
   'title':        { ar: 'بلال · ساعة الأذان الذكية', de: 'Bilal · Die smarte Azan-Uhr', en: 'Bilal · The smart Azan clock' },
+  'order':        { ar: 'اطلب بلال', de: 'Bilal bestellen', en: 'Order Bilal' },
+  'nav.order':    { ar: 'اطلب بلال', de: 'Bestellen', en: 'Order' },
   'nav.try':      { ar: 'المحاكي', de: 'Simulator', en: 'Simulator' },
   'nav.features': { ar: 'المزايا', de: 'Funktionen', en: 'Features' },
   'nav.design':   { ar: 'التصميم', de: 'Design', en: 'Design' },
@@ -221,7 +223,7 @@ export const T = {
   // ---------- Kontakt
   'contact.eyebrow': { ar: 'تواصل معنا', de: 'Kontakt', en: 'Contact' },
   'contact.title': { ar: 'هل تريد <g>بلال</g>؟', de: 'Du möchtest <g>einen Bilal?</g>', en: 'Would you like <g>a Bilal?</g>' },
-  'contact.lead': { ar: 'اترك بريدك الإلكتروني، وسنتواصل معك في أقرب وقت. ويمكنك إضافة اسمك ورقم هاتفك لنتصل بك مباشرة.', de: 'Hinterlass deine E-Mail-Adresse, ich nehme so bald wie möglich Kontakt mit dir auf. Mit Name und Telefonnummer rufe ich dich gern direkt an.', en: 'Leave your email address and I will contact you as soon as possible. Add your name and phone number if you would like a call.' },
+  'contact.lead': { ar: 'اترك بريدك الإلكتروني، وستصلك فورا رسالة فيها كل التفاصيل ورابط الطلب الخاص بك.', de: 'Hinterlass deine E-Mail-Adresse. Du bekommst sofort eine E-Mail mit allen Infos und deinem Bestell-Link.', en: 'Leave your email address. You will get an email right away with all the details and your order link.' },
   'contact.name': { ar: 'اسمك (اختياري)', de: 'Dein Name (optional)', en: 'Your name (optional)' },
   'contact.email': { ar: 'بريدك الإلكتروني', de: 'Deine E-Mail-Adresse', en: 'Your email address' },
   'contact.phone': { ar: 'رقم الهاتف (اختياري)', de: 'Telefonnummer (optional)', en: 'Phone number (optional)' },
@@ -231,7 +233,7 @@ export const T = {
   'contact.send': { ar: 'أرسل', de: 'Absenden', en: 'Send' },
   'contact.wa': { ar: 'راسلنا على واتساب', de: 'Per WhatsApp schreiben', en: 'Message on WhatsApp' },
   'contact.note': { ar: 'نرد عادة خلال يوم أو يومين.', de: 'Ich antworte meist innerhalb von ein bis zwei Tagen.', en: 'I usually reply within a day or two.' },
-  'contact.ok': { ar: 'شكرا لك، وصل طلبك وسنتواصل معك قريبا.', de: 'Danke, deine Anfrage ist angekommen. Ich melde mich bei dir.', en: 'Thank you, your request has arrived. I will be in touch.' },
+  'contact.ok': { ar: 'شكرا لك، أرسلنا إليك رسالة فيها كل التفاصيل. إن لم تجدها فابحث في الرسائل غير المرغوبة.', de: 'Danke! Die E-Mail mit allen Infos ist unterwegs zu dir. Schau notfalls auch im Spam-Ordner nach.', en: 'Thank you! The email with all the details is on its way. Please check your spam folder too.' },
   'contact.bad': { ar: 'اكتب بريدك الإلكتروني أو رقم هاتفك لنتمكن من الرد.', de: 'Bitte E-Mail-Adresse oder Telefonnummer angeben, damit ich antworten kann.', en: 'Please enter an email address or phone number so I can reply.' },
   'contact.mail': { ar: 'فتحنا لك رسالة جاهزة في برنامج البريد، أرسلها فقط.', de: 'Ich habe eine fertige E-Mail geöffnet, bitte einfach absenden.', en: 'We opened a ready-made email for you, just press send.' },
   'contact.wamsg': { ar: 'السلام عليكم، أرغب في معرفة المزيد عن بلال.', de: 'Hallo, ich interessiere mich für Bilal.', en: 'Hello, I am interested in Bilal.' },
@@ -435,7 +437,7 @@ export const T = {
   'guide.dl':  { ar: 'تحميل الدليل', de: 'Anleitung herunterladen', en: 'Download the guide' },
   'guide.dl2': { ar: '', de: '', en: 'Guide in Arabic' },
   'guide.app': { ar: 'افتح التطبيق', de: 'App öffnen', en: 'Open the app' },
-  'credit':    { ar: 'تصميم <b>فارس</b>', de: 'Design von <b>Fares</b>', en: 'Design by <b>Fares</b>' },
+  'credit':    { ar: 'تصميم', de: 'Design von', en: 'Design by' },
   'copy':      { ar: 'بلال · مواقيت الصلاة والأذان', de: 'Bilal · Gebetszeiten & Azan', en: 'Bilal · Prayer times & Azan' },
 };
 

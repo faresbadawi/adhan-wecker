@@ -1,5 +1,5 @@
 // Bilal – Produktseite: Sprache, Scroll-Szenen, Muster zeichnen, Simulator bei Bedarf laden.
-import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612292000';
+import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612300100';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -402,6 +402,12 @@ $$('.mini svg *').forEach(s => s.setAttribute('pathLength', '1'));
     const l = e.target.closest('[data-open-acc]');
     if (l) items.forEach((o, k) => set(o, k === +l.dataset.openAcc));
   });
+}
+
+// ---------- Bestellknöpfe: Bestellseite in der Sprache der Webseite öffnen
+{
+  const set = () => document.querySelectorAll('[data-order]').forEach(a => { a.href = a.href.split('?')[0] + '?l=' + lang; });
+  set(); onLang(set);
 }
 
 // ---------- Kontakt: Nachricht an die Zentrale (landet per E-Mail bei Fares), sonst fertige E-Mail
