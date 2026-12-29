@@ -129,7 +129,7 @@ export function start(stage, i18n) {
   };
   async function powerOn() {
     const id = ++boot;
-    const M = await window.BilalSim({ locateFile: f => 'sim/out/' + f + '?v=202612292000' });
+    const M = await window.BilalSim({ locateFile: f => 'sim/out/' + f + '?v=202612292200' });
     if (id !== boot) return;
     M.ccall('sim_init', null, ['string'], [i18n.lang()]);
     sim = M;

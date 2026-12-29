@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bilal · Simulator</title>
+<!-- Bilal und die Handy-App nebeneinander, für die Zentrale. Die App ist die echte Web-App von dieser Adresse;
+     ihre Einstellungen liegen im Speicher des Browsers, der Simulator liest sie dort mit (Ort, Sprache, Muezzin). -->
+<style>
+  :root { --text: #2a2318; --muted: #75684f; --line: #d9ccb0; --btn: #fffdf8; --gold: #8a5a12; }
+  .dunkel { --text: #f6ead8; --muted: #b7a68c; --line: #4a3d28; --btn: #211b13; --gold: #e8b968; }
+  * { box-sizing: border-box; } html, body { margin: 0; height: 100%; background: transparent; color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  main { min-height: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 26px 48px; padding: 14px; }
+  .uhr { flex: 0 1 700px; min-width: 0; } .schirm { background: #0b0a09; border: 2px solid #c9984a; border-radius: 22px; padding: 16px; box-shadow: 0 8px 22px #0003; }
+  canvas { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; background: #000; cursor: pointer; touch-action: none; }
+  .leiste { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; }
+  button { font: inherit; font-weight: 600; font-size: 14px; line-height: 1; color: var(--gold); background: var(--btn); border: 1px solid var(--line); border-radius: 99px; padding: 11px 16px; cursor: pointer; } button:hover, button:focus-visible { border-color: var(--gold); } button.an { background: #e2a24a; color: #241803; border-color: #e2a24a; }
+  p { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+  .handy { flex: none; background: #14110d; border: 2px solid #5c4a2c; border-radius: 46px; padding: 11px; box-shadow: 0 8px 22px #0003; } .rahmen { position: relative; width: calc(390px * var(--k)); height: calc(800px * var(--k)); overflow: hidden; background: #0b0c0c; border-radius: 34px; } .rahmen::after { content: ''; position: absolute; inset: 0; border-radius: 36px; box-shadow: 0 0 0 40px #14110d; pointer-events: none; } iframe { position: absolute; left: 0; top: 0; width: 390px; height: 800px; border: 0; transform: scale(var(--k)); transform-origin: 0 0; }
+  @media (max-width: 760px) { main { align-content: flex-start; padding: 4px 0 14px; } .schirm { padding: 11px; border-radius: 18px; } button { padding: 10px 12px; font-size: 13px; } .leiste { gap: 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="uhr" aria-label="Bilal"><div class="schirm"><canvas id="c" width="480" height="320" aria-label="Bildschirm von Bilal"></canvas></div>
+    <div class="leiste"><button id="azan">Azan abspielen</button><button id="wlan">Einrichtung zeigen</button><button id="neu">Bilal neu starten</button></div>
+    <p id="info">Wischen und tippen wie auf der echten Uhr.</p></section>
+  <section class="handy" aria-label="Handy-App"><div class="rahmen"><iframe id="app" title="Bilal-App" allow="geolocation"></iframe></div></section>
+</main>
+<script src="sim/out/bilal-sim.js?v=202612292200"></script>
+<script>
+const $ = s => document.querySelector(s), V = '?v=202612292200', AZANS = '../azans/', audio = new Audio();
+if (/[?&]dunkel/.test(location.search)) document.documentElement.classList.add('dunkel');
+const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+// Beim ersten Mal nicht mit dem Einrichtungsassistenten beginnen (nur eingebettet; ein eigener Speicher, getrennt von der App des Nutzers)
+if (window.top !== window) try { if (!get('lang')) localStorage.setItem('lang', 'de'); if (!get('bilalSetup')) localStorage.setItem('bilalSetup', 'done'); } catch (e) { /* gesperrt */ }
+$('#app').src = '../';
+const size = () => { const h = innerHeight - 60; $('.handy').style.setProperty('--k', Math.max(.6, Math.min(1, innerWidth < 760 ? (innerWidth - 56) / 390 : h / 800)).toFixed(3)); };
+addEventListener('resize', size); size();
+
+let M = null, boot = 0, booted = 0, lib = null, playing = false, setup = false, stand = '', version = '';
+const phone = () => { try { return JSON.parse(get('ph:P') || '{}') || {}; } catch (e) { return {}; } };
+const lang = () => ({ ar: 'ar', de: 'de' })[get('lang') || 'de'] || 'en';
+async function start() {
+  const id = ++boot, m = await BilalSim({ locateFile: f => 'sim/out/' + f + V }); if (id !== boot) return;
+  m.ccall('sim_init', null, ['string'], [lang()]); M = m; booted = performance.now(); setup = false; $('#wlan').classList.remove('an'); place();
+}
+const SKY = c => c === 0 ? 0 : c <= 2 ? 1 : c === 3 ? 2 : c <= 48 ? 3 : c <= 57 ? 4 : c <= 67 ? 5 : c <= 77 ? 6 : c <= 82 ? 5 : c <= 86 ? 6 : 7;
+const ort = () => { const p = phone(); return { lat: p.latitude ?? 52.2689, lng: p.longitude ?? 10.5268, name: p.city || 'Braunschweig' }; };
+async function place() { // Ort der App: Uhrzeit, Gebetszeiten und Wetter
+  const o = ort(), m = M;
+  $('#info').textContent = `Wischen und tippen wie auf der echten Uhr. Ort: ${o.name}${version ? ' · Version ' + version : ''}`;
+  try {
+    const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`).then(r => r.json());
+    if (m !== M || !m) return;
+    const c = f.current, d = f.daily, R = Math.round;
+    m.ccall('sim_set_location', null, ['number', 'number', 'number', 'string'], [o.lat, o.lng, f.utc_offset_seconds | 0, o.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').slice(0, 40)]);
+    m.ccall('sim_set_weather', null, Array(15).fill('number'), [c.temperature_2m, c.apparent_temperature, R(c.relative_humidity_2m), c.wind_speed_10m, SKY(c.weather_code), d.precipitation_probability_max?.[0] ?? -1, ...[0, 1, 2].flatMap(i => [SKY(d.weather_code[i]), R(d.temperature_2m_max[i]), R(d.temperature_2m_min[i])])]);
+  } catch (e) { /* ohne Netz bleibt der Ort, wie er ist */ }
+}
+// Änderungen in der App übernehmen: Sprache startet Bilal neu (wie auf der Uhr), Ort sofort
+const key = () => { const o = ort(); return [o.lat, o.lng, o.name].join('|'); };
+let l0 = lang(), o0 = key();
+setInterval(() => { if (lang() !== l0) { l0 = lang(); stop(); start(); } if (key() !== o0) { o0 = key(); place(); } }, 700);
+
+const cv = $('#c'), x = cv.getContext('2d'), img = x.createImageData(480, 320);
+const at = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 479), Math.round((e.clientY - r.top) / r.height * 319)]; };
+let down = false;
+cv.onpointerdown = e => { if (!M) return; down = true; cv.setPointerCapture(e.pointerId); M._sim_touch(...at(e), 1); };
+cv.onpointermove = e => { if (down && M) M._sim_touch(...at(e), 1); };
+cv.onpointerup = cv.onpointercancel = e => { if (down && M) M._sim_touch(...at(e), 0); down = false; };
+(function loop() { if (M) { M._sim_tick(); if (M._sim_dirty()) { const f = M._sim_frame(); img.data.set(M.HEAPU8.subarray(f, f + 480 * 320 * 4)); x.putImageData(img, 0, 0); } } requestAnimationFrame(loop); })();
+
+function stop() { if (!playing) return; playing = false; audio.pause(); if (M) M.ccall('sim_azan', 'number', ['number', 'string'], [0, '']); $('#azan').textContent = 'Azan abspielen'; $('#azan').classList.remove('an'); }
+async function play() { // mit dem Muezzin, der in der App gewählt ist
+  playing = true; $('#azan').textContent = 'Azan stoppen'; $('#azan').classList.add('an');
+  lib = lib || await fetch(AZANS + 'library.json').then(r => r.json()).then(d => d.voices || Object.values(d).find(Array.isArray)).catch(() => []);
+  while (playing && (!M || performance.now() - booted < 4200)) await new Promise(r => setTimeout(r, 150)); // Startbildschirm abwarten
+  if (!playing) return;
+  const id = phone().voice || 'alafasy', v = lib.find(v => v.id === id) || lib.find(v => v.id === 'alafasy');
+  const next = M.ccall('sim_azan', 'number', ['number', 'string'], [1, ((v && (v.name.en || v.name.de)) || 'Mishary Alafasy').replace(/^(Sheikh|Shaykh|Scheich|Imam|Qari)\s+/i, '')]);
+  audio.src = AZANS + (v ? v.id : 'alafasy') + (next === 0 && v && v.files.f ? '_fajr' : '') + '.mp3'; audio.play().catch(() => {});
+}
+audio.onended = stop;
+$('#azan').onclick = () => (playing ? stop() : play());
+$('#neu').onclick = () => { stop(); start(); };
+$('#wlan').onclick = () => { if (!M) return; setup = !setup; M._sim_setup(setup ? 1 : 0); $('#wlan').classList.toggle('an', setup); };
+fetch('sim/out/version.txt' + V).then(r => r.ok ? r.text() : '').then(t => { version = t.trim(); place(); }).catch(() => {});
+start();
+</script>
+</body>
+</html>
