@@ -12,18 +12,18 @@
   .dunkel { --text: #f6ead8; --muted: #b7a68c; --line: #4a3d28; --btn: #211b13; --gold: #e8b968; }
   * { box-sizing: border-box; } html, body { margin: 0; height: 100%; background: transparent; color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; }
   main { min-height: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 26px 48px; padding: 14px; }
-  .uhr { flex: 0 1 700px; min-width: 0; } .schirm { background: #0b0a09; border: 2px solid #c9984a; border-radius: 22px; padding: 16px; box-shadow: 0 8px 22px #0003; }
-  canvas { display: block; width: 100%; aspect-ratio: 3 / 2; border-radius: 8px; background: #000; cursor: pointer; touch-action: none; }
+  .uhr { flex: 1 1 520px; max-width: 900px; min-width: 0; } .schirm { position: relative; aspect-ratio: 1496 / 868; } .schirm img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 16px #0004); } .schirm .s, .dunkel .schirm .w { display: none; } .dunkel .schirm .s { display: block; }
+  canvas { position: absolute; left: 22.26%; top: 17.86%; width: 55.48%; height: 64.29%; background: #000; cursor: pointer; touch-action: none; }
   .leiste { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; }
   button { font: inherit; font-weight: 600; font-size: 14px; line-height: 1; color: var(--gold); background: var(--btn); border: 1px solid var(--line); border-radius: 99px; padding: 11px 16px; cursor: pointer; } button:hover, button:focus-visible { border-color: var(--gold); } button.an { background: #e2a24a; color: #241803; border-color: #e2a24a; }
   p { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: 13.5px; }
   .handy { flex: none; background: #14110d; border: 2px solid #5c4a2c; border-radius: 36px; padding: 11px; box-shadow: 0 8px 22px #0003; } .rahmen { position: relative; width: calc(390px * var(--k)); height: calc(800px * var(--k)); background: #0b0c0c; } .rahmen::after { content: ''; position: absolute; inset: 0; border-radius: 24px; box-shadow: 0 0 0 10.5px #14110d; pointer-events: none; } iframe { position: absolute; left: 0; top: 0; width: 390px; height: 800px; border: 0; transform: scale(var(--k)); transform-origin: 0 0; }
-  @media (max-width: 760px) { main { align-content: flex-start; padding: 4px 0 14px; } .schirm { padding: 11px; border-radius: 18px; } button { padding: 10px 12px; font-size: 13px; } .leiste { gap: 6px; } }
+  @media (max-width: 760px) { main { align-content: flex-start; padding: 4px 0 14px; } button { padding: 10px 12px; font-size: 13px; } .leiste { gap: 6px; } }
 </style>
 </head>
 <body>
 <main>
-  <section class="uhr" aria-label="Bilal"><div class="schirm"><canvas id="c" width="480" height="320" aria-label="Bildschirm von Bilal"></canvas></div>
+  <section class="uhr" aria-label="Bilal"><div class="schirm"><img class="w" src="assets/img/sim-weiss.webp" alt=""><img class="s" src="assets/img/sim-schwarz.webp" alt=""><canvas id="c" width="480" height="320" aria-label="Bildschirm von Bilal"></canvas></div>
     <div class="leiste"><button id="azan">Azan abspielen</button><button id="wlan">Einrichtung zeigen</button><button id="neu">Bilal neu starten</button></div>
     <p id="info">Wischen und tippen wie auf der echten Uhr.</p></section>
   <section class="handy" aria-label="Handy-App"><div class="rahmen"><iframe id="app" title="Bilal-App" allow="geolocation"></iframe></div></section>
