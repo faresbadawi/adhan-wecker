@@ -1,5 +1,5 @@
 // Bilal – Produktseite: Sprache, Scroll-Szenen, Muster zeichnen, Simulator bei Bedarf laden.
-import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612131700';
+import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612292000';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -25,7 +25,7 @@ function setLang(l) {
   $$('[data-ph]').forEach(el => { el.placeholder = t(el.dataset.ph); });
   $$('[data-t-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.tAria)); });
   // Produktfotos zeigen die Uhr in derselben Sprache
-  $$('[data-img]').forEach(img => { img.src = `assets/img/${img.dataset.img}${l === 'ar' ? '' : '-' + l}.webp`; });
+  $$('[data-img]').forEach(img => { img.src = `assets/img/${img.dataset.img}${l === 'ar' ? '' : '-' + l}.webp?v=202612292000`; });
   $$('.lang button').forEach(b => b.classList.toggle('sel', b.dataset.lang === l));
   movePill();
   $('#guideLink').href = GUIDE[l];
@@ -467,7 +467,7 @@ $$('.mini svg *').forEach(s => s.setAttribute('pathLength', '1'));
   addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
   const hint = '<span class="zoom-hint" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg></span>';
   $$('.life-grid .frame').forEach(f => f.insertAdjacentHTML('beforeend', hint));
-  $$('.life-grid img, .slide img, .duo img, .gift img').forEach(img => {
+  $$('.life-grid img, .slide img, .duo img, .gift img, .inbox img').forEach(img => {
     img.classList.add('zoomable');
     img.addEventListener('click', e => {
       e.stopPropagation();
@@ -478,12 +478,31 @@ $$('.mini svg *').forEach(s => s.setAttribute('pathLength', '1'));
   });
 }
 
+// ---------- Aufbau und Handy: laufen nur, solange man sie sieht
+function loop(el, steps) { // steps: [[Klasse an/aus, Dauer], …]
+  let tm = 0, k = 0, seen = false, manual = false;
+  const go = () => { clearTimeout(tm); if (!seen || manual) return; const [fn, ms] = steps[k]; k = (k + 1) % steps.length; fn(); tm = setTimeout(go, ms); };
+  new IntersectionObserver(([e]) => { const s = e.isIntersecting; if (s === seen) return; seen = s; clearTimeout(tm); if (s) { k = 0; go(); } }, { threshold: 0.35 }).observe(el);
+  return () => { manual = true; clearTimeout(tm); };
+}
+{
+  const b = $('#build'), btn = $('#buildBtn');
+  const set = zu => { b.classList.toggle('zu', zu); btn.firstElementChild.textContent = t(zu ? 'in.open' : 'in.close'); };
+  onLang(() => set(b.classList.contains('zu')));
+  const halt = reduce ? () => {} : loop(b, [[() => set(false), 3600], [() => set(true), 4600]]);
+  btn.onclick = () => { halt(); set(!b.classList.contains('zu')); };
+  // Handy: Tippen auf ▶ in der App, die Uhr ruft den Azan
+  const d = $('#duett'), c = (...k) => () => { d.className = d.className.replace(/ ?(tippt|ruft)/g, ''); d.classList.add(...k); };
+  if (reduce) d.classList.add('ruft');
+  else loop(d, [[c(), 1900], [c('tippt'), 650], [c('ruft'), 4800], [c('ruft', 'tippt'), 650]]);
+}
+
 // ---------- Simulator erst laden, wenn man in die Nähe scrollt
 const stage = $('#simStage');
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return;
   o.disconnect();
-  import('./viewer.js?v=202612131700').then(m => m.start(stage, { t, onLang, lang: () => lang }));
+  import('./viewer.js?v=202612292000').then(m => m.start(stage, { t, onLang, lang: () => lang }));
 }, { rootMargin: '700px 0px' }).observe(stage);
 
 setLang(lang);
