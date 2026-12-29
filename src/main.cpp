@@ -32,7 +32,11 @@
 #include "ui/ui.h"
 #include "ui/weather_screen.h"
 
+#ifdef BOARD_CROWPANEL7
+static constexpr int PIN_BOOT_BUTTON = -1; // GPIO0 ist dort der Bildtakt des Displays
+#else
 static constexpr int PIN_BOOT_BUTTON = 0;
+#endif
 static model::PrayerDay s_today;
 
 // Einstellungen auf Display, Farben und Audio anwenden (beim Start und nach jeder Änderung)
@@ -333,7 +337,7 @@ static void refreshAzan(const struct tm &now)
 {
     static bool shown = false;
     // BOOT-Taste (GPIO0, LOW = gedrückt) beendet den Azan ebenfalls
-    if (digitalRead(PIN_BOOT_BUTTON) == LOW)
+    if (PIN_BOOT_BUTTON >= 0 && digitalRead(PIN_BOOT_BUTTON) == LOW)
     {
         if (azan::status().state == azan::State::PLAYING)
             azan::skip();
@@ -416,13 +420,22 @@ static void handleSerial()
 static void *tlsCalloc(size_t n, size_t size)
 {
     const size_t bytes = n * size;
-    void *p = bytes >= 2048 ? heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) : nullptr;
+#ifdef BOARD_CROWPANEL7
+    constexpr size_t PSRAM_FROM = 256; // Bildschirm und WLAN brauchen den internen RAM
+#else
+    constexpr size_t PSRAM_FROM = 2048;
+#endif
+    void *p = bytes >= PSRAM_FROM ? heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT) : nullptr;
     return p ? p : heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
 }
 
 void setup()
 {
     mbedtls_platform_set_calloc_free(tlsCalloc, heap_caps_free);
+#ifdef BOARD_CROWPANEL7
+    // Der große Bildschirm belegt viel internen RAM: alles ab 256 Byte in den PSRAM, sonst fehlt er WLAN und System (Neustarts)
+    heap_caps_malloc_extmem_enable(256);
+#endif
     Serial.begin(115200);
     delay(300);
     Serial.println("\n=== BILAL ===");
@@ -457,7 +470,8 @@ void setup()
     applySettings(); // Farben, Hintergrund, Helligkeit, Lautstärke
     splash::show(3500); // Startbildschirm "Bilal"
     prayer_screen::setAzanCallback(azan::skip);
-    pinMode(PIN_BOOT_BUTTON, INPUT_PULLUP);
+    if (PIN_BOOT_BUTTON >= 0)
+        pinMode(PIN_BOOT_BUTTON, INPUT_PULLUP);
     rgbled::begin();
     lv_timer_handler();
 

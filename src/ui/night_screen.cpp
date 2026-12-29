@@ -123,7 +123,7 @@ namespace night_screen
 
         const lv_img_dsc_t *thirdTxt = lang::text(TXT_LASTTHIRD_LBL);
         lv_obj_t *third = image(s_content, thirdTxt, Role::ACCENT);
-        const lv_coord_t lx = lang::rtl() ? tx - T_W / 2 - 6 - thirdTxt->header.w : tx + T_W / 2 + 6;
+        const lv_coord_t lx = lang::rtl() ? tx - T_W / 2 - 6 - ui_px(thirdTxt->header.w) : tx + T_W / 2 + 6;
         lv_obj_set_pos(third, lx, LINE_Y + 16);
 
         // Punkt für "jetzt"

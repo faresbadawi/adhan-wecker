@@ -3,6 +3,7 @@
 
   python3 tools/ihda.py widmung/text.txt                 -> widmung/text.png (Vorschau) und widmung/text.bin
   python3 tools/ihda.py widmung/text.txt --upload <IP>   -> lädt das Bild zusätzlich auf diese eine Uhr
+  python3 tools/ihda.py widmung.bin --upload <IP>        -> lädt die fertige Datei aus der Zentrale auf die Uhr
   python3 tools/ihda.py --delete <IP>                    -> entfernt die Widmung von der Uhr
 
 Textdatei (UTF-8): 1. Zeile = Überschrift, letzte Zeile = Unterschrift, dazwischen der Text.
@@ -75,11 +76,16 @@ def main():
     if not a.text:
         sys.exit(__doc__)
     src = pathlib.Path(a.text)
-    lines = [l.strip() for l in src.read_text(encoding="utf-8").splitlines() if l.strip()]
-    png = src.with_suffix(".png")
-    data = to_bin(render(lines, str(png)))
-    src.with_suffix(".bin").write_bytes(data)
-    print("Vorschau:", png)
+    if src.suffix == ".bin":
+        data = src.read_bytes()
+        if len(data) != W * H * 2:
+            sys.exit("Die Datei ist kein Widmungsbild (480x320).")
+    else:
+        lines = [l.strip() for l in src.read_text(encoding="utf-8").splitlines() if l.strip()]
+        png = src.with_suffix(".png")
+        data = to_bin(render(lines, str(png)))
+        src.with_suffix(".bin").write_bytes(data)
+        print("Vorschau:", png)
     if a.upload:
         b = uuid.uuid4().hex
         body = (f'--{b}\r\nContent-Disposition: form-data; name="bin"; filename="ihda.bin"\r\n'

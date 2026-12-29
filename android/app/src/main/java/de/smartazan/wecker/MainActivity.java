@@ -324,7 +324,7 @@ public class MainActivity extends Activity {
     }
 
     // Web-App der Uhr anzeigen (b == null: bekannte Adresse neu laden)
-    private void show(String b) {
+    void show(String b) {
         if (b != null) {
             base = b;
             getSharedPreferences("clock", MODE_PRIVATE).edit().putString("base", b).apply();

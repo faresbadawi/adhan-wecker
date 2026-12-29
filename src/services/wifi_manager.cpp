@@ -57,6 +57,9 @@ namespace wifimgr
     {
         s_apName = apName;
         WiFi.mode(WIFI_STA);
+#ifdef BOARD_CROWPANEL7
+        WiFi.setSleep(false); // hängt am Netzteil. Beim Aufwachen aus dem WLAN-Schlaf fehlte sonst interner RAM -> Absturz
+#endif
         WiFi.setAutoReconnect(true);
 
         s_wm.setConfigPortalBlocking(false);

@@ -4,15 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<link rel="icon" href="https://faresbadawi.github.io/adhan-wecker/bilal/assets/favicon.png">
+<script>try { if (localStorage.getItem('dunkel')) document.documentElement.dataset.hell = '0'; } catch (e) {}</script>
 <title>Bilal Zentrale</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
+    --bg: #F6F1E7; --surface: #FFFDF9; --surface2: #F3ECDF; --line: #E6DCC8;
+    --text: #2A2318; --muted: #75694F; --dim: #7C7059;
+    --gold: #8F5E14; --btn: #E2A24A; --gold-soft: #F8E9CC;
+    --ok: #1F7A4C; --off: #B7AB95; --warn: #8F5E14; --bad: #B23B3B; --shadow: 0 1px 2px rgba(70,52,16,.05), 0 8px 24px rgba(70,52,16,.06); --muster: .5;
+  }
+  [data-hell="0"] {
     --bg: #0B0A08; --surface: #16140F; --surface2: #1E1B15; --line: #2C271E;
-    --text: #F4EEE3; --muted: #A79C8A; --dim: #6E6557;
-    --gold: #E8A04E; --gold-soft: rgba(232,160,78,.14);
-    --ok: #6FC79A; --off: #8A7F70; --warn: #E8A04E; --bad: #E57373;
+    --text: #F4EEE3; --muted: #A79C8A; --dim: #8D8270;
+    --gold: #E8A04E; --btn: #E8A04E; --gold-soft: rgba(232,160,78,.14);
+    --ok: #6FC79A; --off: #8A7F70; --warn: #E8A04E; --bad: #E57373; --shadow: none; --muster: .22;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.45 Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
@@ -24,7 +32,7 @@
   header p { margin: 0; color: var(--muted); font-size: 13px; }
   header .sp { flex: 1; }
   button { font: inherit; border: 0; cursor: pointer; border-radius: 999px; padding: 9px 16px; font-weight: 600; }
-  .btn { background: var(--gold); color: #1A1206; }
+  .btn { background: var(--btn); color: #241803; }
   .btn:disabled { opacity: .45; cursor: default; }
   .ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
   .ghost:hover { color: var(--text); border-color: var(--dim); }
@@ -67,7 +75,7 @@
   .voice .name small { color: var(--muted); font-weight: 500; font-size: 13.5px; }
   .voice .acts { flex-wrap: wrap; justify-content: flex-end; }
   .pbtn { background: var(--surface2); color: var(--text); padding: 7px 12px; font-size: 13px; }
-  .pbtn.on { background: var(--gold); color: #1A1206; }
+  .pbtn.on { background: var(--btn); color: #241803; }
   .icon-btn.mv:hover { color: var(--text); }
   .icon-btn:disabled { opacity: .3; cursor: default; }
   .note { background: var(--gold-soft); color: var(--gold); border-radius: 14px; padding: 12px 14px; font-size: 13.5px; margin: 0 0 14px; }
@@ -89,18 +97,84 @@
   .sheet .foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px; align-items: center; }
   .sheet .foot .err { flex: 1; margin: 0; }
   .ar-in { direction: rtl; }
-  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  textarea { width: 100%; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; resize: vertical; min-height: 74px; }
+  .sheet.wide { max-width: 1060px; } .offer { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+  .offer iframe { width: 100%; height: 640px; border: 1px solid var(--line); border-radius: 16px; background: #040607; }
+    .offer > div { min-width: 0; } .sheet-bg { grid-template-columns: minmax(0, 1fr); justify-items: center; } .badge { white-space: nowrap; display: inline-block; }
+  .tag.open { color: var(--gold); background: var(--gold-soft); } .tag.ok { color: var(--ok); } .tag.bad { color: var(--bad); }
+  @media (max-width: 820px) { .offer { grid-template-columns: 1fr; } .offer iframe { height: 520px; } }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } .tabs button { padding: 9px 11px; } }
   @media (max-width: 640px) {
     .stats { grid-template-columns: repeat(2, 1fr); }
     .clock { grid-template-columns: auto 1fr; }
     .clock .acts { grid-row: auto; grid-column: 1 / -1; justify-content: flex-end; margin-top: 6px; }
     header { flex-wrap: wrap; }
   }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin: 0 0 14px; } .chip { background: var(--surface); color: var(--muted); border: 1px solid var(--line); padding: 6px 13px; font-size: 13.5px; } .chip.on { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); } .chip { border-radius: 999px; } .chip b { margin-inline-start: 4px; }
+  .clock[data-open] { cursor: pointer; } .clock[data-open]:hover { border-color: var(--dim); }
+  .kv { display: grid; grid-template-columns: 100px 1fr; gap: 7px 12px; margin: 0 0 16px; } .kv dt { color: var(--muted); font-size: 13px; padding-top: 1px; } .kv dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+  .sheet h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 18px 0 10px; } .sheet canvas { width: 100%; max-width: 480px; height: auto; border-radius: 10px; border: 1px solid var(--line); display: block; margin: 0 0 10px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; } a.ghost, a.btn { text-decoration: none; border-radius: 999px; padding: 9px 16px; font-weight: 600; }
+  .sheet details { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; } .sheet summary { cursor: pointer; font-weight: 600; } .sheet details[open] summary { margin-bottom: 12px; }
+  .tabs { overflow-x: auto; scrollbar-width: none; } .tabs button { white-space: nowrap; }
+  .wrap.weit { max-width: 1320px; } .kwrap { position: relative; height: min(76vh, 780px); min-height: 460px; border-radius: 20px; overflow: hidden; border: 1px solid var(--line); background: #eef0ea; } #karte { position: absolute; inset: 0; }
+  .pin { cursor: pointer; background: none; border: 0; padding: 4px; border-radius: 10px; } .pin svg { display: block; filter: drop-shadow(0 3px 5px rgba(40,30,10,.45)); transition: transform .15s; transform-origin: 50% 100%; } .pin:hover svg, .pin.on svg { transform: scale(1.18); } .pin.on { z-index: 3; }
+  .karte-info { position: absolute; top: 14px; inset-inline-start: 14px; width: 310px; max-width: calc(100% - 28px); max-height: calc(100% - 28px); overflow: auto; background: #fffdf8; color: #2a2318; border-radius: 20px; box-shadow: 0 12px 34px rgba(50,38,12,.28); padding: 18px; z-index: 4; }
+  .karte-info img { width: 100%; height: auto; display: block; } .karte-info h2 { margin: 4px 0 2px; font-size: 19px; } .karte-info p { margin: 0 0 10px; color: #6f6452; font-size: 14px; } .karte-info dl { margin: 0 0 12px; display: grid; grid-template-columns: 92px 1fr; gap: 5px 8px; font-size: 14px; } .karte-info dt { color: #857963; } .karte-info dd { margin: 0; font-weight: 600; }
+  .karte-info .seg { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4px; background: #f1eadb; border-radius: 12px; padding: 4px; margin: 0 0 10px; } .karte-info .seg button { background: none; color: #6f6452; border-radius: 9px; padding: 7px 4px; font-size: 13px; } .karte-info .seg button.on { background: #fff; color: #2a2318; box-shadow: 0 1px 4px rgba(50,38,12,.2); }
+  .karte-info input { background: #fff; color: #2a2318; border-color: #ddd2bb; margin: 0 0 10px; padding: 9px 12px; } .karte-info .zu { position: absolute; top: 10px; inset-inline-end: 10px; background: #f1eadb; color: #6f6452; width: 32px; height: 32px; padding: 0; z-index: 1; } .karte-info .btn { width: 100%; }
+  @media (max-width: 640px) { .karte-info { top: auto; bottom: 10px; inset-inline: 10px; width: auto; max-width: none; max-height: 70%; } .karte-info img { max-width: 190px; margin: 0 auto; } .kwrap { height: calc(100vh - 250px); } }
+
+  /* ---------- Neues Layout */
+  #d3 { font: 700 13px/1 Inter, sans-serif; color: #2a2318; border-radius: 4px; } #d3[aria-pressed=true] { background: #E2A24A; } .kwrap:not(.d3) .maplibregl-ctrl-compass { display: none; }
+  .karte-info .weg { background: none; color: #857963; font-size: 13px; font-weight: 500; width: 100%; padding: 8px 0 0; } .karte-info .weg:hover { color: #b23b3b; } .badge[hidden] { display: none; }
+  body { padding: 0 0 40px; background: transparent; }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: 340px; background: url(https://faresbadawi.github.io/adhan-wecker/bilal/assets/muster-bilal.svg) 50% 0/150px; opacity: var(--muster); -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); pointer-events: none; z-index: -1; }
+  .wrap, .wrap.weit { max-width: 1560px; padding: 0 20px; }
+  button, a.ghost { white-space: nowrap; } :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  header.top { display: flex; align-items: center; gap: 12px 18px; margin: 0; padding: 16px 0; flex-wrap: wrap; }
+  .top h1 { font-size: 20px; } .top .tabs { margin: 0 auto; box-shadow: var(--shadow); } .top .tabs button { padding: 9px 18px; }
+  .rund { width: 40px; height: 40px; padding: 0; display: grid; place-items: center; background: var(--surface); color: var(--muted); border: 1px solid var(--line); }
+  .karte-box { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); }
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); margin: 0 0 16px; } .kpis div { padding: 14px 20px; border-inline-start: 1px solid var(--line); } .kpis div:first-child { border: 0; } .kpis b { font-size: 24px; line-height: 1.2; margin-inline-end: 7px; font-variant-numeric: tabular-nums; } .kpis span { color: var(--muted); font-size: 13.5px; }
+  .drei { display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; gap: 16px; height: calc(100vh - 178px); min-height: 560px; } .drei > * { min-height: 0; }
+  .spalte { display: flex; flex-direction: column; overflow: hidden; } .spalte > .kopf { display: flex; align-items: center; gap: 8px; padding: 16px 18px 12px; } .kopf h2 { font-size: 16px; margin: 0; flex: 1; } .spalte > .inh { overflow: auto; padding: 0 10px 12px; flex: 1; }
+  .kwrap { height: 100%; min-height: 0; border-radius: 22px; box-shadow: var(--shadow); }
+  .uhrz { display: grid; grid-template-columns: 44px 1fr auto; gap: 2px 12px; align-items: center; width: 100%; text-align: start; background: none; color: inherit; border-radius: 14px; padding: 9px 8px; font-weight: 400; white-space: normal; } .uhrz:hover { background: var(--surface2); } .uhrz.on { background: var(--gold-soft); }
+  .uhrz svg { width: 44px; height: auto; grid-row: span 2; } .uhrz b { font-weight: 600; overflow-wrap: anywhere; } .uhrz small { color: var(--muted); font-size: 13px; grid-column: 2 / -1; } .uhrz .tag { align-self: center; }
+  .todo { display: block; border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin: 0 4px 10px; background: var(--bg); } .todo p { margin: 0 0 10px; color: var(--muted); font-size: 13.5px; } .todo b { display: block; font-weight: 600; } .todo .row button { padding: 7px 14px; font-size: 14px; }
+  .leer { color: var(--muted); text-align: center; padding: 34px 16px; }
+  .brett { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start; }
+  .brett > section { padding: 14px 10px 6px; } .brett h3 { display: flex; justify-content: space-between; font-size: 14.5px; margin: 0 6px 12px; } .brett h3 span { color: var(--muted); font-weight: 500; }
+  .kd { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 12px 13px; margin: 0 0 10px; cursor: pointer; } .kd:hover { border-color: var(--gold); } .kd b { font-weight: 600; font-size: 15.5px; overflow-wrap: anywhere; display: block; } .kd p { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; overflow-wrap: anywhere; } .kd .row { margin-top: 11px; } .kd .row button { padding: 7px 13px; font-size: 13.5px; }
+  .brett .nix { color: var(--dim); font-size: 13.5px; text-align: center; padding: 14px 6px 20px; margin: 0; }
+  .werk { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 0 0 14px; } .werk .ghost { background: var(--surface); } .werk h2 { font-size: 20px; margin: 0; margin-inline-end: auto; } .werk input[type=search] { width: 290px; margin: 0; background: var(--surface); border-radius: 999px; padding: 10px 18px; } .werk select { width: auto; border-radius: 999px; background: var(--surface); padding: 10px 14px; }
+  .laender { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; padding-bottom: 6px; } .laender .chip { flex: none; }
+  .simf { display: block; width: 100%; height: calc(100dvh - 104px); min-height: 560px; border: 0; background: transparent; } @media (max-width: 900px) { .simf { height: 1130px; } } .kurz { display: none; } @media (max-width: 720px) { .lang { display: none; } .kurz { display: inline; } .top .tabs button { font-size: 13.5px; } }
+  .flachinfo { position: absolute; right: 8px; bottom: 6px; margin: 0; background: #ffffffc9; color: #4b4332; border-radius: 6px; padding: 2px 7px; font-size: 11px; }
+  .fk { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; user-select: none; background: #dfe9ec; } .fk:active { cursor: grabbing; } .fk .ol-overlay-container:has(.pin.on) { z-index: 3; }
+ .fkz .dd { font: 700 13px/1 Inter, sans-serif; } .pin { position: relative; } .zahl { position: absolute; left: -4px; top: -5px; min-width: 21px; height: 21px; padding: 0 5px; border-radius: 11px; background: #B8341F; color: #fff; border: 2px solid #fff; font: 700 11.500px/17px Inter, sans-serif; text-align: center; } .ortl { display: grid; gap: 4px; max-height: 300px; overflow: auto; } .ortf { display: grid; gap: 4px; font-size: 12.500px; font-weight: 600; } .karte-info .ortn { margin: 0; font-size: 12px; }
+  .fkz { position: absolute; right: 10px; top: 10px; display: grid; border-radius: 10px; overflow: hidden; box-shadow: 0 2px 8px #0003; } .fkz button { width: 38px; height: 38px; border: 0; border-radius: 0; padding: 0; background: #fff; color: #2a2318; font: 500 21px/1 Inter, sans-serif; } .fkz button + button { border-top: 1px solid #e5ddcc; }
+  .landkopf { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; margin: 14px 2px 0; font-size: 18px; } .landkopf:first-child { margin-top: 0; } .landkopf i { font: 27px/1 'Noto Color Emoji', 'Apple Color Emoji', sans-serif; } .landkopf small { color: var(--muted); font-size: 13.5px; font-weight: 500; }
+  .stimmen { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; padding-bottom: 90px; }
+  .st-k { display: grid; grid-template-columns: 52px 1fr auto; gap: 0 14px; align-items: center; padding: 13px 12px 13px 14px; border-radius: 18px; }
+  .st-k.on { border-color: var(--btn); background: var(--gold-soft); } .spiel { width: 52px; height: 52px; padding: 0; display: grid; place-items: center; background: var(--gold-soft); color: var(--gold); } .spiel svg { width: 20px; height: 20px; } .spiel:hover, .on .spiel { background: var(--btn); color: #241803; }
+  .st-k .n { min-width: 0; } .st-k .n b { display: block; font: 700 19px/1.5 Amiri, 'Noto Naskh Arabic', serif; overflow-wrap: anywhere; } .st-k .n span { display: block; font-size: 13.5px; overflow-wrap: anywhere; } .st-k .n small { color: var(--muted); font-size: 12.5px; }
+  .st-k .a { display: grid; justify-items: end; gap: 2px; } .st-k .a .icon-btn:hover { color: var(--text); } .fajr { background: none; border: 1px solid var(--line); color: var(--muted); font-size: 12.5px; padding: 4px 10px; margin-top: 6px; } .fajr.on { background: var(--btn); color: #241803; border-color: var(--btn); }
+  .spieler { position: fixed; inset: auto 0 16px; margin: auto; width: min(680px, calc(100% - 24px)); display: grid; grid-template-columns: 44px minmax(0, 190px) 1fr auto 34px; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px 8px 8px; box-shadow: 0 12px 36px rgba(50,38,12,.25); z-index: 4; } .spieler[hidden] { display: none; }
+  .spieler .spiel { width: 44px; height: 44px; background: var(--btn); color: #241803; } .spieler b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .spieler input { padding: 0; margin: 0; accent-color: var(--gold); border: 0; background: none; } .spieler span { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  .toast { bottom: 84px; box-shadow: var(--shadow); z-index: 9; } .sheet { box-shadow: 0 24px 60px rgba(30,22,6,.3); } .sheet-bg { z-index: 6; background: rgba(35,26,10,.5); } .hint { color: var(--muted); }
+  @media (max-width: 1180px) { .drei { grid-template-columns: 1fr 1fr; height: auto; } .drei .kwrap { grid-column: 1 / -1; order: -1; height: 56vh; min-height: 420px; } .spalte { max-height: 620px; } .brett { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .wrap, .wrap.weit { padding: 0 12px; } header.top { padding: 12px 0; } .top .sp { display: block; flex: 1; } .top .tabs { order: 5; width: 100%; } .top .tabs button { flex: 1; padding: 9px 6px; } .kpis { display: flex; overflow-x: auto; } .kpis div { flex: none; padding: 11px 16px; } .drei, .brett { grid-template-columns: minmax(0, 1fr); } .drei > .tun { order: -1; max-height: 350px; } .drei .kwrap { order: 0; height: 66vh; } .drei > .spalte:not(.tun) { order: 1; } .karte-info img { display: none; } .werk input[type=search] { width: 100%; order: 3; } .brett > section.zu-leer { display: none; } .spieler { grid-template-columns: 44px 1fr auto 34px; border-radius: 24px; } .spieler input { grid-column: 1 / -1; grid-row: 2; } }
+  @media (min-width: 721px) { .top .sp { display: none; } }
 </style>
+<link rel="stylesheet" href="/maplibre.css">
 </head>
 <body>
 <div class="wrap" id="app"></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="spieler" id="spieler" hidden></div>
+<script src="/widmung.js"></script>
 <script>
 const LOGO = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v2M5 21V10a7 7 0 0 1 14 0v11"/><path d="M3 21h18M9 21v-5a3 3 0 0 1 6 0v5"/></svg>';
 const TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
@@ -124,7 +198,7 @@ async function call(path, body) {
   if (!r.ok) throw new Error('http');
   return r.json();
 }
-function logout() { pass = ''; try { localStorage.removeItem('pw'); } catch (e) {} clearInterval(timer); renderLogin(); }
+function logout() { pass = ''; try { localStorage.removeItem('pw'); } catch (e) {} clearInterval(timer); if (karte) { karte.remove(); karte = null; marks = []; } stopPlay(); renderLogin(); }
 
 function renderLogin(err) {
   $('#app').innerHTML = `<form class="login" id="f">
@@ -140,77 +214,389 @@ function renderLogin(err) {
 }
 
 async function load() {
-  const [c, i] = await Promise.all([call('/admin/api/clocks'), call('/admin/api/interest').catch(() => ({ interest: [] }))]);
+  const [c, i, r] = await Promise.all([call('/admin/api/clocks'), call('/admin/api/interest').catch(() => ({ interest: [] })), call('/admin/api/requests').catch(() => null)]);
+  if (r) reqs = r;
   data = { ...c, interest: i.interest || [] };
   await loadSubs();
-  if (view === 'clocks') render(); else if (!lib) loadLib();
+  const typing = document.activeElement && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.closest('.wrap') && !document.activeElement.closest('.login');
+  if (view === 'home') { if ($('#kinfo')) refresh(); else render(); } else if (view === 'req') { if (!$('.sheet-bg') && !typing) render(); } else if (view === 'sim') renderSim(); else if (!lib) loadLib();
+  openFromLink();
 }
 
-// Kopf mit Umschalter Uhren / Azan-Bibliothek
-let view = 'clocks';
-try { view = localStorage.getItem('view') || 'clocks'; } catch (e) {}
-function head(sub) {
-  return `<header><div class="logo">${LOGO}</div><div><h1>Bilal Zentrale</h1><p>${sub}</p></div>
-      <span class="sp"></span><button class="ghost" id="out">Abmelden</button></header>
-    <nav class="tabs"><button data-view="clocks" class="${view === 'clocks' ? 'on' : ''}">Uhren</button><button data-view="lib" class="${view === 'lib' ? 'on' : ''}">Azan-Bibliothek${subs.length ? ` <b class="badge">${subs.length} neu</b>` : ''}</button></nav>`;
+// Kopf mit Umschalter: Übersicht (Karte, Uhren, was zu tun ist), Anfragen, Azan-Bibliothek
+let view = 'home', reqs = null;
+const TODO = ['neu', 'bestellt', 'bezahlt']; // hier bist du dran
+try { view = localStorage.getItem('view') || 'home'; } catch (e) {}
+if (!['home', 'req', 'lib', 'sim'].includes(view)) view = 'home';
+const SUN = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500"/></svg>';
+const MOON = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/></svg>';
+const OUT = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4H6v16h8M10 12h10M17 8.500l3.500 3.500-3.500 3.500"/></svg>';
+const dunkel = () => document.documentElement.dataset.hell === '0';
+function head() {
+  const n = reqs ? reqs.requests.filter(r => TODO.includes(r.status)).length : 0;
+  return `<header class="top"><div class="logo">${LOGO}</div><h1>Bilal Zentrale</h1><span class="sp"></span>
+    <nav class="tabs">${[['home', 'Übersicht', 0], ['req', 'Anfragen', n], ['lib', '<span class="lang">Azan-Bibliothek</span><span class="kurz">Azane</span>', subs.length], ['sim', 'Simulator', 0]].map(([k, t, c]) => `<button data-view="${k}" class="${view === k ? 'on' : ''}" ${view === k ? 'aria-current="page"' : ''}>${t}<b class="badge" ${c ? '' : 'hidden'}>${c}</b></button>`).join('')}</nav>
+    <button class="rund" id="hell" title="Hell oder dunkel" aria-label="Hell oder dunkel">${dunkel() ? SUN : MOON}</button><button class="rund" id="out" title="Abmelden" aria-label="Abmelden">${OUT}</button></header>`;
 }
 function bindHead() {
   $('#out').onclick = logout;
-  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => {
-    view = b.dataset.view;
-    try { localStorage.setItem('view', view); } catch (e) {}
-    if (view === 'lib') loadLib(); else render();
-  });
+  $('#hell').onclick = () => { const d = !dunkel(); document.documentElement.dataset.hell = d ? '0' : '1'; try { d ? localStorage.setItem('dunkel', '1') : localStorage.removeItem('dunkel'); } catch (e) {} $('#hell').innerHTML = d ? SUN : MOON; const sf = $('#simf'); if (sf) sf.src = simUrl(); };
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
+}
+function go(v) {
+  if (v !== view) stopPlay();
+  view = v; try { localStorage.setItem('view', v); } catch (e) {}
+  render(); if (v === 'lib') loadLib(); scrollTo(0, 0);
+}
+function render() {
+  if (karte) { karte.remove(); karte = null; marks = []; }
+  if (view === 'lib') return renderLib();
+  if (view === 'req') return renderReq();
+  if (view === 'sim') return renderSim();
+  renderHome();
 }
 
-function render() {
-  if (view === 'lib') return renderLib();
-  const { clocks, latest, now } = data;
-  const online = clocks.filter(c => now - c.last_seen < ONLINE_SEC).length;
-  const old = clocks.filter(c => latest.build && c.build < latest.build).length;
-  const cities = new Set(clocks.map(c => c.city).filter(Boolean)).size;
-  $('#app').innerHTML = head(`Neueste Version: ${latest.version ? esc(latest.version) : '—'}`) + `
-    <div class="stats">
-      <div class="stat"><b>${clocks.length}</b><span>Uhren</span></div>
-      <div class="stat"><b style="color:var(--ok)">${online}</b><span>verbunden</span></div>
-      <div class="stat"><b style="color:${old ? 'var(--gold)' : 'inherit'}">${old}</b><span>brauchen ein Update</span></div>
-      <div class="stat"><b>${cities}</b><span>Orte</span></div>
-    </div>
-    <div class="bar"><h2>Uhren</h2><button class="btn" id="all" ${old ? '' : 'disabled'}>Alle aktualisieren</button></div>
-    <div class="list">${clocks.length ? clocks.map(c => {
-      const on = now - c.last_seen < ONLINE_SEC;
-      const isOld = latest.build && c.build < latest.build;
-      const place = [c.city, c.country].filter(Boolean).join(', ');
-      return `<div class="clock">
-        <span class="dot ${on ? 'on' : ''}" title="${on ? 'verbunden' : 'nicht verbunden'}"></span>
-        <div class="name">${esc(c.name || c.id)}</div>
-        <div class="meta"><span>${place ? esc(place) : 'Ort unbekannt'}</span><span>${on ? 'verbunden' : 'zuletzt ' + ago(now - c.last_seen)}</span>
-          <span class="tag ${isOld ? 'old' : ''}">Version ${esc(c.version || '?')}${isOld ? ' · veraltet' : ''}</span>
-          ${c.update_wanted ? '<span class="tag wait">Update beim nächsten Melden</span>' : ''}</div>
-        <div class="acts">${isOld && !c.update_wanted ? `<button class="ghost" data-up="${esc(c.id)}">Aktualisieren</button>` : ''}
-          <button class="icon-btn" data-del="${esc(c.id)}" title="Aus der Liste entfernen" aria-label="Entfernen">${TRASH}</button></div>
-      </div>`;
-    }).join('') : '<div class="empty">Noch keine Uhr hat sich gemeldet. Uhren melden sich wenige Minuten nach dem Einschalten.</div>'}</div>
-    <div class="bar"><h2>Interessenten (${data.interest.length})</h2>${data.interest.length ? '<button class="ghost" id="copy">Adressen kopieren</button>' : ''}</div>
-    <div class="list">${data.interest.length ? data.interest.map(p => `<div class="clock">
-        <div class="name">${esc(p.email)}</div>
-        <div class="meta"><span>${esc((p.lang || '').toUpperCase())}</span><span>${ago(now - p.created)}</span></div>
-        <div class="acts"><button class="icon-btn" data-delmail="${esc(p.email)}" title="Löschen" aria-label="Löschen">${TRASH}</button></div>
-      </div>`).join('') : '<div class="empty">Noch niemand hat sich auf der Produktseite eingetragen.</div>'}</div>
-    <p class="hint">Uhren melden sich alle 10 Minuten. Ein Update startet beim nächsten Melden, ohne Gebet oder Wecker zu stören. Gezeigt wird nur die eingestellte Stadt, keine genaue Position.</p>`;
+// ---------- Simulator: Bilals Bildschirm und die Handy-App nebeneinander, immer der Stand der Webseite (website/simulator.html)
+const simUrl = () => 'https://faresbadawi.github.io/adhan-wecker/bilal/simulator.html?t=' + Math.floor(Date.now() / 60000) + (dunkel() ? '&dunkel' : '');
+function renderSim() {
+  if (!$('#simf')) $('#app').innerHTML = head() + `<iframe id="simf" class="simf" title="Bilal und Handy-App" allow="autoplay; geolocation" src="${simUrl()}"></iframe>`;
+  bindHead();
+}
+
+// ---------- Übersicht: links die Uhren, in der Mitte die Karte, rechts was zu tun ist
+const isOn = c => data.now - c.last_seen < ONLINE_SEC, isOld = c => data.latest.build && c.build < data.latest.build;
+function renderHome() {
+  $('#app').innerHTML = head() + `<div class="kpis karte-box" id="kz"></div>
+    <div class="drei"><section class="spalte karte-box"><div class="kopf"><h2>Bilals</h2><button class="ghost" id="all" style="padding:6px 13px;font-size:13.5px">Alle aktualisieren</button></div><div class="inh" id="ul"></div></section>
+      <div class="kwrap"><div id="karte"></div><div id="kinfo"></div></div>
+      <section class="spalte karte-box tun"><div class="kopf"><h2>Zu tun</h2></div><div class="inh" id="tl"></div></section></div>
+    <p class="hint" id="ohne"></p>`;
   bindHead();
   $('#all').onclick = async () => { await call('/admin/api/update', { all: true }); toast('Alle Uhren aktualisieren sich beim nächsten Melden'); load(); };
-  document.querySelectorAll('[data-up]').forEach(b => b.onclick = async () => { await call('/admin/api/update', { ids: [b.dataset.up] }); toast('Update angefordert'); load(); });
+  refresh(); startMap();
+}
+function refresh() {
+  const cs = data.clocks, old = cs.filter(isOld).length, n = k => cs.filter(c => (c.color || '') === k).length, off = cs.filter(c => c.lat === null);
+  $('#kz').innerHTML = [[cs.length, cs.length === 1 ? 'Uhr' : 'Uhren'], [cs.filter(isOn).length, 'verbunden'], [new Set(cs.map(c => c.city).filter(Boolean)).size, 'Orte'], [`${n('schwarz')} / ${n('weiss')}`, 'schwarz / weiß'], [esc(data.latest.version || '—'), 'neueste Version']].map(([a, b]) => `<div><b>${a}</b><span>${b}</span></div>`).join('');
+  $('#all').hidden = !old;
+  $('#ohne').textContent = (off.length ? `Ohne bekannten Ort: ${off.map(c => c.name || c.id).join(', ')}. ` : '') + 'Eine Uhr meldet nur ihre Stadt. Sie steht deshalb in der Stadtmitte, nicht an der genauen Adresse.';
+  list(); todo(); pins();
+}
+function list() {
+  $('#ul').innerHTML = data.clocks.length ? data.clocks.map(c => `<button class="uhrz ${c.id === pick ? 'on' : ''}" data-id="${esc(c.id)}">${pinSvg(c, isOn(c))}<b>${esc(c.note || c.name || c.id)}</b><span class="tag ${isOld(c) ? 'old' : ''}">${esc(c.version || '?')}</span>
+      <small>${c.note ? esc(c.name) + ', ' : ''}${esc(c.city || 'Ort unbekannt')}, ${c.update_wanted ? 'Update kommt gleich' : isOn(c) ? 'verbunden' : 'zuletzt ' + ago(data.now - c.last_seen)}</small></button>`).join('') : '<p class="leer">Noch keine Uhr hat sich gemeldet. Das dauert nach dem Einschalten ein paar Minuten.</p>';
+  document.querySelectorAll('.uhrz').forEach(b => b.onclick = () => choose(b.dataset.id, true));
+}
+function todo() {
+  const items = [];
+  for (const r of (reqs ? reqs.requests : []).filter(r => TODO.includes(r.status))) if (r.status === 'neu' && r.offer_at) items.push(['Nachricht: ' + who(r), 'Hat den Bestell-Link schon bekommen und etwas dazugeschrieben. ' + cap(ago(data.now - r.created)) + '.', 'Ansehen', () => openReq(r)]); else items.push([STAT[r.status] + ': ' + who(r), { neu: 'Möchte wissen, was Bilal kostet.', bestellt: 'Bestellung prüfen und auf die Zahlung warten.', bezahlt: 'Bilal fertig machen und verschicken.' }[r.status] + ' ' + cap(ago(data.now - (r.ord_at || r.created))) + '.', r.status === 'neu' ? 'Preis senden' : 'Ansehen', () => r.status === 'neu' ? editOffer(r) : openReq(r), r.status === 'neu']);
+  if (subs.length) items.push([subs.length === 1 ? 'Ein neuer Azan' : subs.length + ' neue Azane', 'Aus der App eingesendet, bitte anhören.', 'Anhören', () => go('lib')]);
+  const nc = data.clocks.filter(c => !c.color);
+  if (nc.length) items.push([nc.length === 1 ? 'Eine Farbe fehlt' : `Bei ${nc.length} Uhren fehlt die Farbe`, 'Tippe eine Uhr an und wähle Schwarz oder Weiß.', 'Farbe wählen', () => choose(nc[0].id, true)]);
+  const old = data.clocks.filter(c => isOld(c) && !c.update_wanted);
+  if (old.length) items.push([old.length === 1 ? 'Eine Uhr ist veraltet' : old.length + ' Uhren sind veraltet', old.map(c => c.note || c.name).slice(0, 4).join(', ') + (old.length > 4 ? ' und weitere' : ''), 'Ansehen', () => choose(old[0].id, true)]);
+  $('#tl').innerHTML = items.length ? items.map(([a, b, c, , main], i) => `<div class="todo"><b><bdi>${esc(a)}</bdi></b><p>${esc(b)}</p><div class="row"><button class="${main ? 'btn' : 'ghost'}" data-i="${i}">${c}</button></div></div>`).join('') : '<p class="leer">Alles erledigt.</p>';
+  document.querySelectorAll('[data-i]').forEach(b => b.onclick = items[b.dataset.i][3]);
+}
+const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+function choose(id, move) {
+  pick = id; list(); pins();
+  const c = data.clocks.find(x => x.id === id || (id[0] === '@' && x.lat !== null && '@' + x.lat + ',' + x.lon === id));
+  if (flach && fk && c && c.lat !== null) { // Uhr neben die Info-Karte rücken
+    const v = fk.map.getView(), at = OLK.fromLonLat([c.lon, c.lat]), p = fk.map.getPixelFromCoordinate(at), [w, h] = fk.map.getSize(), wide = w > 640;
+    if (move || !p || (wide ? p[0] < 360 : p[1] > 150)) {
+      const z = move ? Math.max(v.getZoom(), 9) : v.getZoom(), m = v.getResolutionForZoom(z);
+      v.animate({ center: [at[0] - (wide ? 150 : 0) * m, at[1] - (wide ? 0 : h / 4) * m], zoom: z, duration: still() ? 0 : 600 });
+    }
+    if (move && innerWidth < 1180) $('.kwrap').scrollIntoView({ block: 'center' });
+  }
+  if (!karte || !c || c.lat === null) return;
+  const p = karte.project([c.lon, c.lat]), w = karte.getContainer().clientWidth, wide = w > 640;
+  if (move || (wide ? p.x < 360 : p.y > 150)) karte.easeTo({ center: [c.lon, c.lat], zoom: Math.max(karte.getZoom(), d3 ? 15.500 : 6.500), offset: wide ? [150, 40] : [0, -170], duration: still() ? 0 : 700 });
+  if (move && innerWidth < 1180) $('.kwrap').scrollIntoView({ block: 'center' });
+}
+
+// ---------- Anfragen und Bestellungen
+const LN = { ar: 'Arabisch', de: 'Deutsch', en: 'Englisch' }, COLORS = { schwarz: 'Schwarz & Gold', weiss: 'Weiß & Gold' };
+const STAT = { neu: 'Neu', angebot: 'Preis gesendet', bestellt: 'Bestellt', bezahlt: 'Bezahlt', verschickt: 'Verschickt', erledigt: 'Erledigt', abgesagt: 'Abgesagt' };
+// ein Tipp weiter: Stand, Knopf
+const STEP = { bestellt: ['bezahlt', 'Ist bezahlt'], bezahlt: ['verschickt', 'Ist verschickt'], verschickt: ['erledigt', 'Erledigt'] };
+let rq = '';
+const who = r => r.name || (r.ord && r.ord.name) || r.email || r.phone, cap = t => t[0].toUpperCase() + t.slice(1);
+const digits = r => String((r.ord && r.ord.phone) || r.phone || '').replace(/\D/g, '');
+const addr = o => [o.name, o.street, [o.zip, o.city].filter(Boolean).join(' '), o.country].filter(Boolean).join('\n');
+const copy = async (t, m) => { try { await navigator.clipboard.writeText(t); toast(m); } catch (e) { prompt('Zum Kopieren markieren:', t); } };
+async function send(path, body) {
+  const x = await fetch(path, { method: 'POST', headers: { authorization: 'Bearer ' + pass, 'content-type': 'application/json' }, body: JSON.stringify(body) }), d = await x.json().catch(() => ({}));
+  if (!x.ok) throw new Error(d.error || 'Das hat nicht geklappt');
+  return d;
+}
+function renderReq() {
+  const all = reqs ? reqs.requests : [], q = rq.trim().toLowerCase();
+  const hit = all.filter(r => !q || [r.name, r.email, r.phone, r.note, r.ord && addr(r.ord)].join(' ').toLowerCase().includes(q)), done = hit.filter(r => ['erledigt', 'abgesagt'].includes(r.status));
+  const card = r => `<article class="kd" data-open="${r.id}" tabindex="0"><b><bdi>${esc(who(r))}</bdi></b>
+      ${r.ord ? `<p>${COLORS[r.ord.color]}, ${r.ord.ded ? 'mit Widmung' : 'ohne Widmung'}</p><p>${r.ord.pickup ? 'Übergabe in Braunschweig' : 'Nach <bdi>' + esc(r.ord.city) + '</bdi>'}</p>` : ''}
+      <p>${r.offer_price ? esc(r.offer_price) + ', ' : ''}${LN[r.lang] || esc(r.lang)}, ${ago(reqs.now - (r.ord_at || r.created))}</p>
+      ${r.mail && !['ok', 'selbst'].includes(r.mail) ? `<p style="color:var(--bad)" title="${esc(r.mail)}">Bestätigung nicht gesendet</p>` : ''}${r.note ? `<p><bdi>${esc(r.note)}</bdi></p>` : ''}
+      ${r.status === 'neu' ? `<div class="row"><button class="btn" data-offer="${r.id}">Preis senden</button></div>` : STEP[r.status] ? `<div class="row"><button class="ghost" data-step="${r.id}">${STEP[r.status][1]}</button></div>` : ''}</article>`;
+  $('#app').innerHTML = head() + `<div class="werk"><h2>Anfragen und Bestellungen</h2><input id="rq" type="search" placeholder="Name, Ort oder Notiz suchen" value="${esc(rq)}"><button class="btn" id="add">Kunde eintragen</button></div>
+    ${reqs && !reqs.sender ? '<p class="note">Kunden bekommen noch keine E-Mails, weil der Absender fehlt. Wie das geht, steht in zentrale/README.md unter „E-Mails“. Über WhatsApp kannst du schon antworten.</p>' : ''}
+    <div class="brett">${[['neu', 'Neu', 'Keine neue Anfrage'], ['angebot', 'Preis gesendet', 'Niemand wartet'], ['bestellt', 'Bestellt', 'Noch nichts bestellt'], ['bezahlt', 'Bezahlt', 'Nichts zu verschicken'], ['verschickt', 'Verschickt', 'Nichts unterwegs']].map(([k, t, none]) => { const l = hit.filter(r => r.status === k); return `<section class="karte-box ${l.length ? '' : 'zu-leer'}"><h3>${t}<span>${l.length}</span></h3>${l.map(card).join('') || `<p class="nix">${none}</p>`}</section>`; }).join('')}</div>
+    ${q && !hit.length ? '<p class="leer">Nichts gefunden.</p>' : !all.length ? '<p class="leer">Noch keine Anfragen.</p>' : ''}
+    ${done.length ? `<details class="karte-box" style="padding:14px 18px;margin-top:16px" ${q ? 'open' : ''}><summary style="cursor:pointer;font-weight:600">Erledigt oder abgesagt (${done.length})</summary><div class="stimmen" style="padding:14px 0 0">${done.map(card).join('')}</div></details>` : ''}
+    ${data.interest.length ? `<details class="karte-box" style="padding:14px 18px;margin-top:16px"><summary style="cursor:pointer;font-weight:600">Nur E-Mail eingetragen (${data.interest.length})</summary><div class="row" style="margin:14px 0"><button class="ghost" id="copy">Adressen kopieren</button></div>${data.interest.map(p => `<div class="row" style="border-top:1px solid var(--line);padding:6px 0"><span style="flex:1;overflow-wrap:anywhere">${esc(p.email)}</span><span style="color:var(--muted);font-size:13.5px">${LN[p.lang] || ''}, ${ago(data.now - p.created)}</span><button class="icon-btn" data-delmail="${esc(p.email)}" title="Löschen" aria-label="Löschen">${TRASH}</button></div>`).join('')}</details>` : ''}`;
+  bindHead();
+  const byId = id => reqs.requests.find(r => r.id === Number(id));
+  $('#add').onclick = addReq;
+  $('#rq').oninput = e => { rq = e.target.value; const at = e.target.selectionStart; renderReq(); $('#rq').focus(); $('#rq').setSelectionRange(at, at); };
+  document.querySelectorAll('[data-offer]').forEach(b => b.onclick = e => { e.stopPropagation(); editOffer(byId(b.dataset.offer)); });
+  document.querySelectorAll('[data-step]').forEach(b => b.onclick = async e => { e.stopPropagation(); const r = byId(b.dataset.step), to = STEP[r.status][0]; b.disabled = true; try { await send('/admin/api/requests/save', { id: r.id, status: to, note: r.note }); toast('Jetzt unter „' + STAT[to] + '“'); load(); } catch (x) { b.disabled = false; toast(x.message); } });
+  document.querySelectorAll('[data-open]').forEach(b => { b.onclick = () => openReq(byId(b.dataset.open)); b.onkeydown = e => { if (e.key === 'Enter' && e.target === b) b.onclick(); }; });
   document.querySelectorAll('[data-delmail]').forEach(b => b.onclick = async () => {
     if (!confirm('Diese E-Mail-Adresse endgültig löschen?')) return;
     await call('/admin/api/interest/delete', { email: b.dataset.delmail }); load();
   });
   const cp = $('#copy');
-  if (cp) cp.onclick = async () => { await navigator.clipboard.writeText(data.interest.map(p => p.email).join(', ')); toast('Adressen kopiert'); };
-  document.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
-    if (!confirm('Diese Uhr aus der Liste entfernen? Meldet sie sich wieder, erscheint sie erneut.')) return;
-    await call('/admin/api/forget', { id: b.dataset.del }); load();
-  });
+  if (cp) cp.onclick = () => copy(data.interest.map(p => p.email).join(', '), 'Adressen kopiert');
+}
+// Knopf in der Benachrichtigung: …/#anfrage=12 öffnet gleich den Kunden
+function openFromLink() {
+  const m = location.hash.match(/^#anfrage=(\d+)$/), r = m && reqs && reqs.requests.find(x => x.id === Number(m[1]));
+  if (!m) return;
+  history.replaceState(null, '', location.pathname);
+  view = 'req'; render();
+  if (!r) toast('Diese Anfrage gibt es nicht mehr'); else if (r.status === 'neu') editOffer(r); else openReq(r);
+}
+function sheet(html, wide) {
+  const bg = document.createElement('div');
+  bg.className = 'sheet-bg'; bg.innerHTML = `<form class="sheet ${wide ? 'wide' : ''}" autocomplete="off">${html}</form>`;
+  document.body.append(bg);
+  bg.querySelectorAll('[data-x]').forEach(b => b.onclick = () => bg.remove());
+  return { bg, f: bg.querySelector('form'), err: bg.querySelector('.err'), $: s => bg.querySelector(s) };
+}
+function addReq() {
+  const s = sheet(`<h2>Kunde eintragen</h2><p class="hint" style="margin:-8px 0 14px">Für jemanden, der sich auf WhatsApp oder persönlich gemeldet hat.</p>
+    <label>Name</label><input name="name" dir="auto"><div class="grid2"><div><label>Telefon mit Ländervorwahl</label><input name="phone" type="tel" placeholder="+49 …"></div><div><label>E-Mail (freiwillig)</label><input name="email" type="email"></div></div>
+    <label>Sprache</label><select name="lang"><option value="ar">Arabisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select>
+    <div class="foot"><p class="err"></p><button type="button" class="ghost" data-x>Abbrechen</button><button class="btn">Eintragen</button></div>`);
+  s.f.onsubmit = async e => { e.preventDefault(); try { await send('/admin/api/requests/add', Object.fromEntries(new FormData(s.f))); s.bg.remove(); toast('Eingetragen'); load(); } catch (x) { s.err.textContent = x.message; } };
+}
+function openReq(r) {
+  const o = r.ord, d = digits(r), kv = (k, v) => v ? `<dt>${k}</dt><dd>${String(v).split('\n').map(z => `<bdi>${esc(z)}</bdi>`).join('\n')}</dd>` : '';
+  const s = sheet(`<h2><bdi>${esc(r.name || (o && o.name) || r.email || r.phone)}</bdi></h2>
+    <div class="grid2"><div><label>Stand</label><select name="status">${Object.keys(STAT).map(k => `<option value="${k}" ${k === r.status ? 'selected' : ''}>${STAT[k]}</option>`).join('')}</select></div><div><label>Preis</label><input value="${esc(r.offer_price || 'noch keiner')}" readonly></div></div>
+    <label>Meine Notiz (siehst nur du)</label><textarea name="note" dir="auto" placeholder="z. B. Sendungsnummer, bezahlt am …">${esc(r.note)}</textarea>
+    ${o ? `<h3>Bestellung</h3><dl class="kv">${kv('Farbe', COLORS[o.color])}${kv('Lieferung', o.pickup ? 'Persönliche Übergabe in Braunschweig an ' + o.name : addr(o))}${kv('Hinweis', o.note)}${kv('Bestellt', ago(reqs.now - r.ord_at))}</dl>
+      ${o.pickup ? '' : '<div class="row"><button type="button" class="ghost" data-adr>Adresse kopieren</button></div>'}
+      <h3>Widmung</h3>${o.ded ? '<canvas></canvas><div class="row"><button type="button" class="ghost" data-bin>Datei für die Uhr laden</button><button type="button" class="ghost" data-txt>Text kopieren</button></div>' : '<p style="margin:0;color:var(--muted)">Ohne Widmung</p>'}` : ''}
+    <h3>Kontakt</h3><dl class="kv">${kv('E-Mail', r.email)}${kv('Telefon', (o && o.phone) || r.phone)}${kv('Sprache', LN[r.lang])}${kv('Angefragt', ago(reqs.now - r.created))}${kv('Nachricht', r.message)}</dl>
+    <div class="row"><button type="button" class="ghost" data-of>${r.offer_at ? 'Preis noch einmal senden' : 'Preis senden'}</button>${d.length > 6 ? `<a class="ghost" href="https://wa.me/${d}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button type="button" class="ghost" data-link>Bestell-Link kopieren</button><button type="button" class="icon-btn" data-del title="Löschen" aria-label="Löschen">${TRASH}</button></div>
+    <div class="foot"><p class="err"></p><button type="button" class="ghost" data-x>Schließen</button><button class="btn">Speichern</button></div>`);
+  if (o && o.ded) {
+    Widmung.draw(s.$('canvas'), o.ded, 2);
+    s.$('[data-bin]').onclick = async () => { const a = document.createElement('a'); a.href = URL.createObjectURL(await Widmung.bin(o.ded)); a.download = `widmung-${r.id}.bin`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+    s.$('[data-txt]').onclick = () => copy([o.ded.head, o.ded.text, o.ded.sign].filter(Boolean).join('\n'), 'Widmung kopiert');
+  }
+  if (s.$('[data-adr]')) s.$('[data-adr]').onclick = () => copy(addr(o), 'Adresse kopiert');
+  s.$('[data-of]').onclick = () => { s.bg.remove(); editOffer(r); };
+  s.$('[data-link]').onclick = async () => { try { copy((await send('/admin/api/requests/link', { id: r.id })).link, 'Bestell-Link kopiert'); } catch (e) { s.err.textContent = e.message; } };
+  s.$('[data-del]').onclick = async () => { if (!confirm('Diese Anfrage mit allen Angaben endgültig löschen?')) return; await call('/admin/api/requests/delete', { id: r.id }); s.bg.remove(); load(); };
+  s.f.onsubmit = async e => { e.preventDefault(); try { await send('/admin/api/requests/save', { id: r.id, status: s.f.status.value, note: s.f.note.value }); s.bg.remove(); toast('Gespeichert'); load(); } catch (x) { s.err.textContent = x.message; } };
+}
+function editOffer(r) {
+  const o = reqs.offer, d = digits(r), i = (n, l, p) => `<label>${l}</label><input name="${n}" value="${esc(o[n] || '')}" placeholder="${p || ''}">`;
+  const s = sheet(`<h2>Preis an <bdi>${esc(r.name || r.email || r.phone)}</bdi> senden</h2><div class="offer"><div>
+      <div class="grid2"><div>${i('price', 'Preis', 'z. B. 50 €')}</div>
+      <div><label>Versand mit DHL</label><select name="ship"><option value="extra">kommt dazu</option><option value="incl">inklusive</option><option value="none">nicht erwähnen</option></select></div>
+      <div>${i('shipcost', 'Versandkosten (freiwillig)', 'z. B. 5 €')}</div>
+      <div><label>Sprache</label><select name="lang"><option value="ar">Arabisch</option><option value="de">Deutsch</option><option value="en">Englisch</option></select></div></div>
+      <label>Name in der Anrede</label><input name="name" value="${esc(r.name)}" dir="auto">
+      <label>Persönlicher Satz (freiwillig)</label><textarea name="note" dir="auto"></textarea>
+      <details ${o.revolut || o.paypal || o.iban ? '' : 'open'}><summary>Bezahlen</summary>${i('revolut', 'Revolut-Link (Kreditkarte, Google Pay)', 'https://revolut.me/…')}${i('paypal', 'PayPal-Link', 'https://paypal.me/…')}${i('holder', 'Kontoinhaber')}${i('iban', 'IBAN')}${i('bic', 'BIC (freiwillig)')}</details>
+      <p class="hint" style="margin:0">Preis, Versand und Bezahlen merkt sich die Zentrale. Was leer ist, steht nicht in der E-Mail.</p></div>
+      <div><iframe title="Vorschau" sandbox=""></iframe></div></div>
+    <div class="foot"><p class="err"></p><button type="button" class="ghost" data-x>Abbrechen</button>${d.length > 6 ? `<button type="button" class="${r.email ? 'ghost' : 'btn'}" data-wa>Per WhatsApp senden</button>` : ''}${r.email ? '<button class="btn" data-send>Per E-Mail senden</button>' : ''}</div>`, 1);
+  const { f, err, bg } = s, frame = s.$('iframe'), btn = s.$('[data-send]');
+  f.ship.value = o.ship || 'extra'; f.lang.value = LN[r.lang] ? r.lang : 'de';
+  const val = () => ({ id: r.id, ...Object.fromEntries(new FormData(f)) });
+  let tm = 0, n = 0;
+  const preview = async () => { const k = ++n; if (!f.price.value.trim()) { err.textContent = 'Bitte einen Preis eintragen'; return; } try { const x = await send('/admin/api/offer/preview', val()); if (k === n) { frame.srcdoc = x.html; err.textContent = ''; } } catch (e) { if (k === n) err.textContent = e.message; } };
+  f.oninput = () => { clearTimeout(tm); tm = setTimeout(preview, 350); };
+  if (s.$('[data-wa]')) s.$('[data-wa]').onclick = async () => {
+    const w = open('', '_blank'); if (w) w.opener = null;
+    try { const x = await send('/admin/api/offer/wa', val()), u = `https://wa.me/${d}?text=${encodeURIComponent(x.text)}`; if (w) w.location.href = u; else location.href = u; bg.remove(); toast('In WhatsApp noch auf Senden tippen'); load(); }
+    catch (e) { if (w) w.close(); err.textContent = e.message; }
+  };
+  f.onsubmit = async e => {
+    e.preventDefault(); if (!btn) return; btn.disabled = true; const was = btn.textContent; btn.textContent = 'Wird gesendet …';
+    try { await send('/admin/api/offer/send', val()); bg.remove(); toast('Antwort gesendet'); load(); }
+    catch (x) { err.textContent = x.message; btn.disabled = false; btn.textContent = was; }
+  };
+  preview();
+}
+
+// ---------- Karte: helle Vektorkarte (OpenFreeMap „Liberty“, wie im Tourplan). Jede Uhr steht in der Mitte ihrer Stadt.
+let karte = null, marks = [], pick = '', mapLib = null;
+const FOTO = { schwarz: 'hero-schwarz-de.webp', weiss: 'hero-weiss-de.webp' };
+function pinSvg(c, on) {
+  const w = c.color === 'weiss', body = w ? '#FBF3E3' : c.color === 'schwarz' ? '#1B1815' : '#B9AE9B', g = '#D29A3E';
+  return `<svg width="58" height="42" viewBox="0 0 58 42"><path d="M6 2h46l4 4v22l-4 4H34l-5 8-5-8H6l-4-4V6z" fill="${body}" stroke="${g}" stroke-width="2" stroke-linejoin="round"/><path d="M12.500 3v28M45.500 3v28" stroke="${g}" stroke-width="1.600"/><path d="M7.500 7.500l3 3-3 3-3-3zM7.500 19.500l3 3-3 3-3-3zM50.500 7.500l3 3-3 3-3-3zM50.500 19.500l3 3-3 3-3-3z" fill="none" stroke="${g}" stroke-width="1.300"/><rect x="16" y="7" width="26" height="19" rx="1.500" fill="#0B0A08" stroke="${g}" stroke-width=".800"/><text x="29" y="20" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="${c.color ? '#FFF4E6' : '#E8A04E'}" text-anchor="middle">${c.color ? '13:36' : '?'}</text><circle cx="52" cy="5" r="4.500" fill="${on ? '#2FA56A' : '#8A7F70'}" stroke="#fff" stroke-width="1.800"/></svg>`;
+}
+// Manche Browser zeichnen gerade keine Karte (Grafik-Beschleunigung aus, z. B. nach einem Treiber-Update ohne Neustart).
+const canDraw = () => { try { const g = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: true }); if (!g) return false; const i = g.getExtension('WEBGL_debug_renderer_info'), n = i ? String(g.getParameter(i.UNMASKED_RENDERER_WEBGL)) : ''; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(n); /* nachgeahmte 3D-Grafik ruckelt */ } catch (e) { return false; } };
+let flach = false, fk = null;
+// Kartenbild: OpenFreeMap „Liberty“ wie im Tourplan, mit deutschen Ortsnamen, kräftigen Straßennamen und Häusern in warmen Sandtönen.
+// Die Karte bleibt immer hell, auch im dunklen Modus.
+async function stil() {
+  const r = await fetch('https://tiles.openfreemap.org/styles/liberty'); if (!r.ok) throw 0;
+  const style = await r.json(), haus = style.layers.find(l => l.id === 'building-3d');
+  if (haus) haus.paint = { ...haus.paint, 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 5], 0, '#F3E8D2', 15, '#EBD9B4', 45, '#DDBB78'], 'fill-extrusion-opacity': .92 };
+  for (const l of style.layers) {
+    if (l.type === 'symbol' && l.layout && l.layout['text-field'] && /label|place|country|state|city|town|village/.test(l.id)) l.layout['text-field'] = ['coalesce', ['get', 'name:de'], ['get', 'name']];
+    if (/^highway-name-(minor|major)$/.test(l.id)) { l.minzoom = l.id === 'highway-name-major' ? 12 : 13.5; l.layout['text-font'] = ['Noto Sans Bold']; l.layout['text-size'] = ['interpolate', ['linear'], ['zoom'], 12, 11, 15, 13, 18, 16]; l.paint = { ...l.paint, 'text-color': '#2A2318', 'text-halo-color': '#fff', 'text-halo-width': 2 }; }
+  }
+  return style;
+}
+const laden = src => new Promise((ok, no) => { const x = document.createElement('script'); x.src = src; x.onload = ok; x.onerror = no; document.head.append(x); });
+const keine = () => { if ($('#karte')) $('#karte').innerHTML = '<p style="color:#6f6452;text-align:center;padding:120px 20px">Die Karte konnte nicht geladen werden. Bitte die Seite neu laden.</p>'; };
+// Dieselbe Karte ohne WebGL: OpenLayers zeichnet sie auf eine gewöhnliche Leinwand (flach, ohne 3D). Quelle: ../karte/karte.js
+let olLib = null, will3d = false;
+function info3d() {
+  pick = ''; list(); pins();
+  $('#kinfo').innerHTML = '<div class="karte-info"><button class="zu" aria-label="Schließen">✕</button><h2>3D geht gerade nicht</h2><p>Dein Browser kommt im Moment nicht an die Grafikkarte, zum Beispiel nach einem Treiber-Update. Starte den Computer einmal neu, dann klappt 3D hier.</p></div>';
+  $('#kinfo .zu').onclick = () => choose('');
+}
+function startFlat() {
+  olLib = olLib || laden('/karte.js');
+  Promise.all([olLib, stil()]).then(async ([, style]) => {
+    const box = $('#karte'); if (view !== 'home' || !box || (fk && fk.box === box)) return;
+    style.layers = style.layers.filter(l => l.type !== 'fill-extrusion');
+    const haus = style.layers.find(l => l.id === 'building'); if (haus) { delete haus.maxzoom; haus.paint = { 'fill-color': '#EFE3CB', 'fill-outline-color': '#DCCBA6' }; }
+    box.innerHTML = '<div class="fk"></div><div class="fkz"><button type="button" aria-label="Näher">+</button><button type="button" aria-label="Weiter weg">−</button><button type="button" class="dd" title="3D-Ansicht" aria-label="3D-Ansicht">3D</button></div><p class="flachinfo">© <a href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> © OpenMapTiles, Daten von OpenStreetMap</p>';
+    const v = new OLK.View({ center: OLK.fromLonLat([10.2, 51.2]), zoom: 6, minZoom: 2, maxZoom: 19, enableRotation: false, constrainResolution: true });
+    const map = new OLK.Map({ target: box.querySelector('.fk'), controls: [], view: v, interactions: OLK.interactions({ mouseWheelZoom: false, altShiftDragRotate: false, pinchRotate: false }) });
+    fk = { box, map };
+    map.on('click', e => { if (!e.originalEvent.target.closest('.pin')) choose(''); });
+    // Mausrad und Touchpad: weich auf den Mauszeiger zu, auch über einem Bilal
+    // und am Ende auf der nächsten ganzen Stufe einrasten, nur dort ist das Bild scharf
+    let ziel = null, punkt = null, lauf = 0, hin = 0;
+    const schritt = () => {
+      const d = ziel - v.getZoom(), fertig = Math.abs(d) < .004;
+      v.adjustZoom(fertig ? d : d * (still() ? 1 : .24), map.getCoordinateFromPixel(punkt) || undefined);
+      if (fertig) { lauf = 0; ziel = null; v.endInteraction(still() ? 0 : 180, hin, map.getCoordinateFromPixel(punkt) || undefined); } else lauf = requestAnimationFrame(schritt);
+    };
+    box.querySelector('.fk').addEventListener('wheel', e => {
+      e.preventDefault(); e.stopPropagation();
+      const dy = Math.max(-300, Math.min(300, e.deltaY * (e.deltaMode ? 33 : 1))) / (e.ctrlKey ? 45 : 190), r = e.currentTarget.getBoundingClientRect();
+      hin = dy < 0 ? -1 : 1; if (!lauf) { v.cancelAnimations(); v.beginInteraction(); }
+      ziel = Math.max(2, Math.min(19, (ziel === null ? v.getZoom() : ziel) - dy)); punkt = [e.clientX - r.left, e.clientY - r.top];
+      if (!lauf) lauf = requestAnimationFrame(schritt);
+    }, { capture: true, passive: false });
+    const [plus, minus, drei] = box.querySelectorAll('.fkz button'), zoom = d => v.animate({ zoom: v.getZoom() + d, duration: still() ? 0 : 220 }); plus.onclick = () => zoom(1); minus.onclick = () => zoom(-1);
+    // 3D zeichnet nur MapLibre mit WebGL. Gibt es das (auch nur nachgeahmt und langsamer), dorthin wechseln, sonst erklären
+    drei.onclick = () => {
+      let g = null; try { g = document.createElement('canvas').getContext('webgl2'); } catch (e) { /* aus */ }
+      if (!g) { info3d(); return; }
+      const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+      map.setTarget(null); fk = null; box.innerHTML = ''; will3d = true; startMap();
+    };
+    flat(); fitFlat();
+    await OLK.apply(map, style, { webfonts: '' });
+  }).catch(() => { olLib = null; if (fk) fk = null; keine(); });
+}
+function flat() {
+  if (!fk || fk.box !== $('#karte')) return;
+  fk.map.getOverlays().clear();
+  const by = {};
+  data.clocks.filter(c => c.lat !== null).forEach(c => (by[c.lat + ',' + c.lon] = by[c.lat + ',' + c.lon] || []).push(c));
+  for (const g of Object.values(by)) spread(g, (e, x, y) => fk.map.addOverlay(new OLK.Overlay({ element: e, position: OLK.fromLonLat([g[0].lon, g[0].lat]), positioning: 'bottom-center', offset: [x, y], stopEvent: false })));
+}
+function fitFlat() {
+  const on = data.clocks.filter(c => c.lat !== null), v = fk.map.getView(), p = on.find(c => c.id === pick), [w, h] = [fk.box.clientWidth, fk.box.clientHeight];
+  if (p) { v.setCenter(OLK.fromLonLat([p.lon, p.lat])); v.setZoom(11); return; }
+  if (on.length) v.fit(OLK.boundingExtent(on.map(c => OLK.fromLonLat([c.lon, c.lat]))), { size: [w, h], padding: [Math.min(110, h / 4), Math.min(170, w / 3), 50, Math.min(110, w / 5)], maxZoom: 11 });
+}
+function startMap() {
+  flach = !will3d && !canDraw();
+  if (flach) { info(); startFlat(); return; }
+  mapLib = mapLib || laden('/maplibre.js');
+  Promise.all([mapLib, stil()]).then(([, style]) => {
+    if (view !== 'home' || karte || !$('#karte')) return;
+    karte = new maplibregl.Map({ container: 'karte', style, center: [10.2, 51.2], zoom: 5, attributionControl: false, dragRotate: false, maxPitch: 70 }); d3 = null;
+    karte.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
+    karte.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
+    karte.addControl({ onAdd: () => { const d = document.createElement('div'); d.className = 'maplibregl-ctrl maplibregl-ctrl-group'; d.innerHTML = '<button type="button" id="d3" aria-pressed="false" title="3D-Ansicht" aria-label="3D-Ansicht">3D</button>'; d.firstChild.onclick = turn; return d; }, onRemove: () => {} }, 'top-right');
+    karte.scrollZoom.setWheelZoomRate(1 / 220); karte.touchZoomRotate.disableRotation(); karte.touchPitch.disable();
+    karte.on('click', () => choose(''));
+    pins(); fit(); if (will3d) { will3d = false; karte.once('load', turn); }
+  }).catch(() => { mapLib = null; keine(); });
+}
+// 3D: fliegt zur gewählten Uhr (sonst zur ersten) und kippt die Karte. Noch einmal tippen: zurück zur Ansicht davor
+let d3 = null;
+function turn() {
+  const c = data.clocks.find(x => x.id === pick && x.lat !== null) || data.clocks.find(x => x.lat !== null), k = karte, on = !d3;
+  if (on) {
+    d3 = { center: k.getCenter(), zoom: k.getZoom() };
+    k.flyTo({ center: c && k.getZoom() < 14 ? [c.lon, c.lat] : k.getCenter(), zoom: Math.max(k.getZoom(), 15.500), pitch: 60, bearing: -25, duration: 2200 });
+  } else { k.flyTo({ ...d3, pitch: 0, bearing: 0, duration: 1600 }); d3 = null; }
+  for (const h of [k.dragRotate, k.touchPitch]) on ? h.enable() : h.disable();
+  on ? k.touchZoomRotate.enableRotation() : k.touchZoomRotate.disableRotation();
+  $('.kwrap').classList.toggle('d3', on); $('#d3').setAttribute('aria-pressed', on); $('#d3').textContent = on ? '2D' : '3D';
+  $('#d3').title = on ? 'Zurück zur flachen Karte' : '3D-Ansicht'; $('#d3').setAttribute('aria-label', $('#d3').title);
+}
+function fit() {
+  const on = data.clocks.filter(c => c.lat !== null), p = on.find(c => c.id === pick);
+  if (p) return karte.jumpTo({ center: [p.lon, p.lat], zoom: 10 });
+  if (!on.length) return;
+  const b = new maplibregl.LngLatBounds(); on.forEach(c => b.extend([c.lon, c.lat]));
+  karte.fitBounds(b, { padding: { top: 110, bottom: 60, left: Math.min(110, innerWidth / 5), right: Math.min(160, innerWidth / 4) }, maxZoom: 10, animate: false });
+}
+// Ein Zeichen je Stadt, seine Spitze steht genau auf dem Ort; mehrere Uhren dort zeigt die Zahl, die Liste kommt beim Antippen
+function pins() {
+  info();
+  if (flach) { flat(); return; }
+  if (!karte) return;
+  marks.forEach(m => m.remove()); marks = [];
+  const by = {};
+  data.clocks.filter(c => c.lat !== null).forEach(c => (by[c.lat + ',' + c.lon] = by[c.lat + ',' + c.lon] || []).push(c));
+  for (const g of Object.values(by)) spread(g, (e, x, y) => marks.push(new maplibregl.Marker({ element: e, anchor: 'bottom', offset: [x, y] }).setLngLat([g[0].lon, g[0].lat]).addTo(karte)));
+}
+function spread(g, put) {
+  const c = g.find(x => x.id === pick) || g[0], ort = c.lat + ',' + c.lon, da = pick === c.id || pick === '@' + ort, e = document.createElement('button');
+  const t = g.length > 1 ? `${g.length} Bilals in ${c.city}` : c.note || c.name || c.id;
+  e.className = 'pin' + (da ? ' on' : ''); e.type = 'button'; e.title = t; e.setAttribute('aria-label', t);
+  e.innerHTML = pinSvg(c, g.some(isOn)) + (g.length > 1 ? `<b class="zahl">${g.length}</b>` : '');
+  e.onclick = ev => { ev.stopPropagation(); choose(g.length > 1 ? '@' + ort : c.id); };
+  put(e, 0, 0);
+}
+function info() {
+  const box = $('#kinfo'), c = data.clocks.find(x => x.id === pick);
+  if (!box) return;
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT' && box.dataset.id === pick) return;
+  box.dataset.id = pick;
+  if (pick[0] === '@') { // Stadt mit mehreren Uhren
+    const g = data.clocks.filter(x => x.lat !== null && '@' + x.lat + ',' + x.lon === pick);
+    if (!g.length) { box.innerHTML = ''; return; }
+    box.innerHTML = `<div class="karte-info"><button class="zu" aria-label="Schließen">✕</button><h2>${esc(g[0].city)}</h2><p>${g.length} Bilals</p><p class="ortn">Jede Uhr meldet nur ihre Stadt, keine Straße. Das Zeichen steht deshalb in der Stadtmitte. Steht eine Uhr woanders, tippe sie an und trag den Ort ein.</p><div class="ortl">${g.map(x => `<button class="uhrz" data-o="${esc(x.id)}">${pinSvg(x, isOn(x))}<b>${esc(x.note || x.name || x.id)}</b><small>${isOn(x) ? 'verbunden' : 'zuletzt ' + ago(data.now - x.last_seen)}</small></button>`).join('')}</div></div>`;
+    box.querySelector('.zu').onclick = () => choose(''); box.querySelectorAll('[data-o]').forEach(b => b.onclick = () => choose(b.dataset.o));
+    return;
+  }
+  if (!c) { box.innerHTML = ''; return; }
+  const on = data.now - c.last_seen < ONLINE_SEC, old = data.latest.build && c.build < data.latest.build;
+  box.innerHTML = `<div class="karte-info"><button class="zu" aria-label="Schließen">✕</button>${FOTO[c.color] ? `<img src="https://faresbadawi.github.io/adhan-wecker/bilal/assets/img/${FOTO[c.color]}" alt="">` : ''}
+    <h2>${esc(c.name || c.id)}</h2><p>${esc([c.city, c.country].filter(Boolean).join(', '))}</p>
+    <dl><dt>Version</dt><dd>${esc(c.version || '?')}${old ? ' (veraltet)' : ' (aktuell)'}</dd><dt>Status</dt><dd style="color:${on ? '#1f7a4c' : '#857963'}">${on ? 'verbunden' : 'zuletzt ' + ago(data.now - c.last_seen)}</dd><dt>Dabei seit</dt><dd>${new Date(c.first_seen * 1000).toLocaleDateString('de-DE')}</dd>${on && c.rssi ? `<dt>WLAN</dt><dd>${c.rssi > -65 ? 'gut' : c.rssi > -78 ? 'mittel' : 'schwach'}</dd>` : ''}</dl>
+    <div class="seg">${[['schwarz', 'Schwarz'], ['weiss', 'Weiß'], ['', 'Unbekannt']].map(([k, t]) => `<button data-c="${k}" class="${(c.color || '') === k ? 'on' : ''}">${t}</button>`).join('')}</div>
+    <label class="ortf">Ort<input data-ort placeholder="${esc(c.said || 'Stadt')}" value="${esc(c.place || '')}" maxlength="60"></label><p class="ortn">${c.place ? `Von dir eingetragen. In der App steht ${esc(c.said || 'kein Ort')}.` : c.said === 'Braunschweig' ? 'So in der App eingestellt. Braunschweig ist auch die Werkseinstellung: Steht die Uhr woanders, trag es hier ein.' : 'So in der App eingestellt. Das Zeichen steht in der Stadtmitte.'}</p>
+    <input data-notiz placeholder="Notiz, z. B. bei wem sie steht" value="${esc(c.note)}" maxlength="200" dir="auto">
+    ${old ? (c.update_wanted ? '<p style="margin:0">Update kommt beim nächsten Melden.</p>' : '<button class="btn" data-u>Aktualisieren</button>') : ''}<button class="weg" data-weg>Aus der Liste entfernen</button></div>`;
+  const save = async () => { try { await call('/admin/api/clock', { id: c.id, color: c.color, note: c.note, place: c.place }); toast('Gespeichert'); } catch (e) { toast('Speichern hat nicht geklappt'); } };
+  box.querySelector('.zu').onclick = () => choose('');
+  box.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { c.color = b.dataset.c; save(); refresh(); });
+  box.querySelector('[data-ort]').onchange = async e => { c.place = e.target.value.trim(); e.target.blur(); await save(); await load(); const n = data.clocks.find(x => x.id === c.id); if (n && n.lat === null) toast('Diesen Ort finde ich nicht'); else choose(c.id, true); };
+  box.querySelector('[data-notiz]').onchange = e => { c.note = e.target.value.trim(); save(); list(); todo(); };
+  box.querySelector('[data-weg]').onclick = async () => { if (!confirm('Diese Uhr aus der Liste entfernen? Farbe und Notiz gehen verloren. Meldet sie sich wieder, erscheint sie erneut.')) return; await call('/admin/api/forget', { id: c.id }); pick = ''; load(); };
+  const u = box.querySelector('[data-u]'); if (u) u.onclick = async () => { await call('/admin/api/update', { ids: [c.id] }); toast('Update angefordert'); load(); };
 }
 
 // ---------- Azan-Bibliothek (src/library.js): Stimmen anlegen, ersetzen, komprimieren, sortieren, löschen
@@ -233,28 +619,34 @@ async function loadLib() {
 const vBytes = v => ((v.files.n && v.files.n[0]) || 0) + ((v.files.f && v.files.f[0]) || 0);
 const hay = v => [v.id, ...Object.values(v.name || {}), ...Object.values(v.place || {}), v.country, FLAGS[v.country], v.license, v.h ? 'haramain mekka medina' : ''].join(' ').toLowerCase();
 
+let libC = '', libF = '', libSort = false;
+let regions; try { regions = new Intl.DisplayNames(['de'], { type: 'region' }); } catch (e) { /* alter Browser */ }
+const landName = k => { if (FLAGS[k]) return FLAGS[k]; try { return regions.of(k) || k; } catch (e) { return k; } };
+// Flagge aus dem Ländercode, z. B. EG
+const flag = k => /^[A-Z]{2}$/.test(k || '') ? String.fromCodePoint(...[...k].map(c => 0x1F1A5 + c.charCodeAt(0))) : '🌍';
+const land = v => v.country ? landName(v.country) : 'Ohne Land', vName = v => v.name.de || v.name.en || v.name.ar;
 function renderLib() {
-  if (!lib) { $('#app').innerHTML = head('Azan-Bibliothek') + '<div class="empty">Lade …</div>'; bindHead(); return; }
-  const total = lib.voices.reduce((n, v) => n + vBytes(v), 0);
-  $('#app').innerHTML = head(`${lib.voices.length} Stimmen · ${MB(total)} online`) + `
-    ${lib.ready ? '' : '<p class="note">Nur Ansicht: Zum Bearbeiten fehlen in der Zentrale noch die Geheimnisse GITHUB_TOKEN und LIBRARY_KEY (siehe zentrale/README.md).</p>'}
-    <div class="bar"><h2>Azan-Bibliothek</h2><button class="btn" id="add" ${lib.ready ? '' : 'disabled'}>+ Neue Stimme</button></div>
-    ${subs.length ? `<div class="bar"><h2>Neue Einsendungen aus der App (${subs.length})</h2></div><div class="list" id="subs" style="margin-bottom:22px">${subs.map(x => `<div class="clock voice sub">
-      <span class="dot on"></span>
-      <div class="name"><span class="ar" dir="rtl">${esc(x.meta.ar)}</span>${x.meta.en ? ` <small>· ${esc(x.meta.en)}</small>` : ''}</div>
-      <div class="meta"><span>${esc([x.meta.place, x.meta.country].filter(Boolean).join(', ') || 'Ort nicht angegeben')}</span><span>${ago(Math.floor(Date.now() / 1000) - x.created)}</span>
-        <span>Azan ${MB(x.files.n || 0)}${x.files.f ? ' · Fajr ' + MB(x.files.f) : ''}</span>${x.meta.contact ? `<span>von ${esc(x.meta.contact)}</span>` : ''}${x.meta.note ? `<span>„${esc(x.meta.note)}“</span>` : ''}</div>
-      <div class="acts">
-        <button class="pbtn ${playing === 'sub' + x.id + 'n' ? 'on' : ''}" data-splay="${x.id}:n">${playing === 'sub' + x.id + 'n' ? STOP : PLAY} Azan</button>
-        ${x.files.f ? `<button class="pbtn ${playing === 'sub' + x.id + 'f' ? 'on' : ''}" data-splay="${x.id}:f">${playing === 'sub' + x.id + 'f' ? STOP : PLAY} Fajr</button>` : ''}
-        <button class="btn" data-acc="${x.id}" ${lib.ready ? '' : 'disabled'}>Prüfen &amp; aufnehmen</button>
-        <button class="icon-btn" data-sdel="${x.id}" title="Ablehnen und löschen" aria-label="Löschen">${TRASH}</button>
-      </div></div>`).join('')}</div>` : ''}
-    <input class="search" id="q" type="search" placeholder="Suchen: Name, Land, Kennung …" value="${esc(libQ)}">
-    <div class="list" id="vl"></div>
-    <p class="hint">Änderungen sind nach 1–2 Minuten online. Jede Uhr hat nur die Stimme, die in der App gewählt wurde, und lädt sie erst dann. Ersetzt du die Datei einer Stimme, holt sich eine Uhr sie neu, wenn die Stimme dort noch einmal gewählt wird.</p>`;
+  if (!lib) { $('#app').innerHTML = head() + '<p class="leer">Lade die Stimmen …</p>'; bindHead(); return; }
+  const by = {}; lib.voices.forEach(v => { by[v.country || ''] = (by[v.country || ''] || 0) + 1; });
+  const cs = Object.entries(by).sort((a, b) => (a[0] === '') - (b[0] === '') || b[1] - a[1]);
+  if (libC && !(libC === '-' ? by[''] : by[libC])) libC = '';
+  $('#app').innerHTML = head() + `<div class="werk"><h2>${lib.voices.length} Stimmen</h2><input id="q" type="search" placeholder="Name, Ort oder Land suchen" value="${esc(libQ)}">
+      <select id="lf" aria-label="Zeigen"><option value="">Alle Stimmen</option><option value="f">Mit eigenem Fajr-Azan</option><option value="h">Mekka und Medina</option><option value="l">Lizenz ungeklärt</option></select>
+      <button class="ghost" id="sort" ${lib.ready ? '' : 'disabled'}>${libSort ? 'Fertig sortiert' : 'Reihenfolge ändern'}</button><button class="btn" id="add" ${lib.ready ? '' : 'disabled'}>Neue Stimme</button></div>
+    ${lib.ready ? '' : '<p class="note">Nur Ansicht: Zum Bearbeiten fehlen in der Zentrale noch GITHUB_TOKEN und LIBRARY_KEY (siehe zentrale/README.md).</p>'}
+    ${subs.length ? `<section class="karte-box" style="padding:16px 18px 6px;margin-bottom:16px"><h2 style="font-size:16px;margin:0 0 12px">Neu aus der App eingesendet</h2>${subs.map(x => `<div class="row" style="border-top:1px solid var(--line);padding:12px 0">
+      <div style="flex:1 1 260px"><b style="font:700 19px/1.5 Amiri,serif" dir="rtl">${esc(x.meta.ar)}</b> ${esc(x.meta.en || '')}<div style="color:var(--muted);font-size:13.5px">${esc([x.meta.place, x.meta.country].filter(Boolean).join(', ') || 'Ort nicht angegeben')}, ${ago(Math.floor(Date.now() / 1000) - x.created)}${x.meta.contact ? `, von ${esc(x.meta.contact)}` : ''}${x.meta.note ? `<br>„${esc(x.meta.note)}“` : ''}</div></div>
+      <button class="pbtn" data-splay="${x.id}:n">${PLAY} Azan</button>${x.files.f ? `<button class="pbtn" data-splay="${x.id}:f">${PLAY} Fajr</button>` : ''}
+      <button class="btn" data-acc="${x.id}" ${lib.ready ? '' : 'disabled'}>Prüfen und aufnehmen</button><button class="icon-btn" data-sdel="${x.id}" title="Ablehnen und löschen" aria-label="Ablehnen und löschen">${TRASH}</button></div>`).join('')}</section>` : ''}
+    <div class="chips laender">${[['', 'Alle Länder', lib.voices.length], ...cs.map(([k, n]) => [k || '-', k ? flag(k) + ' ' + landName(k) : 'Ohne Land', n])].map(([k, t, n]) => `<button class="chip ${libC === k ? 'on' : ''}" data-land="${esc(k)}">${esc(t)} <b>${n}</b></button>`).join('')}</div>
+    <div class="stimmen" id="vl"></div>
+    <p class="hint">Änderungen sind nach 1 bis 2 Minuten online. Ersetzt du die Datei einer Stimme, holt eine Uhr sie erst neu, wenn die Stimme dort noch einmal gewählt wird.</p>`;
   bindHead();
+  $('#lf').value = libF;
   $('#q').oninput = e => { libQ = e.target.value; libList(); };
+  $('#lf').onchange = e => { libF = e.target.value; libList(); };
+  $('#sort').onclick = () => { libSort = !libSort; if (libSort) { libQ = libC = libF = ''; } renderLib(); };
+  document.querySelectorAll('[data-land]').forEach(b => b.onclick = () => { libC = b.dataset.land; document.querySelectorAll('[data-land]').forEach(x => x.classList.toggle('on', x === b)); libList(); });
   $('#add').onclick = () => editVoice(null);
   document.querySelectorAll('[data-splay]').forEach(b => b.onclick = () => playSub(...b.dataset.splay.split(':')));
   document.querySelectorAll('[data-acc]').forEach(b => b.onclick = () => editVoice(null, subs.find(x => x.id === Number(b.dataset.acc))));
@@ -264,36 +656,29 @@ function renderLib() {
   });
   libList();
 }
-
 function libList() {
-  const q = libQ.trim().toLowerCase();
-  const all = lib.voices;
-  const shown = q ? all.filter(v => q.split(/\s+/).every(w => hay(v).includes(w))) : all;
-  const ed = lib.ready;
-  $('#vl').innerHTML = shown.length ? shown.map(v => {
-    const i = all.indexOf(v), n = v.files.n, f = v.files.f;
-    const open = /ungekl|unklar|unknown/i.test(v.license || '');
-    return `<div class="clock voice">
-      <span class="dot on" style="visibility:hidden"></span>
-      <div class="name"><span class="ar" dir="rtl">${esc(v.name.ar)}</span> <small>· ${esc(v.name.de || v.name.en)}</small></div>
-      <div class="meta"><span>${esc([v.place && (v.place.de || v.place.en), FLAGS[v.country] || v.country].filter(Boolean).join(' · ') || '—')}</span>${v.h ? '<span class="tag">Haramain</span>' : ''}
-        <span>Azan ${n ? MIN(n[2]) + ' · ' + MB(n[0]) : '—'}</span>
-        <span>${f ? 'Fajr ' + MIN(f[2]) + ' · ' + MB(f[0]) : 'Fajr: gleicher Azan'}</span>
-        <span class="tag">${esc(v.id)}</span>${open ? '<span class="tag old">Lizenz ungeklärt</span>' : ''}</div>
-      <div class="acts">
-        <button class="pbtn ${playing === v.id ? 'on' : ''}" data-play="${esc(v.id)}">${playing === v.id ? STOP : PLAY} Azan</button>
-        ${f ? `<button class="pbtn ${playing === v.id + '_fajr' ? 'on' : ''}" data-play="${esc(v.id)}_fajr">${playing === v.id + '_fajr' ? STOP : PLAY} Fajr</button>` : ''}
-        ${ed ? `<button class="icon-btn mv" data-mv="${i}:-1" ${q || i === 0 ? 'disabled' : ''} title="Nach oben" aria-label="Nach oben">${UP}</button>
-        <button class="icon-btn mv" data-mv="${i}:1" ${q || i === all.length - 1 ? 'disabled' : ''} title="Nach unten" aria-label="Nach unten">${DOWN}</button>
-        <button class="icon-btn mv" data-edit="${esc(v.id)}" title="Bearbeiten" aria-label="Bearbeiten">${EDIT}</button>
-        <button class="icon-btn" data-delv="${esc(v.id)}" title="Löschen" aria-label="Löschen">${TRASH}</button>` : ''}
-      </div></div>`;
-  }).join('') : `<div class="empty">${q ? 'Keine Stimme gefunden.' : 'Noch keine Stimme in der Bibliothek.'}</div>`;
+  const q = libQ.trim().toLowerCase(), all = lib.voices, unclear = v => /ungekl|unklar|unknown/i.test(v.license || '');
+  const sort = libSort && !q && !libC && !libF;
+  const shown = all.filter(v => (!libC || (v.country || '-') === libC) && (!libF || (libF === 'f' ? v.files.f : libF === 'h' ? v.h : unclear(v))) && (!q || q.split(/\s+/).every(w => hay(v).includes(w))));
+  const cnt = {}, code = v => v.country || ''; shown.forEach(v => { cnt[code(v)] = (cnt[code(v)] || 0) + 1; });
+  // Nach Ländern: die mit den meisten Stimmen zuerst, ohne Land am Ende. Beim Sortieren bleibt die echte Reihenfolge
+  const list = sort ? shown : [...shown].sort((a, b) => !code(a) - !code(b) || cnt[code(b)] - cnt[code(a)] || landName(code(a)).localeCompare(landName(code(b)), 'de'));
+  let last = null;
+  $('#vl').innerHTML = shown.length ? list.map(v => {
+    const k = code(v), kopf = sort || k === last ? '' : `<h3 class="landkopf"><i>${flag(k)}</i>${esc(k ? landName(k) : 'Ohne Land')} <small>${cnt[k]} ${cnt[k] === 1 ? 'Stimme' : 'Stimmen'}</small></h3>`; last = k;
+    const i = all.indexOf(v), n = v.files.n, f = v.files.f, lat = v.name.de || v.name.en;
+    return kopf + `<article class="st-k karte-box" data-v="${esc(v.id)}"><button class="spiel" data-play="${esc(v.id)}" aria-label="${esc(vName(v))} abspielen">${PLAY}</button>
+      <div class="n"><b dir="auto" lang="ar" style="text-align:left">${esc(v.name.ar)}</b>${lat ? `<span>${esc(lat)}</span>` : ''}<em class="lf"><i>${flag(k)}</i>${esc(land(v))}</em><small>${esc([v.place && (v.place.de || v.place.en || v.place.ar), n && MIN(n[2])].filter(Boolean).join(', '))}</small>
+        ${f ? `<div><button class="fajr" data-play="${esc(v.id)}_fajr">Fajr ${MIN(f[2])}</button></div>` : ''}</div>
+      <div class="a">${!lib.ready ? '' : sort ? `<button class="icon-btn mv" data-mv="${i}:-1" ${i === 0 ? 'disabled' : ''} title="Weiter nach vorn" aria-label="Weiter nach vorn">${UP}</button><button class="icon-btn mv" data-mv="${i}:1" ${i === all.length - 1 ? 'disabled' : ''} title="Weiter nach hinten" aria-label="Weiter nach hinten">${DOWN}</button>`
+        : `<button class="icon-btn mv" data-edit="${esc(v.id)}" title="Bearbeiten" aria-label="Bearbeiten">${EDIT}</button><button class="icon-btn" data-delv="${esc(v.id)}" title="Löschen" aria-label="Löschen">${TRASH}</button>`}</div></article>`;
+  }).join('') : `<p class="leer" style="grid-column:1/-1">${all.length ? 'Keine Stimme gefunden.' : 'Noch keine Stimme in der Bibliothek.'}</p>`;
+  mark();
   document.querySelectorAll('[data-play]').forEach(b => b.onclick = () => playLib(b.dataset.play));
   document.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => editVoice(lib.voices.find(v => v.id === b.dataset.edit)));
   document.querySelectorAll('[data-delv]').forEach(b => b.onclick = async () => {
     const v = lib.voices.find(x => x.id === b.dataset.delv);
-    if (!confirm(`„${v.name.de || v.name.en}“ aus der Bibliothek löschen?\nDie Datei verschwindet von GitHub Pages. Uhren, die diese Stimme schon haben, behalten sie.`)) return;
+    if (!confirm(`„${vName(v)}“ aus der Bibliothek löschen?\nDie Datei verschwindet von GitHub Pages. Uhren, die diese Stimme schon haben, behalten sie.`)) return;
     try { await call('/admin/api/library/delete', { id: v.id }); toast('Gelöscht'); loadLib(); } catch (e) { toast('Löschen fehlgeschlagen'); }
   });
   document.querySelectorAll('[data-mv]').forEach(b => b.onclick = async () => {
@@ -305,32 +690,42 @@ function libList() {
   });
 }
 
-function playLib(key) {
-  if (player) { player.pause(); player = null; }
-  if (playing === key) { playing = ''; libList(); return; }
-  playing = key;
-  player = new Audio(lib.base + key + '.mp3?' + Date.now());
-  const end = () => { if (playing === key) { playing = ''; libList(); } };
-  player.onended = end; player.onerror = () => { end(); toast('Datei noch nicht online'); };
-  player.play().catch(end);
-  libList();
+// Player unten: läuft weiter, während du suchst
+function mark() {
+  document.querySelectorAll('[data-play], [data-splay]').forEach(b => {
+    const on = !!playing && (b.dataset.play || 'sub' + b.dataset.splay.replace(':', '')) === playing;
+    b.classList.toggle('on', on);
+    if (b.classList.contains('spiel')) b.innerHTML = on ? STOP : PLAY;
+  });
+  document.querySelectorAll('.st-k').forEach(k => k.classList.toggle('on', !!playing && (playing === k.dataset.v || playing === k.dataset.v + '_fajr')));
 }
-
+function stopPlay() { if (player) { player.pause(); if (player.src.startsWith('blob:')) URL.revokeObjectURL(player.src); player = null; } playing = ''; $('#spieler').hidden = true; mark(); }
+function startPlay(key, url, title, failed) {
+  stopPlay(); playing = key; const a = player = new Audio(url), bar = $('#spieler');
+  bar.innerHTML = `<button class="spiel" aria-label="Pause oder weiter">${STOP}</button><b dir="auto">${esc(title)}</b><input type="range" min="0" max="1000" value="0" aria-label="Stelle"><span>0:00</span><button class="icon-btn" aria-label="Schließen" style="padding:6px">✕</button>`;
+  bar.hidden = false;
+  const [pp, x] = bar.querySelectorAll('button'), r = bar.querySelector('input'), t = bar.querySelector('span');
+  const PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+  pp.onclick = () => { a.paused ? a.play() : a.pause(); }; x.onclick = stopPlay; r.oninput = () => { if (a.duration) a.currentTime = r.value / 1000 * a.duration; };
+  a.onplay = () => { pp.innerHTML = PAUSE; }; a.onpause = () => { pp.innerHTML = PLAY; };
+  a.ontimeupdate = () => { if (a.duration) r.value = a.currentTime / a.duration * 1000; t.textContent = MIN(Math.floor(a.currentTime)); };
+  a.onended = () => { if (player === a) stopPlay(); }; a.onerror = () => { if (player === a) { stopPlay(); toast(failed); } };
+  a.play().catch(() => {}); mark();
+}
+function playLib(key) {
+  if (playing === key) return stopPlay();
+  const v = lib.voices.find(x => x.id === key || x.id + '_fajr' === key);
+  startPlay(key, lib.base + key + '.mp3?' + Date.now(), vName(v) + (v.id === key ? '' : ' (Fajr)'), 'Datei noch nicht online');
+}
 async function subBytes(id, slot) {
   const r = await fetch(`/admin/api/library/submission/${id}/${slot}`, { headers: { authorization: 'Bearer ' + pass } });
   if (!r.ok) throw new Error('http');
   return r.arrayBuffer();
 }
 async function playSub(id, slot) {
-  const key = 'sub' + id + slot;
-  if (player) { player.pause(); player = null; }
-  if (playing === key) { playing = ''; renderLib(); return; }
-  try {
-    const url = URL.createObjectURL(new Blob([await subBytes(id, slot)], { type: 'audio/mpeg' }));
-    playing = key; player = new Audio(url);
-    player.onended = () => { URL.revokeObjectURL(url); if (playing === key) { playing = ''; renderLib(); } };
-    player.play(); renderLib();
-  } catch (e) { toast('Datei nicht ladbar'); }
+  if (playing === 'sub' + id + slot) return stopPlay();
+  try { const m = subs.find(x => x.id === Number(id)).meta; startPlay('sub' + id + slot, URL.createObjectURL(new Blob([await subBytes(id, slot)], { type: 'audio/mpeg' })), (m.en || m.ar) + (slot === 'f' ? ' (Fajr)' : ''), 'Datei nicht ladbar'); }
+  catch (e) { toast('Datei nicht ladbar'); }
 }
 
 // ---------- Komprimieren im Browser: Mono, 22,05 kHz, Lautstärke angleichen, Stille weg, MP3 mit lamejs

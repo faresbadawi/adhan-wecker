@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "node scripts/clean.js && vite build && node scripts/gzip.js",
     "build:pwa": "vite build --mode pwa && node scripts/pwa.js",
+    "build:sim": "vite build --mode sim && node scripts/sim.js",
     "build:app": "vite build --mode app"
   },
   "dependencies": {

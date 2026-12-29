@@ -19,6 +19,7 @@ import Display from './pages/Display.jsx';
 import Language from './pages/Language.jsx';
 import Wifi from './pages/Wifi.jsx';
 import Device from './pages/Device.jsx';
+import Clocks from './pages/Clocks.jsx';
 import Install from './pages/Install.jsx';
 import Calendar from './pages/Calendar.jsx';
 import Night from './pages/Night.jsx';
@@ -102,6 +103,7 @@ export default function App() {
             <Route path="/settings/lang" element={<Language />} />
             <Route path="/settings/wifi" element={<Wifi />} />
             <Route path="/settings/device" element={<Device />} />
+            <Route path="/settings/clocks" element={<Clocks />} />
             <Route path="/install" element={<Install />} />
             <Route path="/calendar" element={<Calendar />} />
             <Route path="/night" element={<Night />} />

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Bilal · Simulator</title>
+<!-- Bilal und die Handy-App nebeneinander, für die Zentrale. Links die Oberfläche der Uhr als WebAssembly in doppelter Auflösung
+     (sim/build.sh x2 -> sim/out2), rechts die echte App (npm run build:sim -> sim/app), verbunden über window.bilal. -->
+<style>
+  :root { --text: #2a2318; --muted: #75684f; --line: #d9ccb0; --btn: #fffdf8; --gold: #8a5a12; }
+  .dunkel { --text: #f6ead8; --muted: #b7a68c; --line: #4a3d28; --btn: #211b13; --gold: #e8b968; }
+  * { box-sizing: border-box; } html, body { margin: 0; height: 100%; background: transparent; color: var(--text); font: 15px/1.5 Inter, system-ui, sans-serif; }
+  main { min-height: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; align-content: center; gap: 26px 48px; padding: 14px; }
+  .uhr { flex: 1 1 520px; max-width: 900px; min-width: 0; } .schirm { position: relative; aspect-ratio: 1496 / 868; } .schirm img { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 10px 16px #0004); } .schirm .s, .dunkel .schirm .w { display: none; } .dunkel .schirm .s { display: block; } #led { position: absolute; inset: 12% 6% -5%; border-radius: 50%; filter: blur(38px); opacity: 0; transition: opacity .3s; }
+  canvas { position: absolute; left: 22.26%; top: 17.86%; width: 55.48%; height: 64.29%; background: #000; cursor: pointer; touch-action: none; }
+  .leiste { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 0; }
+  button { font: inherit; font-weight: 600; font-size: 14px; line-height: 1; color: var(--gold); background: var(--btn); border: 1px solid var(--line); border-radius: 99px; padding: 11px 16px; cursor: pointer; } button:hover, button:focus-visible { border-color: var(--gold); } button.an { background: #e2a24a; color: #241803; border-color: #e2a24a; }
+  p { margin: 10px 0 0; text-align: center; color: var(--muted); font-size: 13.5px; }
+  .handy { flex: none; background: #14110d; border: 2px solid #5c4a2c; border-radius: 36px; padding: 11px; box-shadow: 0 8px 22px #0003; } .rahmen { position: relative; width: calc(390px * var(--k)); height: calc(800px * var(--k)); background: #0b0c0c; } .rahmen::after { content: ''; position: absolute; inset: 0; border-radius: 24px; box-shadow: 0 0 0 10.5px #14110d; pointer-events: none; } iframe { position: absolute; left: 0; top: 0; width: 390px; height: 800px; border: 0; transform: scale(var(--k)); transform-origin: 0 0; }
+  @media (max-width: 760px) { main { align-content: flex-start; padding: 4px 0 14px; } button { padding: 10px 12px; font-size: 13px; } .leiste { gap: 6px; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="uhr" aria-label="Bilal"><div class="schirm"><i id="led"></i><img class="w" src="assets/img/sim-weiss.webp" alt=""><img class="s" src="assets/img/sim-schwarz.webp" alt=""><canvas id="c" width="960" height="640" aria-label="Bildschirm von Bilal"></canvas></div>
+    <div class="leiste"><button id="azan">Azan abspielen</button><button id="wlan">Einrichtung zeigen</button><button id="neu">Bilal neu starten</button></div>
+    <p id="info">Die App ist mit diesem Bilal verbunden.</p></section>
+  <section class="handy" aria-label="Handy-App"><div class="rahmen"><iframe id="app" title="Bilal-App" allow="geolocation"></iframe></div></section>
+</main>
+<script src="sim/out2/bilal-sim.js?v=202612292300"></script>
+<script>
+const $ = s => document.querySelector(s), V = '?v=202612292300', W = 960, H = 640, audio = new Audio();
+if (/[?&]dunkel/.test(location.search)) document.documentElement.classList.add('dunkel');
+const size = () => { const h = innerHeight - 60; $('.handy').style.setProperty('--k', Math.max(.6, Math.min(1, innerWidth < 760 ? (innerWidth - 56) / 390 : h / 800)).toFixed(3)); };
+addEventListener('resize', size); size();
+
+let M = null, boot = 0, booted = 0, version = '', wetter = null, atTouch = 0, setup = false, end = null, wort = null;
+async function start(l) {
+  const id = ++boot; M = null; const m = await BilalSim({ locateFile: f => 'sim/out2/' + f + V }); if (id !== boot) return;
+  m.onEvent = (t, v) => bilal.onEvent && bilal.onEvent(t, v);
+  m.ccall('sim_init', null, ['string'], [l]); M = m; booted = performance.now(); setup = false; $('#wlan').classList.remove('an');
+  if (bilal.onStart) bilal.onStart();
+}
+const SKY = c => c === 0 ? 0 : c <= 2 ? 1 : c === 3 ? 2 : c <= 48 ? 3 : c <= 57 ? 4 : c <= 67 ? 5 : c <= 77 ? 6 : c <= 82 ? 5 : c <= 86 ? 6 : 7;
+const HIMMEL = ['clear', 'partly_cloudy', 'cloudy', 'fog', 'drizzle', 'rain', 'snow', 'thunder'];
+// Verbindung für die App im Rahmen (webapp/src/lib/simclock.js)
+window.bilal = {
+  ready: () => !!M, version: () => version, touched: () => atTouch, weather: () => wetter,
+  call(n, a) { if (M) return M.ccall(n, 'number', a.map(v => (typeof v === 'string' ? 'string' : 'number')), a); },
+  restart: l => start(l),
+  pixels(d) { if (!M) return; const p = M._malloc(d.length); M.HEAPU8.set(d, p); M._sim_background_px(p); },
+  light(p) { $('#c').style.filter = p >= 100 ? '' : `brightness(${(.18 + .82 * p / 100).toFixed(2)})`; },
+  led(r, g, b) { const on = r + g + b > 0; $('#led').style.cssText = on ? `opacity:1;background:rgb(${r},${g},${b})` : ''; },
+  play(src, vol, loop, onEnd) { end = onEnd || null; audio.loop = !!loop; audio.volume = Math.max(0, Math.min(1, vol)); audio.src = src.startsWith('sounds/') ? 'sim/app/' + src : src; audio.play().catch(() => {}); },
+  volume(v) { audio.volume = Math.max(0, Math.min(1, v)); },
+  stop() { end = null; audio.pause(); },
+  async place(o) {
+    this.call('sim_set_location', [o.lat, o.lng, o.off, o.name]);
+    $('#info').textContent = `Die App ist mit diesem Bilal verbunden. ${o.name}${version ? ' · Version ' + version : ''}`;
+    const k = o.lat + '|' + o.lng, m = M; if (wort !== k) wetter = null; wort = k;
+    try {
+      const f = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${o.lat}&longitude=${o.lng}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3`).then(r => r.json());
+      if (m !== M || wort !== k) return;
+      const c = f.current, d = f.daily, R = Math.round, rain = d.precipitation_probability_max?.[0] ?? -1;
+      this.call('sim_set_weather', [c.temperature_2m, c.apparent_temperature, R(c.relative_humidity_2m), c.wind_speed_10m, SKY(c.weather_code), rain, ...[0, 1, 2].flatMap(i => [SKY(d.weather_code[i]), R(d.temperature_2m_max[i]), R(d.temperature_2m_min[i])])]);
+      wetter = { temp: R(c.temperature_2m), sky: HIMMEL[SKY(c.weather_code)], ...(rain >= 0 ? { rain } : {}) }; if (this.onWeather) this.onWeather();
+    } catch (e) { /* ohne Netz bleibt das Wetter, wie es ist */ }
+  },
+};
+audio.onended = () => { const f = end; end = null; if (f) f(); };
+
+const cv = $('#c'), x = cv.getContext('2d'), img = x.createImageData(W, H);
+const at = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * (W - 1)), Math.round((e.clientY - r.top) / r.height * (H - 1))]; };
+let down = false;
+cv.onpointerdown = e => { if (!M) return; down = true; atTouch = Date.now(); cv.setPointerCapture(e.pointerId); M._sim_touch(...at(e), 1); };
+cv.onpointermove = e => { if (down && M) M._sim_touch(...at(e), 1); };
+cv.onpointerup = cv.onpointercancel = e => { if (down && M) M._sim_touch(...at(e), 0); down = false; atTouch = Date.now(); };
+(function loop() { if (M) { M._sim_tick(); if (M && M._sim_dirty()) { const f = M._sim_frame(); img.data.set(M.HEAPU8.subarray(f, f + W * H * 4)); x.putImageData(img, 0, 0); } } requestAnimationFrame(loop); })();
+
+$('#azan').onclick = () => { if (bilal.demo && M && performance.now() - booted > 4200) bilal.demo(); };
+$('#neu').onclick = () => { audio.pause(); start(lang()); };
+$('#wlan').onclick = () => { if (!M) return; setup = !setup; M._sim_setup(setup ? 1 : 0); $('#wlan').classList.toggle('an', setup); };
+setInterval(() => { const on = !!(bilal.playing && bilal.playing()); $('#azan').classList.toggle('an', on); $('#azan').textContent = on ? 'Azan stoppen' : 'Azan abspielen'; }, 300);
+const lang = () => { try { return ({ ar: 'ar', de: 'de' })[localStorage.getItem('lang') || 'de'] || 'en'; } catch (e) { return 'de'; } };
+// Beim ersten Mal Deutsch (nur eingebettet: der Speicher ist dann von der App des Nutzers getrennt)
+if (window.top !== window) try { if (!localStorage.getItem('lang')) localStorage.setItem('lang', 'de'); } catch (e) { /* gesperrt */ }
+fetch('sim/out2/version.txt' + V).then(r => r.ok ? r.text() : '').then(t => { version = t.trim(); }).catch(() => {}).finally(() => { start(lang()); $('#app').src = 'sim/app/index.html'; });
+</script>
+</body>
+</html>

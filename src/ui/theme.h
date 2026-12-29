@@ -19,8 +19,20 @@ extern "C"
 
 namespace theme
 {
+#ifdef BOARD_CROWPANEL7
+    // Bilal 7 Zoll: Einheiten der 3,5"-Oberfläche, 1,5-fach = 800x480 Pixel (siehe ui_scale.h)
+    constexpr lv_coord_t SCREEN_W = 533;
+    constexpr lv_coord_t SCREEN_H = 320;
+    constexpr lv_coord_t BG_W = 800, BG_H = 480; // Hintergrund in Pixeln
+#else
     constexpr lv_coord_t SCREEN_W = 480;
     constexpr lv_coord_t SCREEN_H = 320;
+#ifdef SIM_X2
+    constexpr lv_coord_t BG_W = 960, BG_H = 640; // Simulator in doppelter Auflösung
+#else
+    constexpr lv_coord_t BG_W = SCREEN_W, BG_H = SCREEN_H;
+#endif
+#endif
     constexpr lv_coord_t MARGIN = 24;
 
     // Fläche hinter Karten und Overlays. Sie folgt der Hauptschrift: helle Schrift = dunkle Fläche,
@@ -56,6 +68,8 @@ namespace theme
     constexpr const char *LIGHT_BG = "hell";
     lv_obj_t *background(lv_obj_t *parent);
     bool setBackground(const char *name);
+    // Hintergrund direkt aus dem Speicher (BG_W x BG_H, RGB565 mit hohem Byte zuerst); die Daten müssen bleiben
+    void setBackgroundPixels(uint8_t *data);
 
     // Unsichtbarer Container ohne Stil, Scrollen und Klicks
     lv_obj_t *box(lv_obj_t *parent);
@@ -85,3 +99,5 @@ namespace theme
     // An der Anfangsseite der Sprache ausrichten: Arabisch rechts, sonst links (x = Abstand zum Rand)
     void alignStart(lv_obj_t *obj, lv_coord_t x, lv_coord_t y);
 }
+
+#include "ui_scale.h" // nur bei BOARD_CROWPANEL7 wirksam

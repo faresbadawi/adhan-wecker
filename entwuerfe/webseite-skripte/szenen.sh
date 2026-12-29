@@ -1,0 +1,4 @@
+cd "$(dirname "$0")"; P=$PWD; r(){ blender -b -P render.py -- "$1" 2>&1 | grep -E 'Error|Trace|PUNKT|Saved /'; }
+r "{\"szene\":\"aufbau\",\"dreh\":-60,\"hoch\":20,\"w\":1500,\"h\":820,\"sm\":260,\"uis\":[[\"$P/ui/ar-dev-1.png\",\"$P/roh/aufbau.png\"],[\"$P/ui/de-dev-1.png\",\"$P/roh/aufbau-de.png\"],[\"$P/ui/en-dev-1.png\",\"$P/roh/aufbau-en.png\"]]}"
+r "{\"szene\":\"umfang\",\"dreh\":-20,\"hoch\":32,\"w\":1300,\"h\":980,\"sm\":260,\"uis\":[[\"$P/ui/ar-dev-2.png\",\"$P/roh/umfang.png\"],[\"$P/ui/de-dev-2.png\",\"$P/roh/umfang-de.png\"],[\"$P/ui/en-dev-2.png\",\"$P/roh/umfang-en.png\"]]}"
+for l in ar de en; do x=-$l; [ $l = ar ] && x=; r "{\"szene\":\"handy\",\"dreh\":-14,\"hoch\":12,\"w\":1400,\"h\":930,\"sm\":260,\"ui\":\"$P/ui/$l-dev-2.png\",\"app\":\"$P/ui/$l-azan.png\",\"out\":\"$P/roh/handy$x.png\"}"; done

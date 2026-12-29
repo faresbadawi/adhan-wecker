@@ -51,6 +51,8 @@ setupIonicReact({ mode: 'ios', swipeBackEnabled: true, hardwareBackButton: true 
 
 // Service Worker gibt es nur in sicheren Kontexten (HTTPS oder als sicher markierter Ursprung)
 // (nicht in der Android-App: dort liefert die App die Dateien selbst aus)
-if ('serviceWorker' in navigator && !window.BilalNative) navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => {});
+if (import.meta.env.MODE !== 'sim' && 'serviceWorker' in navigator && !window.BilalNative) navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(() => {});
 
-createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>);
+const start = () => createRoot(document.getElementById('root')).render(<ErrorBoundary><App /></ErrorBoundary>);
+if (import.meta.env.MODE === 'sim') import('./lib/simclock.js').then(m => { m.startSim(); start(); }); // Simulator der Zentrale: Bilal daneben statt einer echten Uhr
+else start();

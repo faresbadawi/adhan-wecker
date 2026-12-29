@@ -183,7 +183,7 @@ export default function Display() {
                   {bgs.filter(fitsCase).map(n => (
                     <div className="bgwrap" key={n}>
                       <button className={'bg' + (n === S.background ? ' sel' : '')} onClick={() => save({ background: n })}>
-                        <img src={`/bg/${encodeURIComponent(n)}.jpg?v=${bgVer}`} alt={n} loading="lazy" />
+                        <img src={import.meta.env.MODE === 'sim' ? window.simBg(n) : `/bg/${encodeURIComponent(n)}.jpg?v=${bgVer}`} alt={n} loading="lazy" />
                       </button>
                       {n === 'custom' && <button className="bgdel" aria-label={t('delete')} onClick={delBg}><IonIcon icon={trashOutline} /></button>}
                     </div>

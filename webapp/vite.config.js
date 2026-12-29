@@ -4,18 +4,19 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 // Modi: Standard = Uhr (../data/www); app = Bündel in der Android-App (nur Handy-Betrieb, Pfade ab /);
+// sim = App im Simulator der Zentrale (../website/sim/app, verbunden mit dem Bilal daneben, siehe src/lib/simclock.js);
 // pwa = Web-App für Handys ohne Uhr im Netz (../pwa, relative Pfade, damit sie auch in einem Unterordner läuft)
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
-  base: mode === 'pwa' ? './' : '/',
+  base: mode === 'pwa' || mode === 'sim' ? './' : '/',
   build: {
-    outDir: mode === 'pwa' ? '../pwa' : '../data/www',
-    emptyOutDir: mode === 'pwa',
+    outDir: mode === 'pwa' ? '../pwa' : mode === 'sim' ? '../website/sim/app' : '../data/www',
+    emptyOutDir: mode === 'pwa' || mode === 'sim',
     assetsDir: 'assets',
     cssCodeSplit: false,
     modulePreload: false,
     chunkSizeWarningLimit: 3000,
-    rollupOptions: { output: { entryFileNames: 'assets/app.js', chunkFileNames: 'assets/[name]-[hash].js', assetFileNames: 'assets/[name][extname]' } },
+    rollupOptions: { output: { entryFileNames: mode === 'sim' ? 'assets/app-[hash].js' : 'assets/app.js', chunkFileNames: 'assets/[name]-[hash].js', assetFileNames: mode === 'sim' ? 'assets/[name]-[hash][extname]' : 'assets/[name][extname]' } },
   },
   // Entwicklung am PC: API-Aufrufe an die echte Uhr weiterreichen (andere Adresse: CLOCK=http://192.168.x.y npm run dev)
   server: { proxy: {

@@ -90,7 +90,7 @@ namespace weather_screen
         for (int i = 0; i < DAYS; i++)
         {
             lv_obj_t *name = image(s_content, lang::text(NAMES[i]), Role::ACCENT);
-            lv_obj_set_pos(name, colX(i) + (COL_W - lang::text(NAMES[i])->header.w) / 2, 197);
+            lv_obj_set_pos(name, colX(i) + (COL_W - ui_px(lang::text(NAMES[i])->header.w)) / 2, 197);
             // Symbol über den Temperaturen, mittig in der Spalte
             lv_obj_t *r = box(s_content);
             lv_obj_set_pos(r, colX(i), 238);

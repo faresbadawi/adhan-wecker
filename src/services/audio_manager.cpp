@@ -1,13 +1,21 @@
 #include "audio_manager.h"
 #include <Audio.h>
 #include <atomic>
+#ifndef BOARD_CROWPANEL7
 #include "hal/es8311.h"
+#endif
 
 namespace audio
 {
+#ifdef BOARD_CROWPANEL7
+    // CrowPanel 7.0": I2S-Verstärker ohne Codec und ohne Abschaltpin
+    static constexpr int PIN_MCLK = -1, PIN_BCLK = 42, PIN_LRCK = 18, PIN_DOUT = 17;
+    static constexpr int PIN_AMP_SHUTDOWN = -1;
+#else
     // I2S-Pins laut LCDwiki
     static constexpr int PIN_MCLK = 17, PIN_BCLK = 18, PIN_LRCK = 21, PIN_DOUT = 15;
     static constexpr int PIN_AMP_SHUTDOWN = 1; // SC8002B, LOW = Verstärker an
+#endif
 
     struct Command
     {
@@ -25,11 +33,18 @@ namespace audio
     static std::atomic<int> s_pending{0}; // gesendete, noch nicht bearbeitete Befehle
     static volatile uint32_t s_elapsed = 0, s_duration = 0;
 
-    static void amp(bool on) { digitalWrite(PIN_AMP_SHUTDOWN, on ? LOW : HIGH); }
+    static void amp(bool on)
+    {
+        if (PIN_AMP_SHUTDOWN >= 0)
+            digitalWrite(PIN_AMP_SHUTDOWN, on ? LOW : HIGH);
+    }
 
     static void createPlayer()
     {
         s_audio = new Audio();
+#ifdef BOARD_CROWPANEL7
+        s_audio->settings.DMA_DESC_NUM = 12; // 24 statt 64 kB interner RAM, den braucht der große Bildschirm (70 ms Vorrat)
+#endif
         s_audio->setPinout(PIN_BCLK, PIN_LRCK, PIN_DOUT, PIN_MCLK);
         s_audio->setVolume(s_volume);
     }
@@ -69,7 +84,10 @@ namespace audio
                 s_elapsed = s_audio->getAudioCurrentTime();
                 s_duration = s_audio->getAudioFileDuration();
                 if (!s_audio->isRunning())
+                {
                     s_playing = false; // Datei zu Ende
+                    Serial.printf("Audio: fertig nach %u s\n", (unsigned)s_duration);
+                }
             }
             if (!s_playing)
                 amp(false);
@@ -80,6 +98,10 @@ namespace audio
 
     bool begin(uint8_t decoderVolume, uint8_t codecVolume)
     {
+#ifdef BOARD_CROWPANEL7
+        const bool codecOk = true; // kein Codec, die Lautstärke regelt nur der Decoder
+        (void)codecVolume;
+#else
         pinMode(PIN_AMP_SHUTDOWN, OUTPUT);
         amp(false);
 
@@ -87,6 +109,7 @@ namespace audio
         if (codecOk)
             es8311::setVolume(codecVolume);
         Serial.printf("Audio: ES8311 %s\n", codecOk ? "OK" : "antwortet nicht");
+#endif
 
         s_volume = decoderVolume;
         createPlayer();
@@ -123,3 +146,5 @@ namespace audio
     uint32_t elapsedSeconds() { return s_elapsed; }
     uint32_t durationSeconds() { return s_duration; }
 }
+
+// Bilal 7 Zoll: die Verstärkung (audio_process_i2s) steht in src/boards/crowpanel7/loudness7.cpp

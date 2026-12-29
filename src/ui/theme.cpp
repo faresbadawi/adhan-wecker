@@ -1,5 +1,12 @@
 #include "theme.h"
-#include <LittleFS.h>
+#include "services/fs_main.h"
+
+#ifdef BOARD_CROWPANEL7
+namespace board7
+{
+    bool builtinBackground(uint8_t *dst, size_t size); // src/boards/crowpanel7/hal7.cpp
+}
+#endif
 
 namespace theme
 {
@@ -98,12 +105,24 @@ namespace theme
 
     bool setBackground(const char *name)
     {
-        constexpr size_t SIZE = SCREEN_W * SCREEN_H * 2; // RGB565
+        constexpr size_t SIZE = BG_W * BG_H * 2; // RGB565
         // "hell": heller Grund für das weiße Gehäuse, aus dem Sternmuster berechnet (braucht keine eigene Datei)
         const bool lightBg = strcmp(name, LIGHT_BG) == 0;
         char path[48];
         snprintf(path, sizeof(path), "/bg/%s.bin", lightBg ? "muster" : name);
         File f = LittleFS.open(path, "r");
+#ifdef BOARD_CROWPANEL7
+        // "noir" steckt auch in der Firmware: so sieht die Uhr ohne SD-Karte genauso aus
+        if ((!f || f.size() != SIZE) && strcmp(name, "noir") == 0)
+        {
+            if (!s_bgData)
+                s_bgData = (uint8_t *)heap_caps_malloc(SIZE, MALLOC_CAP_SPIRAM);
+            if (!s_bgData || !board7::builtinBackground(s_bgData, SIZE))
+                return false;
+            setBackgroundPixels(s_bgData);
+            return true;
+        }
+#endif
         if (!f || f.size() != SIZE)
         {
             Serial.printf("Hintergrund %s fehlt oder hat falsche Groesse\n", path);
@@ -129,10 +148,17 @@ namespace theme
             }
         }
 
+        setBackgroundPixels(s_bgData);
+        return true;
+    }
+
+    void setBackgroundPixels(uint8_t *data)
+    {
+        s_bgData = data;
         s_bg.header.cf = LV_IMG_CF_TRUE_COLOR;
-        s_bg.header.w = SCREEN_W;
-        s_bg.header.h = SCREEN_H;
-        s_bg.data_size = SIZE;
+        s_bg.header.w = BG_W;
+        s_bg.header.h = BG_H;
+        s_bg.data_size = BG_W * BG_H * 2;
         s_bg.data = s_bgData;
         lv_img_cache_invalidate_src(&s_bg);
         for (int i = 0; i < s_bgCount; i++)
@@ -140,7 +166,6 @@ namespace theme
             lv_img_set_src(s_bgObjs[i], &s_bg);
             lv_obj_invalidate(s_bgObjs[i]);
         }
-        return true;
     }
 
     lv_obj_t *box(lv_obj_t *parent)
@@ -153,10 +178,26 @@ namespace theme
 
     void divider(lv_obj_t *parent, lv_coord_t cx, lv_coord_t y, lv_coord_t halfWidth)
     {
+#ifdef BOARD_CROWPANEL7
+        // Linienpunkte sind Pixel: hier selbst umrechnen
+        static const lv_point_t DIAMOND[] = {{0, 9}, {9, 0}, {18, 9}, {9, 18}, {0, 9}};
+        cx = ui_s(cx);
+        y = ui_s(y);
+        halfWidth = ui_s(halfWidth);
+        constexpr lv_coord_t GAP = 21, HALF = 9;
+#elif defined(SIM_X2)
+        static const lv_point_t DIAMOND[] = {{0, 12}, {12, 0}, {24, 12}, {12, 24}, {0, 12}};
+        cx = ui_s(cx);
+        y = ui_s(y);
+        halfWidth = ui_s(halfWidth);
+        constexpr lv_coord_t GAP = 28, HALF = 12;
+#else
         static const lv_point_t DIAMOND[] = {{0, 6}, {6, 0}, {12, 6}, {6, 12}, {0, 6}};
+        constexpr lv_coord_t GAP = 14, HALF = 6;
+#endif
         // lv_line merkt sich nur den Zeiger, deshalb eigene Punkte pro Aufruf
-        auto *left = new lv_point_t[2]{{(lv_coord_t)(cx - halfWidth), y}, {(lv_coord_t)(cx - 14), y}};
-        auto *right = new lv_point_t[2]{{(lv_coord_t)(cx + 14), y}, {(lv_coord_t)(cx + halfWidth), y}};
+        auto *left = new lv_point_t[2]{{(lv_coord_t)(cx - halfWidth), y}, {(lv_coord_t)(cx - GAP), y}};
+        auto *right = new lv_point_t[2]{{(lv_coord_t)(cx + GAP), y}, {(lv_coord_t)(cx + halfWidth), y}};
 
         for (lv_point_t *pts : {left, right})
         {
@@ -169,7 +210,13 @@ namespace theme
         }
         lv_obj_t *d = lv_line_create(parent);
         lv_line_set_points(d, DIAMOND, 5);
-        lv_obj_set_pos(d, cx - 6, y - 6);
+#ifdef BOARD_CROWPANEL7
+        lv_obj_set_pos(d, (cx - HALF) * 2 / 3, (y - HALF) * 2 / 3); // das Makro rechnet wieder 1,5-fach
+#elif defined(SIM_X2)
+        lv_obj_set_pos(d, (cx - HALF) / 2, (y - HALF) / 2);
+#else
+        lv_obj_set_pos(d, cx - HALF, y - HALF);
+#endif
         setRole(d, Role::ACCENT);
         lv_obj_set_style_line_opa(d, LV_OPA_COVER, 0);
         lv_obj_set_style_line_width(d, 2, 0);

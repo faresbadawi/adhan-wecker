@@ -12,6 +12,7 @@ ROOT=$PWD
 
 (cd webapp && npm run build && npm run build:pwa)
 pio run -e ota
+pio run -e crowpanel7   # Bilal 7 Zoll (fw7 im Verzeichnis)
 
 WT=$(mktemp -d)
 trap 'git -C "$ROOT" worktree remove --force "$WT" >/dev/null 2>&1 || true' EXIT
@@ -19,7 +20,7 @@ git fetch -q origin gh-pages
 git worktree add -q --detach "$WT" origin/gh-pages
 
 # azans/ (Azan-Bibliothek) pflegt die Zentrale direkt auf gh-pages – hier nicht anfassen
-rsync -a --checksum --delete --exclude .git --exclude .nojekyll --exclude ota --exclude anleitung --exclude azans pwa/ "$WT"/
+rsync -a --checksum --delete --exclude .git --exclude .nojekyll --exclude ota --exclude anleitung --exclude bilal --exclude azans pwa/ "$WT"/
 # Anleitungen (PDF) zum Verlinken: https://faresbadawi.github.io/adhan-wecker/anleitung/…
 if [ -d anleitung ]; then rsync -a --checksum --delete anleitung/ "$WT"/anleitung/; fi
 touch "$WT/.nojekyll"

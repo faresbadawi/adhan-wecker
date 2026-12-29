@@ -18,6 +18,9 @@ KEY = os.path.expanduser('~/.config/azan-wecker/ota-key.pem')
 BASE_URL = 'https://faresbadawi.github.io/adhan-wecker/ota/'
 FIRMWARE = os.path.join(ROOT, '.pio/build/ota/firmware.bin')
 DATA = os.path.join(ROOT, 'data')
+# Bilal 7 Zoll (CrowPanel): eigene Firmware ("fw7") und eigene Dateien ("files7", z. B. Hintergründe 800x480)
+FIRMWARE7 = os.path.join(ROOT, '.pio/build/crowpanel7/firmware.bin')
+DATA7 = os.path.join(ROOT, 'data7')
 # Adresse der Zentrale (zentrale/README.md); landet signiert im Verzeichnis, die Uhren melden sich dort
 FLEET_FILE = os.path.join(ROOT, 'zentrale/url.txt')
 
@@ -50,6 +53,23 @@ def main():
     os.makedirs(out)
     shutil.copy(FIRMWARE, os.path.join(out, 'firmware.bin'))
 
+    def collect(src, prefix=''):
+        found = []
+        for dirpath, _, names in os.walk(src):
+            for n in sorted(names):
+                full = os.path.join(dirpath, n)
+                rel = os.path.relpath(full, src).replace(os.sep, '/')
+                if user_file(rel):
+                    continue
+                dst = os.path.join(out, prefix + rel)
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy(full, dst)
+                entry = ['/' + rel, os.path.getsize(full), sha(full)]
+                if prefix:
+                    entry.append(prefix + rel)  # liegt woanders als der Pfad auf der Uhr
+                found.append(entry)
+        return sorted(found)
+
     files = []
     for dirpath, _, names in os.walk(DATA):
         for n in sorted(names):
@@ -68,6 +88,14 @@ def main():
         'fw': {'n': 'firmware.bin', 's': os.path.getsize(FIRMWARE), 'h': sha(FIRMWARE)},
         'files': files, 'prune': ['/www/assets'],
     }
+    # Bilal 7 Zoll: nur wenn die Firmware frisch zu dieser Version gebaut ist (sonst bleiben die 7-Zoll-Uhren stehen)
+    if os.path.exists(FIRMWARE7) and os.path.getmtime(FIRMWARE7) >= os.path.getmtime(os.path.join(ROOT, 'include/config.h')):
+        shutil.copy(FIRMWARE7, os.path.join(out, 'firmware7.bin'))
+        manifest['fw7'] = {'n': 'firmware7.bin', 's': os.path.getsize(FIRMWARE7), 'h': sha(FIRMWARE7)}
+        # Dateien liegen unter <build>/7/... (gleiche Namen wie bei der 3,5"-Uhr), 4. Feld = Adresse
+        manifest['files7'] = collect(DATA7, '7/')
+    else:
+        print('Hinweis: keine aktuelle 7-Zoll-Firmware (pio run -e crowpanel7) - fw7 fehlt im Verzeichnis')
     if os.path.exists(FLEET_FILE):
         url = open(FLEET_FILE).read().strip().rstrip('/')
         if url.startswith('https://'):

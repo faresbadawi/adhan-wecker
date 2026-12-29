@@ -3,8 +3,8 @@
 
 // Gerät und Firmware (angezeigt in der Web-App)
 #define DEVICE_NAME "Bilal"
-#define FW_VERSION "3.10"
-#define FW_BUILD 40 // fortlaufende Nummer; die Uhr installiert nur Updates mit höherer Nummer
+#define FW_VERSION "3.11"
+#define FW_BUILD 41 // fortlaufende Nummer; die Uhr installiert nur Updates mit höherer Nummer
 
 // Selbst-Updates: signiertes Verzeichnis (tools/release.py) auf GitHub Pages
 #define OTA_MANIFEST_URL "https://faresbadawi.github.io/adhan-wecker/ota/manifest.json"
@@ -64,3 +64,13 @@
 #define AZAN_NO_AUDIO_SECONDS 60
 // Nach "Stumm" zurück zum Home-Bildschirm nach (Sekunden)
 #define AZAN_MUTED_RETURN_SECONDS 8
+
+// Modell für die App (Uhr auswählen, Bedienelemente je nach Ausstattung)
+#ifdef BOARD_CROWPANEL7
+#define DEVICE_MODEL "bilal7"
+#define DEVICE_HAS_LED false
+#else
+#define DEVICE_MODEL "bilal35"
+#define DEVICE_HAS_LED true
+#endif
+

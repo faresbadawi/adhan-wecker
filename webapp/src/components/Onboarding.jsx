@@ -188,8 +188,9 @@ function LightStep() {
 }
 
 export default function Onboarding({ open, onClose }) {
-  const { S, local } = useApp();
-  const STEPS = local ? PHONE_STEPS : CLOCK_STEPS;
+  const { S, local, ST } = useApp();
+  const noLed = ST && ST.device && ST.device.led === false; // Bilal 7 Zoll hat keine Lampe
+  const STEPS = local ? PHONE_STEPS : noLed ? CLOCK_STEPS.filter(s => s !== 'light') : CLOCK_STEPS;
   // Schritt beim Öffnen aus dem Speicher (nach Sprachwechsel geht es dort weiter), sonst von vorn
   const savedStep = () => { try { const v = Number(localStorage.getItem(KEY)); return isNaN(v) ? 0 : Math.min(v, STEPS.length - 1); } catch (e) { return 0; } };
   const [step, setStepState] = useState(savedStep);

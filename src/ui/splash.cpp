@@ -1,6 +1,6 @@
 #include "splash.h"
 #include "theme.h"
-#include <LittleFS.h>
+#include "services/fs_main.h"
 #include <esp_heap_caps.h>
 
 extern "C"

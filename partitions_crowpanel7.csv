@@ -1,0 +1,7 @@
+# Bilal 7 Zoll, CrowPanel 7.0" (4 MB Flash): eine große App und ein kleiner Installer für Updates von der SD-Karte.
+# Die Uhr lädt ein Update auf die SD-Karte und startet den Installer (factory); er schreibt app0 und startet sie wieder.
+# Name,    Type, SubType,  Offset,   Size
+nvs,       data, nvs,      0x9000,   0x5000
+otadata,   data, ota,      0xe000,   0x2000
+app0,      app,  ota_0,    0x10000,  0x390000
+factory,   app,  factory,  0x3A0000, 0x60000

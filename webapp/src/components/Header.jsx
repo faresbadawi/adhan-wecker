@@ -8,12 +8,12 @@ import { t, lang } from '../lib/i18n.js';
 import { loadLed } from '../lib/led.js';
 import LightSheet from './LightSheet.jsx';
 
-// light: Lampen-Symbol neben dem Zahnrad, öffnet das Licht der Uhr (nur mit Uhr, nicht im Handy-Modus)
+// light: Lampen-Symbol neben dem Zahnrad, öffnet das Licht der Uhr (nur mit Uhr, nicht im Handy-Modus, nur wenn sie eine Lampe hat)
 export function Bar({ title, back, gear = true, light = false }) {
-  const { online, local } = useApp();
+  const { online, local, ST } = useApp();
   const [lightOpen, setLightOpen] = useState(false);
   const [led, setLed] = useState(loadLed);
-  const showLight = light && !local;
+  const showLight = light && !local && !(ST && ST.device && ST.device.led === false); // Uhren ohne Lampe (Bilal 7 Zoll)
   return (
     <IonHeader translucent>
       <IonToolbar>

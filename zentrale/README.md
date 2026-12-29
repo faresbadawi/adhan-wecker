@@ -56,6 +56,36 @@ Einmalig zwei Geheimnisse hinterlegen (im Ordner `zentrale`):
 Ohne diese beiden zeigt die Zentrale die Bibliothek nur an.
 **Sichere auch `~/.config/azan-wecker/library-key.pem`**: Ohne ihn nimmt keine Uhr eine geänderte Liste an.
 
+## E-Mails
+
+Fragt jemand auf der Webseite an, gehen zwei E-Mails im Bilal-Design raus: eine Bestätigung an den Kunden und eine Benachrichtigung an dich.
+Mit „Antwort mit Preis senden“ öffnest du die Anfrage in der Zentrale (Bereich „Anfragen“), siehst eine Vorschau und schickst Preis, WhatsApp-Knopf und Bezahl-Links in der Sprache des Kunden.
+
+Damit Kunden E-Mails bekommen, braucht die Zentrale einmalig dein Gmail als Absender (kostenlos):
+
+1. Im Google-Konto die Bestätigung in zwei Schritten einschalten.
+2. Auf <https://myaccount.google.com/apppasswords> ein App-Passwort anlegen, Name zum Beispiel „Bilal“.
+3. Im Ordner `zentrale` beides hinterlegen, die Befehle fragen nach dem Wert:
+
+   ```bash
+   npx wrangler secret put GMAIL_USER
+   npx wrangler secret put GMAIL_APP_PASSWORD
+   ```
+
+Mit eigener Domain geht es auch über Resend: Domain dort bestätigen und `MAIL_FROM` setzen, zum Beispiel `Bilal <hallo@deine-domain.de>`.
+`RESEND_API_KEY` und `OWNER_EMAIL` sind für die Benachrichtigung an dich.
+
+## Bestellungen, Widmung und Karte
+
+- Jede Antwort mit Preis enthält einen persönlichen Link. Dort wählt der Kunde Farbe, Lieferung und Widmung (Vorlagen in `src/widmung.txt`).
+- Persönliche Übergabe gibt es nur in Braunschweig, dann ohne Versandkosten.
+- Adresse: Aus der Postleitzahl kommen Ort und Straßen (`src/address.js`, OpenPLZ). Tippfehler werden vor dem Senden korrigiert. Hausnummern prüft das Verzeichnis nicht. Ist es nicht erreichbar, geht die Bestellung trotzdem durch.
+- Unter „Anfragen“ siehst du den Stand von neu bis erledigt. Einen Kunden von WhatsApp legst du mit „Kunde eintragen“ an.
+- Die Widmung lädst du dort als Datei und bringst sie im WLAN auf die Uhr: `python3 tools/ihda.py widmung-12.bin --upload <IP der Uhr>`
+- Preis, Bezahl-Links und Bankverbindung stehen nur in der Datenbank. Sie gehören nicht in den Code, denn das Repository ist öffentlich.
+- Die Übersicht zeigt links die Uhren, in der Mitte die Karte und rechts, was zu tun ist.
+- Die Karte zeigt jede Uhr in der Mitte ihrer Stadt. Sie bleibt auch im dunklen Modus hell, der Knopf „3D“ zeigt die Häuser. Farbe und Notiz trägst du auf der Karte selbst ein.
+
 ## Datenschutz
 
 Jede Uhr meldet nur ihren Namen, ihre Stadt, ihr Land, die Version, die Laufzeit und die WLAN-Signalstärke.

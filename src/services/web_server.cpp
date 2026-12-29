@@ -4,8 +4,10 @@
 #include <Update.h>
 #include <Preferences.h>
 #include <ESPmDNS.h>
-#include <LittleFS.h>
+#include "services/fs_main.h"
+#include "services/board7.h"
 #include <WebServer.h>
+#include <HTTPClient.h>
 #include <WiFi.h>
 #include "audio_manager.h"
 #include "alarm_clock.h"
@@ -28,7 +30,11 @@
 
 namespace web
 {
+#ifdef BOARD_CROWPANEL7
+    static constexpr const char *HOSTNAME = "bilal-7"; // eigener Name, damit er nicht mit einer 3,5"-Uhr kollidiert
+#else
     static constexpr const char *HOSTNAME = "azan-clock";
+#endif
 
     static WebServer s_server(80);
     static bool s_running = false;
@@ -585,6 +591,58 @@ namespace web
     // Update aus der App: firmware.bin (beginnt mit 0xE9) oder littlefs.bin (App-Dateien, Töne, Bilder).
     // Die Art wird am ersten Byte erkannt; danach startet die Uhr neu.
     static bool s_updStarted = false;
+#ifdef BOARD_CROWPANEL7
+    // Bilal 7 Zoll: nur Firmware; sie landet auf der SD-Karte, der Installer (factory) schreibt sie
+    static File s_updFile;
+    static bool s_updError = false;
+    static void updateData()
+    {
+        HTTPUpload &up = s_server.upload();
+        if (up.status == UPLOAD_FILE_START)
+        {
+            audio::stop();
+            s_updStarted = false;
+            s_updError = false;
+            LittleFS.remove("/update/firmware.tmp");
+            s_updFile = LittleFS.open("/update/firmware.tmp", FILE_WRITE, true);
+            Serial.printf("Update: Datei %s\n", s_updFile ? "offen" : "laesst sich nicht anlegen");
+        }
+        else if (up.status == UPLOAD_FILE_WRITE && s_updFile)
+        {
+            // Ob es eine Firmware ist, prüft stageFirmware() am Ende (Kopf und Prüfsumme des Abbilds)
+            s_updStarted = true;
+            size_t w = s_updFile.write(up.buf, up.currentSize);
+            if (w != up.currentSize && !s_updError)
+            {
+                Serial.printf("Update: SD schreibt %u von %u Bytes (bei %u), RAM intern %u/%u, errno %d\n", (unsigned)w, (unsigned)up.currentSize, (unsigned)up.totalSize,
+                              (unsigned)heap_caps_get_free_size(MALLOC_CAP_INTERNAL), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA), errno);
+                s_updError = true;
+            }
+        }
+        else if ((up.status == UPLOAD_FILE_END || up.status == UPLOAD_FILE_ABORTED) && s_updFile)
+        {
+            s_updFile.close();
+            if (up.status == UPLOAD_FILE_ABORTED)
+            {
+                Serial.printf("Update: Upload abgebrochen bei %u Bytes\n", (unsigned)up.totalSize);
+                s_updError = true;
+            }
+        }
+    }
+
+    static void updateDone()
+    {
+        if (!s_updStarted || s_updError || !board7::stageFirmware("/update/firmware.tmp"))
+        {
+            Serial.printf("Update: Upload %s\n", s_updStarted ? "ok, Pruefung fehlgeschlagen" : "nicht angekommen");
+            LittleFS.remove("/update/firmware.tmp");
+            s_server.send(500, "application/json", "{\"error\":\"update\"}");
+            return;
+        }
+        s_server.send(200, "application/json", "{}");
+        s_restartAt = millis() + 1500;
+    }
+#else
     static void updateData()
     {
         HTTPUpload &up = s_server.upload();
@@ -619,6 +677,90 @@ namespace web
         }
         s_server.send(200, "application/json", "{}");
         s_restartAt = millis() + 1500;
+    }
+#endif
+
+#ifdef BOARD_CROWPANEL7
+    // Bilal 7 Zoll: einzelne Datei auf die SD-Karte legen (Erstausstattung über das Heimnetz, wie /api/update).
+    // POST /api/sdfile?path=/www/index.html  (multipart, Feld "file"); nur unter /www, /bg, /azans, /sounds
+    static File s_sdFile;
+    static String s_sdPath;
+    static bool sdPathOk(const String &p)
+    {
+        return p.indexOf("..") < 0 && p.length() < 90 &&
+               (p.startsWith("/www/") || p.startsWith("/bg/") || p.startsWith("/azans/") || p.startsWith("/sounds/"));
+    }
+    static void sdFileData()
+    {
+        HTTPUpload &up = s_server.upload();
+        if (up.status == UPLOAD_FILE_START)
+        {
+            s_sdPath = s_server.arg("path");
+            s_sdFile = sdPathOk(s_sdPath) ? LittleFS.open(s_sdPath + ".tmp", FILE_WRITE, true) : File();
+        }
+        else if (up.status == UPLOAD_FILE_WRITE && s_sdFile)
+            s_sdFile.write(up.buf, up.currentSize);
+        else if ((up.status == UPLOAD_FILE_END || up.status == UPLOAD_FILE_ABORTED) && s_sdFile)
+            s_sdFile.close();
+    }
+    static void sdFileDone()
+    {
+        if (!sdPathOk(s_sdPath) || !LittleFS.exists(s_sdPath + ".tmp"))
+        {
+            s_server.send(400, "application/json", "{\"error\":\"path\"}");
+            return;
+        }
+        LittleFS.remove(s_sdPath);
+        LittleFS.rename(s_sdPath + ".tmp", s_sdPath);
+        s_server.send(200, "application/json", "{}");
+    }
+#endif
+
+    // Andere Bilal-Uhren im selben WLAN (mDNS), für "Uhr auswählen" in der App.
+    // Antwort: [{"name","ip","model","self"}]; die Suche dauert gut eine Sekunde, das Ergebnis gilt 30 s.
+    static void sendPeers()
+    {
+        static String cache;
+        static uint32_t cachedAt = 0;
+        if (cache.isEmpty() || millis() - cachedAt > 30000 || s_server.hasArg("fresh"))
+        {
+            JsonDocument doc;
+            JsonArray list = doc.to<JsonArray>();
+            JsonObject me = list.add<JsonObject>();
+            me["name"] = fleet::name();
+            me["ip"] = WiFi.localIP().toString();
+            me["model"] = DEVICE_MODEL;
+            me["self"] = true;
+            const int n = MDNS.queryService("http", "tcp");
+            for (int i = 0; i < n; i++)
+            {
+                const String ip = MDNS.address(i).toString();
+                if (ip == WiFi.localIP().toString() || !(MDNS.hasTxt(i, "bilal") || MDNS.hostname(i).startsWith("azan-clock")))
+                    continue;
+                JsonObject o = list.add<JsonObject>();
+                String name = MDNS.hasTxt(i, "name") ? MDNS.txt(i, "name") : "";
+                if (name.isEmpty()) // Uhr vor 3.11: Namen aus ihrem Status lesen
+                {
+                    HTTPClient http;
+                    http.setTimeout(1500);
+                    http.setConnectTimeout(1500);
+                    if (http.begin("http://" + ip + "/api/status") && http.GET() == 200)
+                    {
+                        JsonDocument st;
+                        if (!deserializeJson(st, http.getString()))
+                            name = st["device"]["name"] | "";
+                    }
+                    http.end();
+                }
+                o["name"] = name.isEmpty() ? MDNS.hostname(i) : name;
+                o["ip"] = ip;
+                o["model"] = MDNS.hasTxt(i, "bilal") ? MDNS.txt(i, "bilal") : "bilal35"; // vor 3.11: nur 3,5"-Uhren
+            }
+            cache = "";
+            serializeJson(doc, cache);
+            cachedAt = millis();
+        }
+        s_server.send(200, "application/json", cache);
     }
 
     // Mawaqit-Moschee prüfen: {"slug": "..."}, {"id": "24653"} (Nummer aus dem App-Link) oder mit Konto
@@ -881,6 +1023,8 @@ namespace web
         JsonObject dev = doc["device"].to<JsonObject>();
         dev["name"] = fleet::name();
         dev["firmware"] = FW_VERSION;
+        dev["model"] = DEVICE_MODEL; // die App blendet Bedienelemente ohne passende Hardware aus
+        dev["led"] = DEVICE_HAS_LED;
         dev["host"] = String(HOSTNAME) + ".local";
         dev["ip"] = WiFi.localIP().toString();
         dev["appUrl"] = appUrl();
@@ -889,8 +1033,12 @@ namespace web
         dev["uptime"] = millis() / 1000;
         dev["fsUsed"] = LittleFS.usedBytes();   // Dateien (Azan, Hintergründe, App)
         dev["fsTotal"] = LittleFS.totalBytes();
-        dev["appUsed"] = ESP.getSketchSize();    // Programm
-        dev["appTotal"] = ESP.getFreeSketchSpace(); // Größe einer App-Partition (die andere ist gleich groß)
+        // Nur einmal bestimmen: getSketchSize() prüft jedes Mal das ganze Programm im Flash (3 MB) und braucht dafür RAM
+        static const uint32_t appUsed = ESP.getSketchSize(), appTotal = ESP.getFreeSketchSpace();
+        dev["appUsed"] = appUsed;   // Programm
+        dev["appTotal"] = appTotal; // Größe einer App-Partition (die andere ist gleich groß)
+        dev["ramFree"] = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);        // interner RAM jetzt
+        dev["ramLow"] = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT); // tiefster Stand seit dem Start
 
         const model::WifiInfo w = wifimgr::info();
         JsonObject wifi = doc["wifi"].to<JsonObject>();
@@ -1288,15 +1436,11 @@ namespace web
         s_server.setContentLength(fileSize);
         s_server.send(200, "image/bmp", "");
         s_server.sendContent((const char *)hdr, sizeof(hdr));
-        static uint8_t row[480 * 2];
         for (int y = h - 1; y >= 0; y--)
         {
-            const uint8_t *src = buf + y * rowBytes;
+            uint8_t *row = buf + y * rowBytes; // an Ort und Stelle tauschen: passt für jede Bildschirmbreite
             for (uint32_t x = 0; x < rowBytes; x += 2) // big-endian (LV_COLOR_16_SWAP) -> little-endian
-            {
-                row[x] = src[x + 1];
-                row[x + 1] = src[x];
-            }
+                std::swap(row[x], row[x + 1]);
             s_server.sendContent((const char *)row, rowBytes);
         }
         free(buf);
@@ -1359,6 +1503,7 @@ namespace web
     static void start()
     {
         s_server.on("/api/status", HTTP_GET, sendStatus);
+        s_server.on("/api/peers", HTTP_GET, sendPeers);
         s_server.on("/api/wifi/scan", HTTP_GET, wifiScan);
         s_server.on("/api/wifi/connect", HTTP_POST, wifiConnect);
         s_server.on("/api/wifi/forget", HTTP_POST, wifiForget);
@@ -1390,6 +1535,9 @@ namespace web
         s_server.on("/api/mawaqit/search", HTTP_POST, mawaqitSearch);
         s_server.on("/api/backgrounds", HTTP_GET, sendBackgrounds);
         s_server.on("/api/update", HTTP_POST, updateDone, updateData);
+#ifdef BOARD_CROWPANEL7
+        s_server.on("/api/sdfile", HTTP_POST, sdFileDone, sdFileData);
+#endif
         s_server.on("/api/background/upload", HTTP_POST, backgroundUploadDone, backgroundUploadData);
         s_server.on("/api/background/delete", HTTP_POST, backgroundDelete);
         s_server.on("/api/dedication/upload", HTTP_POST, dedicationUploadDone, dedicationUploadData);
@@ -1416,7 +1564,14 @@ namespace web
         s_server.begin();
 
         if (MDNS.begin(HOSTNAME))
+        {
+            // Dienstname mit dem Namen der Uhr: so sind mehrere Uhren im selben Netz unterscheidbar.
+            // "azan-clock" bleibt vorn, ältere Android-Apps suchen danach.
+            MDNS.setInstanceName((String("azan-clock ") + fleet::name()).c_str());
             MDNS.addService("http", "tcp", 80);
+            MDNS.addServiceTxt("http", "tcp", "bilal", DEVICE_MODEL);
+            MDNS.addServiceTxt("http", "tcp", "name", fleet::name());
+        }
 
         // Firmware und Dateisystem über WLAN aktualisieren (kein USB-Kabel nötig)
         ArduinoOTA.setHostname(HOSTNAME);

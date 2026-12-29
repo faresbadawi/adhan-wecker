@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="dark">
+<title>Bilal</title>
+<style>
+  @font-face { font-family: Amiri; font-weight: 400; src: url(https://faresbadawi.github.io/adhan-wecker/bilal/fonts/Amiri-Regular.woff2); font-display: swap; }
+  @font-face { font-family: Amiri; font-weight: 700; src: url(https://faresbadawi.github.io/adhan-wecker/bilal/fonts/Amiri-Bold.woff2); font-display: swap; }
+  @font-face { font-family: Marcellus; src: url(https://faresbadawi.github.io/adhan-wecker/bilal/fonts/Marcellus-Regular.woff2); font-display: swap; }
+  @font-face { font-family: Josefin; font-weight: 100 700; src: url(https://faresbadawi.github.io/adhan-wecker/bilal/fonts/JosefinSans-Variable.woff2); font-display: swap; }
+  :root { --bg: #040607; --card: #0f0c09; --line: #3a2f1c; --gold: #e8c27a; --amber: #e8a04e; --text: #fff4e6; --muted: #c9b8a3; --head: Marcellus, Georgia, serif; --body: Josefin, system-ui, sans-serif; }
+  [dir=rtl] { --head: Amiri, serif; --body: Amiri, serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 300 18px/1.6 var(--body); }
+  [dir=rtl] body { font-size: 20px; font-weight: 400; }
+  main { max-width: 980px; margin: 0 auto; padding: 0 16px 60px; }
+  .kopf { width: 100%; height: auto; display: block; -webkit-mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); }
+  .lang { width: max-content; margin: 12px auto; display: flex; gap: 4px; border: 1px solid var(--line); border-radius: 99px; padding: 3px; z-index: 2; }
+  .lang button { background: none; border: 0; color: var(--muted); font: 15px/1 Josefin, sans-serif; padding: 9px 12px; border-radius: 99px; cursor: pointer; }
+  .lang [data-l=ar] { font-family: Amiri, serif; }
+  .lang button[aria-pressed=true] { background: var(--gold); color: #1a1204; }
+  h1 { font: 700 34px/1.35 var(--head); color: var(--gold); margin: 10px 0 6px; text-align: center; font-weight: 400; }
+  [dir=rtl] h1, [dir=rtl] h2 { font-weight: 700; }
+  .lead { text-align: center; color: var(--muted); margin: 0 0 18px; }
+  .preis { text-align: center; margin: 0 0 26px; } .preis b { font: 40px/1.2 Georgia, serif; color: var(--gold); display: block; } .preis span { color: var(--muted); }
+  fieldset { border: 1px solid var(--line); border-radius: 22px; background: var(--card); margin: 0 0 18px; padding: 22px; min-width: 0; }
+  h2 { font: 400 24px/1.4 var(--head); color: var(--amber); margin: 0 0 14px; }
+  .zwei { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .wahl { position: relative; display: block; border: 1px solid var(--line); border-radius: 16px; padding: 14px; text-align: center; cursor: pointer; }
+  .wahl input, .chips input { position: absolute; opacity: 0; pointer-events: none; }
+  .wahl img { width: 100%; height: auto; display: block; margin: 0 0 6px; }
+  .wahl:has(input:checked), .chips label:has(input:checked) { border-color: var(--gold); background: #e8c27a1c; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
+  :is(.wahl, .chips label):has(input:focus-visible) { outline: 2px solid var(--text); outline-offset: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .chips label { position: relative; border: 1px solid var(--line); border-radius: 99px; padding: 7px 16px; cursor: pointer; }
+  .texte { display: grid; gap: 8px; margin: 0 0 16px; } .texte button { text-align: start; background: none; border: 1px solid var(--line); border-radius: 14px; color: var(--text); font: inherit; line-height: 1.45; padding: 10px 14px; cursor: pointer; } .texte button:hover { border-color: var(--gold); } .texte button.on { border-color: var(--gold); background: #e8c27a1c; }
+  .f { display: block; margin: 0 0 14px; } .f span { display: block; color: var(--muted); font-size: .88em; margin: 0 0 4px; }
+  input.t, textarea { width: 100%; font: inherit; font-size: max(16px, 1em); color: var(--text); background: #040607; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+  textarea { resize: vertical; min-height: 104px; } input.t:focus, textarea:focus { outline: 2px solid var(--gold); outline-offset: 0; }
+  .bad { border-color: #e57373 !important; }
+  .plz { display: grid; grid-template-columns: 130px 1fr; gap: 12px; }
+  .vor { position: relative; } .liste { position: absolute; inset: calc(100% + 4px) 0 auto; z-index: 3; background: #17120c; border: 1px solid #6b5630; border-radius: 14px; padding: 5px; box-shadow: 0 14px 34px #000c; } .liste div { padding: 9px 11px; border-radius: 10px; cursor: pointer; overflow-wrap: anywhere; } .liste div[aria-selected=true], .liste div:hover { background: #e8c27a26; color: var(--gold); } .liste small { display: block; color: var(--muted); font: 12px/1.4 Josefin, sans-serif; padding: 5px 11px 3px; }
+  .korr { border: 1px solid var(--gold); background: #e8c27a14; border-radius: 14px; padding: 14px 16px; margin: 0 0 16px; } .korr p { margin: 0; } .korr b { display: block; font-weight: 500; color: var(--gold); margin: 2px 0 0; } .korr div { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; } .korr button { font: inherit; font-size: .92em; border-radius: 99px; border: 1px solid var(--gold); background: none; color: var(--gold); padding: 7px 16px; cursor: pointer; } .korr button:first-child { background: var(--gold); color: #1a1204; }
+  .uhr { margin: 4px 0 8px; } .uhr canvas { width: 100%; height: auto; display: block; border-radius: 12px; border: 1px solid #6b5630; }
+  .klein { color: var(--muted); font-size: .86em; margin: 6px 0 0; } .klein a { color: inherit; }
+  .btn { display: block; width: 100%; background: var(--gold); color: #1a1204; border: 1px solid var(--gold); border-radius: 99px; font: 600 19px/1.3 var(--body); padding: 16px 22px; cursor: pointer; text-align: center; text-decoration: none; }
+  .btn.g { background: none; color: var(--gold); } .btn:disabled { opacity: .5; } .btn + .btn { margin-top: 10px; }
+  .err { color: #ff9d9d; text-align: center; min-height: 1.6em; margin: 0 0 8px; }
+  .bank { border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; margin-top: 14px; } .bank div { overflow-wrap: anywhere; } .bank div[dir] { font: 15px/1.7 Josefin, sans-serif; } .bank small { color: var(--muted); }
+  @media (max-width: 520px) { fieldset { padding: 18px 14px; } h1 { font-size: 28px; } .plz { grid-template-columns: 100px 1fr; } .wahl { padding: 10px 6px; } }
+  .kopf { max-width: 760px; margin: 0 auto; }
+  h1 { margin-bottom: 4px; } .preis { margin: 0 0 16px; font-size: .95em; } .preis b { display: inline; font-size: 30px; margin: 0 6px; white-space: nowrap; }
+  fieldset { padding: 16px 18px; margin: 0 0 14px; border-radius: 18px; } h2 { font-size: 21px; margin: 0 0 10px; }
+  .wahl { padding: 8px 8px 10px; } .wahl img { margin: 0 auto 2px; max-width: 210px; } .chips { margin: 0 0 12px; } .chips label { padding: 5px 15px; }
+  .f { margin: 0 0 10px; } .f span { margin: 0 0 2px; font-size: .82em; } input.t, textarea, select.t { padding: 8px 12px; }
+  select.t { width: 100%; font: inherit; font-size: max(16px, 1em); color: var(--text); background: #040607; border: 1px solid var(--line); border-radius: 12px; } select.t:focus { outline: 2px solid var(--gold); }
+  .zwei { gap: 10px; } .zwei > * { min-width: 0; } .plz { gap: 10px; }
+  .blatt { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 0 0 10px; color: var(--muted); font-size: .9em; } .blatt button { width: 44px; height: 40px; border: 1px solid var(--line); border-radius: 12px; background: none; color: var(--gold); font: 22px/1 Georgia, serif; cursor: pointer; } .blatt button:hover { border-color: var(--gold); }
+  .uhr { margin: 2px 0 8px; } .uhr canvas { max-width: 420px; margin: 0 auto; }
+  details { margin: 0 0 4px; } summary { cursor: pointer; color: var(--gold); padding: 6px 0; font-size: .92em; } details[open] summary { margin-bottom: 6px; } textarea { min-height: 88px; }
+  .err { min-height: 0; margin: 0; } .err:not(:empty) { margin: 0 0 8px; } #dbox .err:empty { display: none; }
+  #done { max-width: 720px; margin: 0 auto; } #done .lead { margin-bottom: 14px; }
+  .weg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .weg:has(> :only-child) { grid-template-columns: 1fr; } .weg .btn { margin: 0; padding: 11px 8px; border-radius: 14px; line-height: 1.25; } .weg small { display: block; font-weight: 400; font-size: .74em; opacity: .85; }
+  .kop { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 10px; border-top: 1px solid var(--line); padding: 7px 0; } .kop:first-of-type { border-top: 0; } .kop small { color: var(--muted); display: block; font-size: 13px; line-height: 1.3; } .kop b { font: 500 16px/1.4 Josefin, 'Segoe UI', sans-serif; overflow-wrap: anywhere; display: block; } .kop button, .teil { background: none; border: 1px solid var(--line); border-radius: 10px; color: var(--gold); font: inherit; font-size: 14px; padding: 6px 12px; min-width: 84px; cursor: pointer; } .kop button:hover, .teil:hover { border-color: var(--gold); }
+  .bank { margin-top: 14px; padding: 12px 16px; } .bank h3 { font: 400 18px/1.4 var(--head); color: var(--amber); margin: 0 0 4px; } .bank .innen { display: grid; gap: 14px; } .qr { text-align: center; } .qr img { display: block; width: 150px; height: 150px; margin: 0 auto 8px; border-radius: 12px; background: #fff; } .qr small { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 6px; }
+  @media (min-width: 560px) { .bank .innen { grid-template-columns: 1fr 190px; align-items: center; } }
+  .unten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .unten .btn { margin: 0; font-size: 16px; padding: 12px 10px; }
+  @media (min-width: 900px) { .felder { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; } .ab { max-width: 480px; margin: 0 auto; } }
+  @media (max-width: 520px) { fieldset { padding: 14px 13px; } main { padding: 0 10px 40px; } .btn { padding: 14px 16px; } }
+</style>
+</head>
+<body>
+<div class="lang" role="group" aria-label="Sprache"><button data-l="ar">العربية</button><button data-l="de">DE</button><button data-l="en">EN</button></div>
+<main>
+  <img class="kopf" id="kopf" alt="بلال · BILAL" width="1520" height="440">
+  <div id="msg" hidden><h1></h1><p class="lead"></p></div>
+  <form id="f" hidden novalidate>
+    <h1 data-t="title"></h1>
+    <div class="preis" id="preis"></div>
+    <div class="felder"><div><fieldset><h2 data-t="color"></h2><div class="zwei">
+      <label class="wahl"><input type="radio" name="color" value="schwarz"><img data-img="hero-schwarz" alt=""><span data-t="schwarz"></span></label>
+      <label class="wahl"><input type="radio" name="color" value="weiss"><img data-img="hero-weiss" alt=""><span data-t="weiss"></span></label></div></fieldset>
+    <fieldset><h2 data-t="ded"></h2>
+      <div class="chips"><label><input type="radio" name="ded" value="0" checked><span data-t="without"></span></label><label><input type="radio" name="ded" value="1"><span data-t="with"></span></label></div>
+      <div id="dbox" hidden>
+        <div class="zwei"><label class="f"><span data-t="who"></span><select class="t" name="who" id="who"></select></label>
+          <label class="f"><span data-t="dlang"></span><select class="t" name="dl"><option value="ar">العربية</option><option value="de">Deutsch</option><option value="en">English</option></select></label></div>
+        <div class="uhr"><canvas id="cv" width="960" height="640"></canvas></div><p class="err" id="lang"></p>
+        <div class="blatt" id="blatt"><button type="button" id="vorher">‹</button><span id="nr" aria-live="polite"></span><button type="button" id="weiter">›</button></div>
+        <details id="selbst"><summary data-t="own"></summary>
+          <label class="f"><span data-t="head"></span><input class="t" name="head" maxlength="60" dir="auto"></label>
+          <label class="f"><span data-t="text"></span><textarea name="text" maxlength="180" dir="auto"></textarea></label>
+          <label class="f"><span data-t="sign"></span><input class="t" name="sign" maxlength="60" dir="auto"></label></details>
+      </div></fieldset></div>
+    <fieldset><h2 data-t="to"></h2>
+      <div class="chips"><label><input type="radio" name="pickup" value="0" checked><span data-t="ship"></span></label><label><input type="radio" name="pickup" value="1"><span data-t="pick"></span></label></div>
+      <p class="klein" id="hand" style="margin:-6px 0 14px" data-t="pickHint" hidden></p>
+      <div class="zwei"><label class="f"><span data-t="first"></span><input class="t" name="first" maxlength="40" autocomplete="given-name" dir="auto"></label><label class="f"><span data-t="last"></span><input class="t" name="last" maxlength="40" autocomplete="family-name" dir="auto"></label></div>
+      <p class="klein" id="latin" style="margin:-4px 0 8px" data-t="latin" hidden></p>
+      <div id="adr"><div class="plz"><label class="f"><span data-t="zip"></span><input class="t" name="zip" maxlength="12" inputmode="numeric" autocomplete="postal-code" dir="auto"></label><label class="f"><span data-t="city"></span><input class="t" name="city" maxlength="80" autocomplete="address-level2" dir="auto"></label></div>
+        <div class="vor"><label class="f"><span data-t="street"></span><input class="t" name="street" maxlength="120" autocomplete="off" dir="auto" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="liste"></label><div class="liste" id="liste" role="listbox" hidden></div></div>
+        <div class="korr" id="korr" role="status" hidden></div>
+        <label class="f"><span data-t="country"></span><input class="t" name="country" maxlength="60" autocomplete="country-name" dir="auto"></label></div>
+      <label class="f" id="mailf" hidden><span data-t="email"></span><input class="t" name="email" type="email" maxlength="120" autocomplete="email" dir="ltr"></label><input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none">
+      <label class="f"><span data-t="phone"></span><input class="t" name="phone" type="tel" maxlength="40" autocomplete="tel" dir="ltr"></label>
+      <details id="mehr"><summary data-t="note"></summary><textarea name="note" maxlength="600" dir="auto" aria-label="…"></textarea></details></fieldset></div><div class="ab">
+    <p class="err" id="err" role="alert"></p>
+    <button class="btn" id="go" data-t="send"></button>
+    <p class="klein" style="text-align:center" data-t="legal"></p>
+    <p class="klein" style="text-align:center"><span data-t="priv"></span> <a href="https://faresbadawi.github.io/adhan-wecker/bilal/rechtliches.html#datenschutz" target="_blank" rel="noopener" data-t="privLink"></a></p></div>
+  </form>
+  <section id="done" hidden><h1 data-t="dTitle"></h1><p class="lead" data-t="dLead"></p><p class="klein" id="mailed" style="text-align:center;margin:-8px 0 14px" hidden></p><fieldset id="pay"></fieldset>
+    <div class="unten"><button class="btn g" id="edit" data-t="edit"></button><a class="btn g" id="wa" target="_blank" rel="noopener" data-t="wa"></a></div><img id="fares" alt="Fares" width="190" height="85" style="display:block;margin:26px auto 0"></section>
+</main>
+<script src="/widmung.js"></script>
+<script>
+const T = {
+  de: { title: 'Dein Bilal', lead: 'Such dir alles in Ruhe aus. Es dauert nur ein paar Minuten.', extra: 'zuzüglich Versand mit DHL', extraC: c => `plus ${c} Versand mit DHL, bis zu dir nach Hause`, incl: 'Versand mit DHL inklusive', color: 'Welche Farbe?', schwarz: 'Schwarz & Gold', weiss: 'Weiß & Gold',
+    ded: 'Mit Widmung?', dedHint: 'Die Widmung erscheint auf dem Bildschirm, jedes Mal wenn Bilal startet.', without: 'Ohne Widmung', with: 'Mit Widmung', who: 'Für wen ist der Bilal?', dlang: 'Sprache der Widmung', pickText: 'Such dir einen Text aus, du kannst ihn danach ändern.', head: 'Anrede', text: 'Dein Text', sign: 'Von wem?', preview: 'So sieht es auf Bilal aus', tooLong: 'Der Text ist zu lang für den Bildschirm.',
+    to: 'Wohin?', ship: 'Mit DHL nach Hause', pick: 'Persönlich in Braunschweig', pickHint: 'Nur in Braunschweig, ohne Versandkosten. Den Treffpunkt machen wir zusammen aus.', pickPrice: 'ohne Versandkosten', fix: 'Meintest du:', yes: 'Ja, übernehmen', keep: 'Nein, so lassen', noNr: 'Fehlt noch die Hausnummer?', unknown: 'Diese Straße steht nicht im Verzeichnis für diese Postleitzahl. Stimmt die Adresse?', right: 'Ja, stimmt so', name: 'Name', street: 'Straße und Hausnummer', zip: 'PLZ', city: 'Ort', country: 'Land', phone: 'Telefon (freiwillig)', note: 'Möchtest du mir noch etwas sagen? (freiwillig)', send: 'Angaben senden', legal: 'Noch unverbindlich: Fares meldet sich persönlich und bestätigt dir die Bestellung.', priv: 'Deine Angaben nutze ich nur für deine Bestellung.', privLink: 'Datenschutz',
+    missing: 'Bitte fülle die markierten Felder aus.', noColor: 'Bitte wähle eine Farbe.', fail: 'Das hat nicht geklappt. Bitte versuche es noch einmal.', later: 'Du hast deine Angaben schon oft geändert. Schreib mir bitte auf WhatsApp.', closed: 'Deine Bestellung ist schon in Arbeit', closedP: 'Wenn du noch etwas ändern möchtest, schreib mir bitte auf WhatsApp.', gone: 'Diese Seite gibt es nicht mehr', goneP: 'Bitte öffne den Link aus deiner E-Mail noch einmal oder schreib mir auf WhatsApp.',
+    dTitle: 'Danke, alles ist angekommen.', dLead: 'Fares meldet sich persönlich bei dir.', pay: 'So kannst du bezahlen', card: 'Kreditkarte, Google Pay und mehr', payCard: 'Über Revolut bezahlen', payPal: 'Mit PayPal bezahlen', scan: 'Mit deiner Banking-App scannen', bank: 'Per Überweisung', wa: 'Auf WhatsApp schreiben', edit: 'Angaben ändern', home: 'Deutschland' },
+  en: { title: 'Your Bilal', lead: 'Take your time to choose. It only takes a few minutes.', extra: 'plus shipping with DHL', extraC: c => `plus ${c} shipping with DHL, right to your door`, incl: 'DHL shipping included', color: 'Which colour?', schwarz: 'Black & Gold', weiss: 'White & Gold',
+    ded: 'With a dedication?', dedHint: 'The dedication appears on the screen every time Bilal starts.', without: 'No dedication', with: 'With dedication', who: 'Who is the Bilal for?', dlang: 'Language of the dedication', pickText: 'Pick a text, you can change it afterwards.', head: 'Greeting', text: 'Your text', sign: 'From whom?', preview: 'This is how it looks on Bilal', tooLong: 'The text is too long for the screen.',
+    to: 'Where to?', ship: 'DHL to my door', pick: 'In person in Braunschweig', pickHint: 'Only in Braunschweig, no shipping costs. We will agree on the place together.', pickPrice: 'no shipping costs', fix: 'Did you mean:', yes: 'Yes, use this', keep: 'No, keep mine', noNr: 'Is the house number missing?', unknown: 'This street is not listed for this postcode. Is the address correct?', right: 'Yes, it is correct', name: 'Name', street: 'Street and number', zip: 'Postcode', city: 'City', country: 'Country', phone: 'Phone (optional)', note: 'Anything else you would like to tell me? (optional)', send: 'Send details', legal: 'Not binding yet: Fares will contact you personally and confirm the order.', priv: 'I use your details only for your order.', privLink: 'Privacy',
+    missing: 'Please fill in the marked fields.', noColor: 'Please choose a colour.', fail: 'That did not work. Please try again.', later: 'You have changed your details many times. Please message me on WhatsApp.', closed: 'Your order is already being prepared', closedP: 'If you would like to change something, please message me on WhatsApp.', gone: 'This page no longer exists', goneP: 'Please open the link from your email again or message me on WhatsApp.',
+    dTitle: 'Thank you, everything has arrived.', dLead: 'Fares will contact you personally.', pay: 'How you can pay', card: 'Credit card, Google Pay and more', payCard: 'Pay via Revolut', payPal: 'Pay with PayPal', scan: 'Scan with your banking app', bank: 'By bank transfer', wa: 'Message on WhatsApp', edit: 'Change details', home: '' },
+  ar: { title: 'بلال الخاص بك', lead: 'اختر على مهلك، لن يستغرق الأمر سوى دقائق.', extra: 'لا يشمل تكاليف الشحن مع DHL', extraC: c => `يضاف إليه \u2066${c}\u2069 للشحن مع DHL حتى باب بيتك`, incl: 'يشمل الشحن مع DHL', color: 'أي لون تفضل؟', schwarz: 'أسود وذهبي', weiss: 'أبيض وذهبي',
+    ded: 'هل تريد إهداء؟', dedHint: 'يظهر الإهداء على الشاشة في كل مرة يعمل فيها بلال.', without: 'بدون إهداء', with: 'مع إهداء', who: 'لمن بلال؟', dlang: 'لغة الإهداء', pickText: 'اختر نصا، ويمكنك تعديله بعد ذلك.', head: 'التحية', text: 'النص', sign: 'ممن الإهداء؟', preview: 'هكذا يظهر على بلال', tooLong: 'النص أطول من أن تتسع له الشاشة.',
+    to: 'إلى أين؟', ship: 'مع DHL إلى بيتي', pick: 'تسليم شخصي في براونشفايغ', pickHint: 'في براونشفايغ فقط ودون تكاليف شحن، ونتفق معا على المكان.', pickPrice: 'دون تكاليف شحن', fix: 'هل تقصد:', yes: 'نعم، استخدمه', keep: 'لا، اتركه كما هو', noNr: 'هل نسيت رقم المنزل؟', unknown: 'لا يظهر هذا الشارع في الدليل لهذا الرمز البريدي. هل العنوان صحيح؟', right: 'نعم، صحيح', name: 'الاسم', street: 'الشارع ورقم المنزل', zip: 'الرمز البريدي', city: 'المدينة', country: 'البلد', phone: 'رقم الهاتف (اختياري)', note: 'هل تود إضافة شيء؟ (اختياري)', send: 'أرسل البيانات', legal: 'الطلب غير ملزم بعد: سيتواصل معك فارس شخصيا ويؤكد الطلب.', priv: 'أستخدم بياناتك لطلبك فقط.', privLink: 'سياسة الخصوصية',
+    missing: 'املأ الحقول المحددة من فضلك.', noColor: 'اختر اللون من فضلك.', fail: 'لم ينجح ذلك، حاول مرة أخرى.', later: 'عدلت بياناتك مرات كثيرة، راسلني على واتساب من فضلك.', closed: 'طلبك قيد التجهيز', closedP: 'إن أردت تعديل شيء، فراسلني على واتساب.', gone: 'هذه الصفحة لم تعد موجودة', goneP: 'افتح الرابط من رسالتك مرة أخرى، أو راسلني على واتساب.',
+    dTitle: 'شكرا لك، وصل كل شيء.', dLead: 'سيتواصل معك فارس شخصيا.', pay: 'طرق الدفع', card: 'البطاقة الائتمانية وGoogle Pay وغيرها', payCard: 'ادفع عبر Revolut', payPal: 'ادفع عبر PayPal', scan: 'امسح الرمز بتطبيق البنك', bank: 'بتحويل بنكي', wa: 'راسلني على واتساب', edit: 'تعديل البيانات', home: '' },
+};
+// Neuere, kürzere Texte
+const K = {
+  de: { who: 'Für wen?', dlang: 'Sprache', first: 'Vorname', last: 'Nachname', latin: '', own: 'Text selbst ändern', of: 'Text {0} von {1}', prev: 'Anderer Text', note: 'Nachricht an Fares (freiwillig)', phone: 'Telefon (freiwillig)', pay: 'Bezahlen', card: 'Karte', cardSub: 'Google Pay, Revolut', pp: 'PayPal', ppSub: 'mit deinem Konto', bank: 'Überweisung', holder: 'Empfänger', sum: 'Betrag', ref: 'Zweck', copy: 'Kopieren', copied: 'Kopiert', share: 'QR-Bild teilen', save: 'QR-Bild speichern', scan: 'Mit der Banking-App scannen oder das Bild dort öffnen.', refHint: 'Bitte immer diesen Zweck angeben, dann weiß ich sofort, dass es von dir ist.', wa: 'WhatsApp', dLead: 'Ich melde mich persönlich bei dir.' },
+  en: { who: 'For whom?', dlang: 'Language', first: 'First name', last: 'Last name', latin: '', own: 'Change the text yourself', of: 'Text {0} of {1}', prev: 'Another text', note: 'Message to Fares (optional)', phone: 'Phone (optional)', pay: 'Payment', card: 'Card', cardSub: 'Google Pay, Revolut', pp: 'PayPal', ppSub: 'with your account', bank: 'Bank transfer', holder: 'Recipient', sum: 'Amount', ref: 'Reference', copy: 'Copy', copied: 'Copied', share: 'Share QR image', save: 'Save QR image', scan: 'Scan with your banking app or open the image there.', refHint: 'Please always use this reference, so I know at once that it is from you.', wa: 'WhatsApp', dLead: 'I will contact you personally.' },
+  ar: { who: 'لمن؟', dlang: 'اللغة', first: 'الاسم', last: 'اسم العائلة', latin: 'الأفضل كتابة الاسم بالحروف اللاتينية من أجل الشحن والتحويل.', own: 'تعديل النص بنفسك', of: 'النص {0} من {1}', prev: 'نص آخر', note: 'رسالة إلى فارس (اختياري)', phone: 'رقم الهاتف (اختياري)', pay: 'الدفع', card: 'بطاقة', cardSub: 'Google Pay, Revolut', pp: 'PayPal', ppSub: 'عبر حسابك', bank: 'تحويل بنكي', holder: 'المستلم', sum: 'المبلغ', ref: 'الغرض', copy: 'نسخ', copied: 'تم النسخ', share: 'مشاركة صورة الرمز', save: 'حفظ صورة الرمز', scan: 'امسح الرمز بتطبيق البنك، أو افتح الصورة فيه.', refHint: 'اكتب هذا الغرض دائما من فضلك، لأعرف فورا أن الدفعة منك.', wa: 'واتساب', dLead: 'سأتواصل معك شخصيا.' },
+};
+for (const l in K) Object.assign(T[l], K[l]);
+Object.assign(T.de, { email: 'E-Mail (für deine Bestätigung)', badMail: 'Bitte prüfe deine E-Mail-Adresse.', mailed: 'Die Bestätigung ist unterwegs an' });
+Object.assign(T.en, { email: 'Email (for your confirmation)', badMail: 'Please check your email address.', mailed: 'Your confirmation is on its way to' });
+Object.assign(T.ar, { email: 'البريد الإلكتروني (لإرسال التأكيد)', badMail: 'تحقق من بريدك الإلكتروني من فضلك.', mailed: 'أرسلنا التأكيد إلى' });
+const SITE = 'https://faresbadawi.github.io/adhan-wecker/bilal/assets/img/', WA = 'https://wa.me/4915780822788', $ = s => document.querySelector(s), f = $('#f');
+const direkt = location.pathname === '/bestellen', q0 = new URLSearchParams(location.search);
+let api = '/api/order/' + (direkt ? 'neu' : location.pathname.split('/').pop()), mailTo = '';
+let L = 'de', D = null, who = 'mutter', state = 'load', payData = null, payQr = '', payInfo = {}, signAuto = true, nr = 0;
+const el = (tag, txt, cls) => { const e = document.createElement(tag); if (txt) e.textContent = txt; if (cls) e.className = cls; return e; };
+const dl = () => f.dl.value || L;
+
+function setLang(l) {
+  L = l; const t = T[l];
+  document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; document.title = t.title;
+  document.querySelectorAll('[data-t]').forEach(e => { e.textContent = t[e.dataset.t]; });
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
+  const suf = l === 'ar' ? '' : '-' + l;
+  $('#kopf').src = SITE + 'mail-breit-' + l + '.jpg';
+  document.querySelectorAll('[data-img]').forEach(i => { i.src = SITE + i.dataset.img + suf + '.webp'; });
+  $('#fares').src = SITE + 'name-' + (l === 'ar' ? 'ar' : 'de') + '.png';
+  $('#wa').href = WA; $('#err').textContent = '';
+  price(); $('#korr').hidden = true;
+  $('#who').replaceChildren(...Object.entries(Widmung.WHO).map(([k, v]) => { const o = el('option', v[l][0]); o.value = k; o.selected = k === who; return o; }));
+  $('#latin').hidden = l !== 'ar'; f.note.setAttribute('aria-label', t.note); $('#vorher').title = $('#weiter').title = t.prev; $('#vorher').setAttribute('aria-label', t.prev); $('#weiter').setAttribute('aria-label', t.prev);
+  texts(); show(state); redraw();
+}
+function price() {
+  if (!D) return; const t = T[L], o = D.offer || {}, p = $('#preis'); p.replaceChildren();
+  if (o.price) { const b = el('b', o.price); b.dir = 'ltr'; p.append(b, el('span', f.pickup.value === '1' ? t.pickPrice : o.ship === 'incl' ? t.incl : o.ship === 'none' ? '' : o.shipcost ? t.extraC(o.shipcost) : t.extra)); }
+}
+// Blättern durch die fertigen Texte. Eigener Text: Felder offen, keine Pfeile
+const full = () => [f.first.value, f.last.value].map(x => x.trim()).filter(Boolean).join(' ');
+function texts() {
+  const all = Widmung.texts(dl(), who), i = all.indexOf(f.text.value); if (i >= 0) nr = i;
+  $('#blatt').hidden = who === 'eigen'; $('#nr').textContent = T[L].of.replace('{0}', nr + 1).replace('{1}', all.length);
+}
+function step(d) { const all = Widmung.texts(dl(), who); nr = (nr + d + all.length) % all.length; f.text.value = all[nr]; texts(); redraw(); }
+function autoSign() { if (signAuto) { const n = f.first.value.trim(); f.sign.value = n ? Widmung.SIGN[dl()](n) : ''; } }
+function fill() { // Person oder Sprache gewählt: Vorlage einsetzen
+  const l = dl();
+  f.head.value = Widmung.WHO[who][l][1];
+  f.text.value = who === 'eigen' ? '' : Widmung.texts(l, who)[nr];
+  if (who === 'eigen') $('#selbst').open = true;
+  autoSign(); texts(); redraw();
+}
+$('#vorher').onclick = () => step(-1); $('#weiter').onclick = () => step(1);
+let tm = 0;
+const ded = () => ({ lang: dl(), who, head: f.head.value.trim(), text: f.text.value.trim(), sign: f.sign.value.trim() });
+function redraw() { clearTimeout(tm); tm = setTimeout(async () => { if (f.ded.value !== '1') return; const ok = await Widmung.draw($('#cv'), ded(), 2); $('#lang').textContent = ok ? '' : T[L].tooLong; $('#lang').dataset.bad = ok ? '' : '1'; }, 120); }
+function toggle() { $('#dbox').hidden = f.ded.value !== '1'; $('#adr').hidden = f.pickup.value === '1'; $('#hand').hidden = f.pickup.value !== '1'; price(); }
+
+// ---------- Adresse: Ort aus der Postleitzahl, Straßen beim Tippen, Korrektur bei Tippfehlern
+let ort = { zip: '', cities: [], streets: [] }, passt = '', at = -1;
+const plain = s => String(s || '').toLowerCase().replace(/ß/g, 'ss').replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/str(asse|ase|\.)?(?![a-z])/g, 'str').replace(/[^\p{L}\p{N}]+/gu, '');
+const split = s => { const m = s.trim().match(/^(.*?[^\d\s.].*?)\s*(\d{1,4}\s?[a-z]?(?:\s?[-\/]\s?\d{1,4}[a-z]?)?)\s*(?:,.*)?$/i); return m ? [m[1], m[2]] : [s.trim(), '']; };
+const far = (a, b, start) => { let row = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const next = [i]; for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); row = next; } return start ? Math.min(...row) : row[b.length]; }; // start: nur der Anfang von b zählt
+const near = (a, b) => far(a, b) <= Math.max(1, Math.floor(Math.max(a.length, b.length) / 4));
+const adr = () => ['street', 'zip', 'city'].map(n => f.elements[n].value.trim()), post = b => fetch(api + '/address', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b) }).then(r => { if (!r.ok) throw 0; return r.json(); });
+const inland = () => /^(deutschland|germany|ألمانيا|المانيا|)$/i.test(f.country.value.trim());
+let lade = Promise.resolve();
+function loadZip() {
+  const zip = f.zip.value.trim();
+  if (!/^\d{5}$/.test(zip) || !inland() || zip === ort.zip) return lade;
+  const auto = ort.cities.includes(f.city.value.trim()); // Ort kam von uns: darf mit der neuen Postleitzahl wechseln
+  ort = { zip, cities: [], streets: [] };
+  return lade = post({ zip }).then(d => {
+    if (ort.zip !== zip) return;
+    ort = { zip, ...d };
+    if (d.cities.length === 1 && (auto || !f.city.value.trim())) { f.city.value = d.cities[0]; f.city.classList.remove('bad'); }
+    if (d.cities.length && !f.country.value.trim()) { f.country.value = T.de.home; f.country.classList.remove('bad'); }
+    if (document.activeElement === f.street) list();
+  }).catch(() => { if (ort.zip === zip) ort.zip = ''; });
+}
+function ideas() {
+  const [road, nr] = split(f.street.value), q = plain(road);
+  if (q.length < 2 || !ort.streets.length || ort.zip !== f.zip.value.trim()) return [];
+  const score = s => { const p = plain(s); return p.startsWith(q) ? 0 : p.includes(q) ? 1 : q.length > 3 ? 2 + far(q, p, true) : 99; }, max = 2 + Math.max(1, Math.floor(q.length / 4));
+  const l = ort.streets.map(s => [score(s), s]).filter((x, i, all) => x[0] <= (all.some(y => y[0] < 2) ? 1 : max)).sort((a, b) => a[0] - b[0] || a[1].length - b[1].length || a[1].localeCompare(b[1], 'de')).slice(0, 5).map(x => (x[1] + ' ' + nr).trim());
+  return l.length === 1 && l[0] === f.street.value.trim() ? [] : l;
+}
+function list() {
+  const box = $('#liste'), l = ideas(); at = -1;
+  box.replaceChildren(...l.map((s, i) => { const d = el('div', s); d.id = 'o' + i; d.dir = 'ltr'; d.style.textAlign = L === 'ar' ? 'right' : 'left'; d.setAttribute('role', 'option'); d.setAttribute('aria-selected', 'false'); d.onpointerdown = e => e.preventDefault(); d.onclick = () => take(s); return d; }));
+  if (l.length) { const s = el('small', '© OpenStreetMap, OpenPLZ'); s.dir = 'ltr'; box.append(s); }
+  box.hidden = !l.length; f.street.setAttribute('aria-expanded', String(!!l.length)); f.street.removeAttribute('aria-activedescendant');
+}
+const zu = () => { $('#liste').hidden = true; f.street.setAttribute('aria-expanded', 'false'); };
+function take(s) { f.street.value = split(s)[1] ? s : s + ' '; f.street.classList.remove('bad'); f.street.focus(); f.street.setSelectionRange(99, 99); zu(); }
+f.street.addEventListener('keydown', e => {
+  const o = [...$('#liste').querySelectorAll('[role=option]')]; if ($('#liste').hidden || !o.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + o.length) % o.length; o.forEach((x, i) => x.setAttribute('aria-selected', String(i === at))); f.street.setAttribute('aria-activedescendant', 'o' + at); }
+  else if (e.key === 'Enter' && at >= 0) { e.preventDefault(); o[at].click(); } else if (e.key === 'Escape') zu();
+});
+f.street.addEventListener('focus', () => { loadZip(); list(); });
+f.street.addEventListener('blur', zu);
+
+// Vor dem Senden: ok oder eine Frage. Ist das Verzeichnis nicht erreichbar, geht die Adresse einfach durch.
+async function checkAdr() {
+  const box = $('#korr'), [street, zip, city] = adr(), key = [street, zip, city].join('|'), t = T[L]; box.hidden = true;
+  if (key === passt || !inland()) return true;
+  const [road, nr] = split(street), q = plain(road);
+  const frag = (txt, a, no) => {
+    const b = el('div'), bt = (x, fn) => { const y = el('button', x); y.type = 'button'; y.onclick = () => { fn(); box.hidden = true; $('#go').focus(); }; b.append(y); };
+    box.replaceChildren(el('p', txt));
+    if (a) { const w = el('b', `${a.street}, ${a.zip} ${a.city}`); w.dir = 'ltr'; w.style.textAlign = L === 'ar' ? 'right' : 'left'; box.append(w); bt(t.yes, () => { for (const n in a) f.elements[n].value = a[n]; passt = adr().join('|'); loadZip(); }); }
+    bt(no, () => { passt = key; }); box.append(b); box.hidden = false; box.scrollIntoView({ block: 'center' }); return false;
+  };
+  if (!nr) return frag(t.noNr, null, t.right);
+  await loadZip();
+  if (ort.zip !== zip || !ort.streets.length) return /^\d{5}$/.test(zip) && !ort.zip ? true : frag(t.unknown, null, t.right);
+  const c = plain(city), okCity = ort.cities.some(x => { const y = plain(x); return y === c || (c.length > 3 && (y.startsWith(c) || c.startsWith(y))); });
+  const best = ort.streets.map(s => [far(q, plain(s)), s]).sort((a, b) => a[0] - b[0])[0], hit = best[0] === 0, similar = near(q, plain(best[1]));
+  const town = okCity ? city : ort.cities.slice().sort((a, b) => far(c, plain(a)) - far(c, plain(b)))[0];
+  if (hit && okCity) return true;
+  if (hit) return frag(t.fix, { street, zip, city: town }, t.keep);
+  try { const o = (await post({ street: road, city })).items.find(x => plain(x.street) === q); if (o) return frag(t.fix, { street: o.street + ' ' + nr, zip: o.zip, city: o.city }, t.keep); } catch (e) { /* dann ohne */ }
+  return similar ? frag(t.fix, { street: best[1] + ' ' + nr, zip, city: town }, t.keep) : frag(t.unknown, null, t.right);
+}
+
+function show(s) {
+  state = s; const t = T[L];
+  f.hidden = s !== 'form'; $('#done').hidden = s !== 'done'; $('#msg').hidden = !['closed', 'gone', 'fail'].includes(s);
+  if (!$('#msg').hidden) { $('#msg h1').textContent = s === 'fail' ? t.fail : t[s]; $('#msg p').replaceChildren(s === 'fail' ? '' : t[s + 'P']); if (s !== 'fail') { const a = el('a', t.wa, 'btn'); a.href = WA; a.style.marginTop = '18px'; $('#msg p').append(a); } }
+  $('#mailf').hidden = !(D && D.neu); $('#mailed').hidden = !mailTo; if (mailTo) { const b = el('bdi', mailTo); $('#mailed').replaceChildren(t.mailed + ' ', b); }
+  if (s === 'done') pay(t);
+}
+const copy = async (b, v) => { try { await navigator.clipboard.writeText(v); } catch (e) { const x = el('textarea', v); x.style.cssText = 'position:fixed;opacity:0'; document.body.append(x); x.select(); document.execCommand('copy'); x.remove(); } b.textContent = T[L].copied; setTimeout(() => { b.textContent = T[L].copy; }, 1800); };
+// Bezahlen: Karte, PayPal oder Überweisung. Jede Angabe lässt sich mit einem Tipp kopieren.
+function pay(t) {
+  const p = payData || {}, box = $('#pay'), i = payInfo || {}; box.replaceChildren(el('h2', t.pay)); box.hidden = !(p.revolut || p.paypal || p.iban);
+  const row = (k, v, raw) => { const r = el('div', '', 'kop'), a = el('div'), c = el('button', t.copy), b = el('b', v); b.dir = 'ltr'; b.style.textAlign = L === 'ar' ? 'right' : 'left'; c.type = 'button'; c.setAttribute('aria-label', k + ': ' + t.copy); c.onclick = () => copy(c, raw || v); a.append(el('small', k), b); r.append(a, c); return r; };
+  const link = (href, txt, sub, g) => { const a = el('a', txt, 'btn' + (g ? ' g' : '')); if (/^https:\/\//.test(href)) a.href = href; a.target = '_blank'; a.rel = 'noopener'; a.append(el('small', sub)); return a; };
+  if (i.sum) box.append(row(t.sum, i.sum, i.sum.replace(/\s*€/, '')));
+  if (i.ref) { const r = row(t.ref, i.ref); r.firstChild.append(el('small', t.refHint)); box.append(r); }
+  const w = el('div', '', 'weg'); if (p.revolut) w.append(link(p.revolut, t.card, t.cardSub)); if (p.paypal) w.append(link(p.paypal, t.pp, t.ppSub, 1)); if (w.children.length) { w.style.marginTop = '8px'; box.append(w); }
+  if (!p.iban) return;
+  const b = el('div', '', 'bank'), n = el('div', '', 'innen'), l = el('div'); b.id = 'bank'; b.append(el('h3', t.bank), n); n.append(l);
+  l.append(row(t.holder, p.holder), row('IBAN', p.iban.replace(/(.{4})(?=.)/g, '$1 '), p.iban)); if (p.bic) l.append(row('BIC', p.bic));
+  if (payQr) {
+    const q = el('div', '', 'qr'), m = el('img'), url = 'data:image/png;base64,' + payQr; m.src = url; m.alt = 'QR'; q.append(m);
+    const file = new File([Uint8Array.from(atob(payQr), c => c.charCodeAt(0))], 'bilal-qr.png', { type: 'image/png' }), can = navigator.canShare && navigator.canShare({ files: [file] }) && matchMedia('(pointer: coarse)').matches;
+    const s = el('button', can ? t.share : t.save, 'teil'); s.type = 'button'; s.onclick = () => { if (can) navigator.share({ files: [file] }).catch(() => {}); else { const a = el('a'); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); } };
+    q.append(s, el('small', t.scan)); n.append(q);
+  }
+  box.append(b);
+}
+document.querySelectorAll('.lang button').forEach(b => { b.onclick = () => { if (!f.text.value) f.dl.value = b.dataset.l; setLang(b.dataset.l); }; });
+f.addEventListener('change', e => { if (e.target.name === 'who') who = e.target.value; if (['who', 'dl'].includes(e.target.name)) fill(); if (e.target.name === 'ded' && f.ded.value === '1' && !f.text.value) fill(); toggle(); redraw(); });
+f.addEventListener('input', e => { $('#err').textContent = ''; e.target.classList.remove('bad'); if (e.target.name === 'sign') signAuto = false; if (e.target.name === 'first') autoSign(); if (e.target.name === 'text') texts(); if (e.target.name === 'zip') loadZip(); if (e.target.name === 'street') list(); if (['zip', 'city', 'street'].includes(e.target.name)) $('#korr').hidden = true; redraw(); });
+f.onsubmit = async e => {
+  e.preventDefault(); const t = T[L], err = $('#err'); err.textContent = '';
+  if (!f.color.value) { err.textContent = t.noColor; f.querySelector('.wahl').scrollIntoView({ block: 'center' }); return; }
+  const need = ['first', 'last', ...(f.pickup.value === '1' ? [] : ['zip', 'city', 'street', 'country']), ...(D.neu ? ['email'] : []), ...(f.ded.value === '1' ? ['text'] : [])], bad = need.filter(n => !f.elements[n].value.trim());
+  need.forEach(n => f.elements[n].classList.toggle('bad', bad.includes(n)));
+  if (bad.includes('text')) $('#selbst').open = true;
+  if (bad.length) { err.textContent = t.missing; [...f.querySelectorAll('.bad')][0].focus(); return; }
+  if (D.neu && !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]{2,}$/.test(f.email.value.trim())) { f.email.classList.add('bad'); err.textContent = t.badMail; f.email.focus(); return; }
+  if (f.ded.value === '1' && $('#lang').dataset.bad) { $('#cv').scrollIntoView({ block: 'center' }); return; }
+  const v = n => f.elements[n].value.trim(), go = $('#go'); go.disabled = true;
+  if (f.pickup.value !== '1' && !await checkAdr()) { go.disabled = false; return; }
+  const body = { lang: L, color: f.color.value, pickup: f.pickup.value === '1', name: full(), first: v('first'), last: v('last'), street: v('street'), zip: v('zip'), city: v('city'), country: v('country'), phone: v('phone'), note: v('note'), ded: f.ded.value === '1' ? ded() : null, ...(D.neu ? { email: v('email'), website: v('website') } : {}) };
+  try {
+    const r = await fetch(api, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), d = await r.json();
+    if (!r.ok) throw new Error(d.error);
+    payData = d.pay; payQr = d.qr; payInfo = d;
+    if (d.key) { api = '/api/order/' + d.key; mailTo = body.email; D.neu = false; history.replaceState(null, '', '/bestellung/' + d.key); } // ab jetzt gilt der eigene Link
+    show('done'); scrollTo(0, 0);
+  } catch (x) { if (x.message === 'closed') show('closed'); else err.textContent = x.message === 'later' ? t.later : x.message === 'email' ? t.badMail : x.message === 'missing' ? t.missing : t.fail; }
+  go.disabled = false;
+};
+$('#edit').onclick = () => { show('form'); scrollTo(0, 0); };
+(async () => {
+  try {
+    const r = await fetch(api);
+    if (r.status === 404) { const l = (navigator.language || 'de').slice(0, 2); state = 'gone'; return setLang(T[l] ? l : 'en'); }
+    if (!r.ok) throw 0;
+    D = await r.json(); const o = D.order;
+    if (D.neu) { const l = q0.get('l') || (navigator.language || 'de').slice(0, 2); D.lang = T[l] ? l : 'en'; if (['schwarz', 'weiss'].includes(q0.get('f'))) f.color.value = q0.get('f'); }
+    const teile = (n, a, b) => { const w = String(n || '').trim().split(/\s+/); f.first.value = a || (w.length > 1 ? w.slice(0, -1).join(' ') : w[0] || ''); f.last.value = b || (w.length > 1 ? w[w.length - 1] : ''); };
+    teile(D.name); f.phone.value = D.phone || ''; f.country.value = T[D.lang].home;
+    if (o) {
+      f.color.value = o.color; f.pickup.value = o.pickup ? '1' : '0';
+      teile(o.name, o.first, o.last); if (o.note) $('#mehr').open = true;
+      for (const n of ['street', 'zip', 'city', 'country', 'phone', 'note']) f.elements[n].value = o[n] || '';
+      if (o.ded) { f.ded.value = '1'; f.dl.value = o.ded.lang; who = o.ded.who; f.head.value = o.ded.head; f.text.value = o.ded.text; f.sign.value = o.ded.sign; signAuto = false; }
+    }
+    if (!o || !o.ded) f.dl.value = D.lang;
+    payData = D.pay; payQr = D.qr; payInfo = D; toggle(); state = !D.open ? 'closed' : o ? 'done' : 'form'; setLang(D.lang);
+    if (state === 'done' && location.hash === '#bezahlen') $('#kopf').decode().catch(() => {}).then(() => $('#pay').scrollIntoView({ block: 'start' }));
+  } catch (e) { state = 'fail'; setLang('de'); }
+})();
+</script>
+</body>
+</html>

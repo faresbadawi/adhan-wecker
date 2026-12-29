@@ -11,7 +11,14 @@ namespace moon_screen
 {
     using namespace theme;
 
-    static constexpr lv_coord_t MOON = 132;  // Durchmesser der Mondscheibe
+    static constexpr lv_coord_t MOON = 132;  // Durchmesser der Mondscheibe (Einheiten)
+#ifdef BOARD_CROWPANEL7
+    static constexpr lv_coord_t MOON_PX = MOON * 3 / 2; // die Leinwand rechnet in Pixeln
+#elif defined(SIM_X2)
+    static constexpr lv_coord_t MOON_PX = MOON * 2;
+#else
+    static constexpr lv_coord_t MOON_PX = MOON;
+#endif
     static constexpr lv_coord_t CX = 128, CY = 176; // Mittelpunkt (LTR; bei Arabisch gespiegelt)
     static constexpr double SYNODIC = 29.530588853;
 
@@ -37,20 +44,20 @@ namespace moon_screen
     static void drawMoon(double age)
     {
         const double th = 2 * M_PI * age / SYNODIC;
-        const double r = MOON / 2.0 - 1;
+        const double r = MOON_PX / 2.0 - 1;
         // heller Stil: goldener Mond mit grauem Schatten, sonst verschwindet er im Hintergrund
         s_lastLight = light();
         const lv_color_t lit = lv_color_hex(s_lastLight ? 0xDDA92A : 0xF2E6C9), dark = lv_color_hex(s_lastLight ? 0x6F7682 : 0x161925);
-        for (int y = 0; y < MOON; y++)
+        for (int y = 0; y < MOON_PX; y++)
         {
-            for (int x = 0; x < MOON; x++)
+            for (int x = 0; x < MOON_PX; x++)
             {
                 // 2x2-Überabtastung für weiche Kanten
                 int inside = 0, bright = 0;
                 for (int sy = 0; sy < 2; sy++)
                     for (int sx = 0; sx < 2; sx++)
                     {
-                        const double px = x + 0.25 + 0.5 * sx - MOON / 2.0, py = y + 0.25 + 0.5 * sy - MOON / 2.0;
+                        const double px = x + 0.25 + 0.5 * sx - MOON_PX / 2.0, py = y + 0.25 + 0.5 * sy - MOON_PX / 2.0;
                         if (px * px + py * py > r * r)
                             continue;
                         inside++;
@@ -86,13 +93,13 @@ namespace moon_screen
         // Achtstern-Ornament um den Mond, blendet versetzt zum Schein langsam auf und ab
         // (Drehen von Alphamasken verträgt LVGL 8 nicht)
         s_orn = image(parent, &img_moon_orn, Role::ACCENT);
-        lv_obj_set_pos(s_orn, mx(CX) - img_moon_orn.header.w / 2, CY - img_moon_orn.header.h / 2);
+        lv_obj_set_pos(s_orn, mx(CX) - ui_px(img_moon_orn.header.w) / 2, CY - ui_px(img_moon_orn.header.h) / 2);
         lv_obj_set_style_img_opa(s_orn, LV_OPA_80, 0);
 
         // Mondscheibe
-        s_buf = (lv_color_t *)heap_caps_malloc(LV_CANVAS_BUF_SIZE_TRUE_COLOR_ALPHA(MOON, MOON), MALLOC_CAP_SPIRAM);
+        s_buf = (lv_color_t *)heap_caps_malloc(LV_CANVAS_BUF_SIZE_TRUE_COLOR_ALPHA(MOON_PX, MOON_PX), MALLOC_CAP_SPIRAM);
         s_canvas = lv_canvas_create(parent);
-        lv_canvas_set_buffer(s_canvas, s_buf, MOON, MOON, LV_IMG_CF_TRUE_COLOR_ALPHA);
+        lv_canvas_set_buffer(s_canvas, s_buf, MOON_PX, MOON_PX, LV_IMG_CF_TRUE_COLOR_ALPHA);
         lv_canvas_fill_bg(s_canvas, lv_color_black(), LV_OPA_TRANSP);
         lv_obj_set_pos(s_canvas, mx(CX) - MOON / 2, CY - MOON / 2);
 

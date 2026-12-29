@@ -59,6 +59,8 @@ namespace alarmclock
         s_index = index;
         s_startedMs = millis();
         s_fs = storage::find(AZAN_DIR_SD, AZAN_DIR_FLASH, "alarm.mp3", s_path, sizeof(s_path));
+        if (!s_fs) // noch kein Weckton gewählt: nie stumm bleiben
+            s_fs = storage::find(AZAN_DIR_SD, "/sounds", "classic.mp3", s_path, sizeof(s_path));
         if (index == TAHAJJUD)
             Serial.printf("Wecker letztes Nachtdrittel: %s\n", s_fs ? s_path : "keine alarm.mp3");
         else

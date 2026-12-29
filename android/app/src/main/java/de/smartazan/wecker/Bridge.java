@@ -234,6 +234,14 @@ public class Bridge {
         act.runOnUiThread(() -> act.findClock(true));
     }
 
+    // Andere Uhr im WLAN wählen ("Uhr auswählen"): Adresse merken und ihre Oberfläche laden
+    @JavascriptInterface
+    public void useClock(String url) {
+        if (url == null || !url.matches("http://(\\d{1,3}\\.){3}\\d{1,3}(:\\d+)?/?")) return;
+        final String b = url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+        act.runOnUiThread(() -> act.show(b));
+    }
+
     @JavascriptInterface
     public boolean onClock() {
         return act.onClock();

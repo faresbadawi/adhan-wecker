@@ -7,6 +7,8 @@
   - feste Texte in Arabisch (Amiri), Deutsch und Englisch (Marcellus, Josefin Sans) als Alphamasken
 
 Aufruf:  python tools/gen_assets.py [--preview ordner]
+         python tools/gen_assets.py --board crowpanel7   (Bilal 7 Zoll: alles 1,5-fach, nur Arabisch;
+                                                          Hintergrund dafür: tools/gen_bg7.py)
 Benötigt: pip install pillow numpy   (Pillow mit libraqm für arabischen Textsatz)
 """
 import argparse
@@ -21,6 +23,9 @@ FONTS = ROOT / "tools" / "fonts"
 OUT = ROOT / "src" / "ui" / "assets"
 
 W, H = 480, 320
+# Bilal 7 Zoll (--board crowpanel7): Schriften, Bilder und Abstände 1,5-fach für 800x480
+SCALE = 1.0
+TEXT_LANGS = None  # None = alle Sprachen; sonst nur diese als Bild, die übrigen zeigen auf die erste
 
 # Farbpalette (muss zu src/ui/theme.h passen)
 BLACK = (4, 6, 7)
@@ -82,8 +87,8 @@ def pattern_segments(width, height, side, delta):
 
 def make_background():
     """Fast schwarz, oben mittig ein Hauch Dunkelgrün, Muster nur angedeutet."""
-    ss = 4  # Supersampling für weiche Linien
-    sw, sh = W * ss, H * ss
+    ss = 4 * W // 480  # Supersampling für weiche Linien
+    sw, sh = 480 * ss, 320 * ss
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     dist = np.sqrt(((xx - W * 0.5) / W) ** 2 + ((yy - H * 0.42) / (H * 1.1)) ** 2)
@@ -217,6 +222,7 @@ def write_icon_image(name, codepoint, size, color):
 def write_ornament(name, size):
     """Achtstern-Ornament (zwei verdrehte Quadrate, Kreis, kleine Sterne an den Spitzen) als Alphamaske;
     umrahmt den Mond und dreht sich auf der Mondseite langsam."""
+    size = round(size * SCALE)
     ss = 4
     S = size * ss
     m = Image.new("L", (S, S), 0)
@@ -587,21 +593,24 @@ def write_text(name, lang, text, font, band=None):
 def write_texts(masks):
     """Alle Texte in allen Sprachen + Tabelle ui_texts[Sprache][TextId] (src/ui/assets/texts.h)."""
     ids = list(TEXTS) + list(PARAGRAPHS) + [f"{k}_{i}" for k, (_, _, d) in LISTS.items() for i in range(len(d["ar"]))]
-    for lang in LANGS:
+    langs = TEXT_LANGS or LANGS
+    for lang in langs:
         for key, (size, bold, tr) in TEXTS.items():
             font, _ = text_font(lang, size, bold)
             masks[f"{lang}_{key}"] = write_text(f"img_{lang}_{key}", lang, tr[lang], font)
         for key, (size, pitch, tr) in PARAGRAPHS.items():
             font, _ = text_font(lang, size, False)
-            masks[f"{lang}_{key}"] = write_paragraph(f"img_{lang}_{key}", lang, tr[lang], font, pitch[0] if lang == "ar" else pitch[1])
+            masks[f"{lang}_{key}"] = write_paragraph(f"img_{lang}_{key}", lang, tr[lang], font,
+                                                     round((pitch[0] if lang == "ar" else pitch[1]) * SCALE))
         for key, (size, bold, tr) in LISTS.items():
             font, _ = text_font(lang, size, bold)
             boxes = [text_bbox(lang, t, font) for t in tr[lang]]
             band = (min(b[1] for b in boxes), max(b[3] for b in boxes))
             for i, t in enumerate(tr[lang]):
                 masks[f"{lang}_{key}_{i}"] = write_text(f"img_{lang}_{key}_{i}", lang, t, font, band)
-    names = [f"img_{lang}_{i}" for lang in LANGS for i in ids]
-    rows = ",\n".join("    {" + ", ".join(f"&img_{lang}_{i}" for i in ids) + "}" for lang in LANGS)
+    names = [f"img_{lang}_{i}" for lang in langs for i in ids]
+    src = {lang: lang if lang in langs else langs[0] for lang in LANGS}  # fehlende Sprachen: erste Sprache
+    rows = ",\n".join("    {" + ", ".join(f"&img_{src[lang]}_{i}" for i in ids) + "}" for lang in LANGS)
     (OUT / "texts.c").write_text(
         '// Automatisch erzeugt von tools/gen_assets.py\n#include "lvgl.h"\n#include "texts.h"\n'
         + "\n".join(f"extern const lv_img_dsc_t {n};" for n in names)
@@ -622,7 +631,24 @@ SKY_ICONS = ["SUNNY", "PARTLY_CLOUDY", "CLOUDY", "FOG", "RAINY", "POURING", "SNO
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--preview", type=Path, help="PNG-Vorschauen in diesen Ordner schreiben")
+    ap.add_argument("--board", choices=["crowpanel7", "sim2"], help="Assets für ein anderes Display erzeugen")
     args = ap.parse_args()
+
+    global OUT, SCALE, TEXT_LANGS, W, H, DATA
+    if args.board == "crowpanel7":
+        OUT = ROOT / "src" / "boards" / "crowpanel7" / "assets"
+        SCALE = 1.5
+        TEXT_LANGS = ["ar"]  # nur 4 MB Flash: Texte nur auf Arabisch
+        orig = ImageFont.truetype
+        ImageFont.truetype = lambda f, size=10, *a, **k: orig(f, round(size * SCALE), *a, **k)
+
+    if args.board == "sim2":  # Simulator der Zentrale: alles doppelt so fein (website/sim/build.sh)
+        OUT = ROOT / "website" / "sim" / "build" / "assets2"
+        SCALE = 2
+        W, H = 960, 640
+        DATA = ROOT / "website" / "sim" / "build" / "data2"
+        orig = ImageFont.truetype
+        ImageFont.truetype = lambda f, size=10, *a, **k: orig(f, round(size * SCALE), *a, **k)
 
     if not features.check("raqm"):
         raise SystemExit("Pillow ohne libraqm – arabischer Text würde falsch gesetzt.")
@@ -630,15 +656,16 @@ def main():
     for old in OUT.glob("*.c"):
         old.unlink()
 
-    bg = make_background()
-    write_bg("muster", bg, preview=False)  # nur Grundlage für "hell", nicht als Hintergrund wählbar
-    # Vorschau des hellen Grunds "hell": die Uhr berechnet ihn aus muster.bin (theme::setBackground), keine eigene Datei
-    k = np.clip(dither565(bg).max(axis=2).astype(np.float32) - 16, 0, None)[..., None]
-    light = np.clip(np.array([250, 246, 237], np.float32) - k * np.array([9, 10, 13], np.float32) / 8, 0, 255).astype(np.uint8)
-    Image.fromarray(light).resize((160, 107), Image.LANCZOS).save(DATA / "www" / "bg" / "hell.jpg", quality=80)
-    for f in sorted(BACKGROUND_DIR.glob("*")):
-        if f.suffix.lower() in (".jpg", ".jpeg", ".png"):
-            write_bg(f.stem, load_background(f))
+    if args.board != "crowpanel7":  # Hintergrund für das Board macht tools/gen_bg7.py
+        bg = make_background()
+        write_bg("muster", bg, preview=False)  # nur Grundlage für "hell", nicht als Hintergrund wählbar
+        # Vorschau des hellen Grunds "hell": die Uhr berechnet ihn aus muster.bin (theme::setBackground), keine eigene Datei
+        k = np.clip(dither565(bg).max(axis=2).astype(np.float32) - 16, 0, None)[..., None]
+        light = np.clip(np.array([250, 246, 237], np.float32) - k * np.array([9, 10, 13], np.float32) / 8, 0, 255).astype(np.uint8)
+        Image.fromarray(light).resize((160, 107), Image.LANCZOS).save(DATA / "www" / "bg" / "hell.jpg", quality=80)
+        for f in sorted(BACKGROUND_DIR.glob("*")):
+            if f.suffix.lower() in (".jpg", ".jpeg", ".png"):
+                write_bg(f.stem, load_background(f))
 
     # Text
     write_font("font_clock_64", "JosefinSans-Variable.ttf", 64, DIGITS, weight=400, tabular=True)
@@ -688,7 +715,8 @@ def main():
 
     if args.preview:
         args.preview.mkdir(parents=True, exist_ok=True)
-        Image.fromarray(dither565(bg)).save(args.preview / "bg.png")
+        if not args.board:
+            Image.fromarray(dither565(bg)).save(args.preview / "bg.png")
         for name, m in masks.items():
             m.save(args.preview / f"{name}.png")
     print(f"Assets geschrieben nach {OUT}")

@@ -7,6 +7,7 @@
 #include <math.h>
 #include "Arduino.h"
 #include "LittleFS.h"
+#include "ui/alarm_screen.h"
 #include "ui/calendar_screen.h"
 #include "ui/clock_screen.h"
 #include "ui/lang.h"
@@ -67,6 +68,16 @@ static double hourAngle(double angle, double decl)
     return darccos((-dsin(angle) - dsin(decl) * dsin(LAT)) / (dcos(decl) * dcos(LAT))) / 15;
 }
 
+// Hijri-Datum aus dem Browser (Umm al-Qura, wie auf der Uhr über Aladhan): Jahr*10000 + Monat*100 + Tag, 0 = nicht verfügbar
+EM_JS(int, hijriOf, (int y, int m, int d), {
+    try {
+        Module.hijri = Module.hijri || new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', {timeZone: 'UTC', year: 'numeric', month: 'numeric', day: 'numeric'});
+        const p = {};
+        Module.hijri.formatToParts(new Date(Date.UTC(y, m - 1, d, 12))).forEach(x => { p[x.type] = parseInt(x.value, 10); });
+        return p.year > 1300 && p.month && p.day ? p.year * 10000 + p.month * 100 + p.day : 0;
+    } catch (e) { return 0; }
+});
+
 static void computeDay(int y, int m, int d, double tz, model::PrayerDay &out)
 {
     double decl, eqt;
@@ -87,7 +98,14 @@ static void computeDay(int y, int m, int d, double tz, model::PrayerDay &out)
     for (int i = 0; i < model::PRAYER_COUNT; i++)
         out.minutes[i] = (uint16_t)constrain((int)lround(h[i] * 60), 0, 24 * 60 - 1);
 
-    // Hijri-Datum nach dem arithmetischen Kalender (kann um einen Tag abweichen)
+    if (const int h = hijriOf(y, m, d))
+    {
+        out.hijriDay = (int8_t)(h % 100);
+        out.hijriMonth = (int8_t)(h / 100 % 100);
+        out.hijriYear = (int16_t)(h / 10000);
+        return;
+    }
+    // sonst nach dem arithmetischen Kalender (kann um einen Tag abweichen)
     long l = jdn(y, m, d) - 1948440 + 10632;
     const long n = (l - 1) / 10631;
     l = l - 10631 * n + 354;
@@ -101,9 +119,24 @@ static void computeDay(int y, int m, int d, double tz, model::PrayerDay &out)
 
 static double tzHours(const struct tm &t) { return (g_tzFixed ? g_tzOff : t.tm_gmtoff) / 3600.0; }
 
+struct Given
+{
+    int day;
+    uint16_t minutes[model::PRAYER_COUNT];
+};
+static Given s_given[3]; // gestern, heute, morgen (sim_times)
+
 static bool forDay(const struct tm &day, model::PrayerDay &out)
 {
     out = {};
+    for (const Given &g : s_given) // Zeiten aus der App (Aladhan, wie auf der Uhr)
+        if (g.day == (day.tm_year + 1900) * 10000 + (day.tm_mon + 1) * 100 + day.tm_mday)
+        {
+            computeDay(day.tm_year + 1900, day.tm_mon + 1, day.tm_mday, tzHours(day), out);
+            for (int i = 0; i < model::PRAYER_COUNT; i++)
+                out.minutes[i] = g.minutes[i];
+            return true;
+        }
     computeDay(day.tm_year + 1900, day.tm_mon + 1, day.tm_mday, tzHours(day), out);
     return true;
 }
@@ -198,7 +231,11 @@ static model::Weather sampleWeather(bool isDay)
 
 // ---------- Anzeige und Touch
 
+#ifdef SIM_X2
+static constexpr int W = 960, H = 640; // doppelte Auflösung (Simulator der Zentrale)
+#else
 static constexpr int W = 480, H = 320;
+#endif
 static lv_color_t s_buf[W * H];
 static uint8_t s_rgba[W * H * 4];
 static int s_dirty = 0;
@@ -328,6 +365,9 @@ static void localNow(struct tm &t)
 
 // ---------- Schnittstelle zur Webseite
 
+// Ereignisse am Bildschirm: 1 = Azan beendet, 2 = Wecker aus, 3 = Wecker schlummert (value = Minuten)
+EM_JS(void, simEvent, (int type, int value), { if (Module.onEvent) Module.onEvent(type, value); });
+
 extern "C"
 {
     EMSCRIPTEN_KEEPALIVE void sim_init(const char *langCode)
@@ -357,6 +397,9 @@ extern "C"
         clock_screen::setCity(CITY);
         theme::setPalette(0xFFF4E6, 0xE8A04E, 0xA08E7C); // Werkseinstellung "Anbari"
         theme::setBackground("noir");
+        alarm_screen::create([] { alarm_screen::show(false, 0, 0); simEvent(2, 0); },
+                             [](int minutes) { alarm_screen::show(false, 0, 0); simEvent(3, minutes); });
+        prayer_screen::setAzanCallback([] { simEvent(1, 0); });
         splash::show(3500);
     }
 
@@ -386,6 +429,42 @@ extern "C"
     // Einrichtungsbildschirm (ohne WLAN) zum Ansehen
     EMSCRIPTEN_KEEPALIVE void sim_setup(int show) { prayer_screen::showWifiSetup(show); }
 
+    // ---------- Einstellungen aus der App (Zentrale, webapp/src/lib/simclock.js)
+
+    // Gebetszeiten eines Tages (Minuten seit Mitternacht); slot 0..2 = gestern, heute, morgen
+    EMSCRIPTEN_KEEPALIVE void sim_times(int slot, int day, int a, int b, int c, int d, int e, int f)
+    {
+        s_given[slot] = {day, {(uint16_t)a, (uint16_t)b, (uint16_t)c, (uint16_t)d, (uint16_t)e, (uint16_t)f}};
+        shownDay = -1;
+        moonHour = -1;
+    }
+    EMSCRIPTEN_KEEPALIVE void sim_palette(uint32_t main, uint32_t accent, uint32_t muted) { theme::setPalette(main, accent, muted); }
+    EMSCRIPTEN_KEEPALIVE int sim_background(const char *name) { return theme::setBackground(name); }
+    // Eigenes Bild (BG_W x BG_H, RGB565 mit hohem Byte zuerst); der Speicher bleibt belegt
+    EMSCRIPTEN_KEEPALIVE void sim_background_px(uint8_t *data) { theme::setBackgroundPixels(data); }
+    // Sichtbare Seiten als Ziffern (ui::Page), z. B. "102"
+    EMSCRIPTEN_KEEPALIVE void sim_pages(const char *pages)
+    {
+        ui::Page order[ui::PAGE_COUNT];
+        int n = 0;
+        for (const char *p = pages; *p && n < ui::PAGE_COUNT; p++)
+            order[n++] = (ui::Page)(*p - '0');
+        ui::setPages(order, n);
+    }
+    EMSCRIPTEN_KEEPALIVE int sim_next(int mask) { return ui::nextPage((uint32_t)mask); }
+    EMSCRIPTEN_KEEPALIVE void sim_alarm_next(int minutes)
+    {
+        prayer_screen::setAlarm(minutes);
+        clock_screen::setAlarm(minutes);
+    }
+    EMSCRIPTEN_KEEPALIVE void sim_alarm(int on, int hour, int minute, const char *name) { alarm_screen::show(on, hour, minute, name); }
+    EMSCRIPTEN_KEEPALIVE void sim_azan_at(int on, int prayer, int preview, const char *label)
+    {
+        if (on)
+            ui::showPage(ui::PAGE_PRAYER);
+        prayer_screen::showAzan(on, (model::Prayer)prayer, preview, label ? label : "", true);
+    }
+
     // Azan-Anzeige für das nächste Gebet ein- oder ausblenden (der Ton kommt von der Webseite)
     // label: Name des Muezzins, erscheint wie bei der Hörprobe auf der Uhr unter dem Gebet
     EMSCRIPTEN_KEEPALIVE int sim_azan(int on, const char *label)
@@ -412,6 +491,15 @@ extern "C"
         prayer_screen::setCity(CITY);
         weather_screen::setCity(CITY);
         clock_screen::setCity(CITY);
+        // Uhrzeit sofort neu schreiben: die Seiten zeichnen sie nur, wenn sich die Minute ändert
+        struct tm t;
+        localNow(t);
+        t.tm_min = (t.tm_min + 1) % 60;
+        prayer_screen::setClock(t);
+        clock_screen::setClock(t);
+        localNow(t);
+        prayer_screen::setClock(t);
+        clock_screen::setClock(t);
         shownDay = -1;
         moonHour = -1;
     }

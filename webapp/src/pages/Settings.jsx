@@ -1,6 +1,6 @@
 // Einstellungen: Anzeige der Uhr, Sprache, WLAN, Gerät – jeweils mit dem aktuellen Wert
 import { IonPage, IonContent, IonList, IonItem, IonLabel, IonNote, IonIcon } from '@ionic/react';
-import { colorPaletteOutline, languageOutline, wifiOutline, hardwareChipOutline, chevronForward, chevronBack, sparklesOutline } from 'ionicons/icons';
+import { colorPaletteOutline, languageOutline, wifiOutline, hardwareChipOutline, swapHorizontalOutline, chevronForward, chevronBack, sparklesOutline } from 'ionicons/icons';
 import { Bar } from '../components/Header.jsx';
 import Section from '../components/Section.jsx';
 import { t, lang, LANGS } from '../lib/i18n.js';
@@ -77,6 +77,7 @@ export default function Settings() {
           <IonList inset>
             {row('/settings/wifi', wifiOutline, t('nav_wifi'), wifiOk ? t('sig_' + signal(ST.wifi.bars)) : t('wifi_off'))}
             {row('/settings/device', hardwareChipOutline, t('nav_device'), ST ? ST.device.firmware : '')}
+            {row('/settings/clocks', swapHorizontalOutline, t('clocks_title'), ST ? ST.device.name : '')}
           </IonList>
         </Section>}
       </IonContent>

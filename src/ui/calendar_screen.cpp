@@ -67,7 +67,7 @@ namespace calendar_screen
         {
             const int col = columnOf(wday);
             lv_obj_t *h = image(parent, weekdayShort(wday), col == fridayColumn() ? Role::ACCENT : Role::MAIN);
-            lv_obj_set_pos(h, columnX(col) + (CELL_W - weekdayShort(wday)->header.w) / 2, GRID_Y - 33);
+            lv_obj_set_pos(h, columnX(col) + (CELL_W - ui_px(weekdayShort(wday)->header.w)) / 2, GRID_Y - 33);
         }
         divider(parent, SCREEN_W / 2, GRID_Y - 3, COLS * CELL_W / 2);
 

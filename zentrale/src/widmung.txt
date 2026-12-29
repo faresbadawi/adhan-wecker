@@ -1,0 +1,91 @@
+// Widmung: Vorlagen und Zeichnung genau so, wie sie auf der Uhr erscheint (480 × 320). Für Bestellseite und Zentrale.
+(function () {
+  const BASE = 'https://faresbadawi.github.io/adhan-wecker/bilal/';
+  // je Person: Auswahltext und Anrede. eltern = zwei Personen, dafür eigene Sätze
+  const WHO = {
+    mutter: { ar: ['لأمي', 'إلى أمي الغالية'], de: ['Mutter', 'Für meine liebe Mutter'], en: ['Mother', 'To my dear mother'] },
+    vater: { ar: ['لأبي', 'إلى أبي الغالي'], de: ['Vater', 'Für meinen lieben Vater'], en: ['Father', 'To my dear father'] },
+    eltern: { ar: ['لوالديّ', 'إلى والديّ العزيزين'], de: ['Eltern', 'Für meine lieben Eltern'], en: ['Parents', 'To my dear parents'] },
+    frau: { ar: ['لزوجتي', 'إلى زوجتي الحبيبة'], de: ['Ehefrau', 'Für meine geliebte Frau'], en: ['Wife', 'To my beloved wife'] },
+    mann: { ar: ['لزوجي', 'إلى زوجي الحبيب'], de: ['Ehemann', 'Für meinen geliebten Mann'], en: ['Husband', 'To my beloved husband'] },
+    schwester: { ar: ['لأختي', 'إلى أختي الغالية'], de: ['Schwester', 'Für meine liebe Schwester'], en: ['Sister', 'To my dear sister'] },
+    bruder: { ar: ['لأخي', 'إلى أخي الغالي'], de: ['Bruder', 'Für meinen lieben Bruder'], en: ['Brother', 'To my dear brother'] },
+    tochter: { ar: ['لابنتي', 'إلى ابنتي الحبيبة'], de: ['Tochter', 'Für meine liebe Tochter'], en: ['Daughter', 'To my dear daughter'] },
+    sohn: { ar: ['لابني', 'إلى ابني الحبيب'], de: ['Sohn', 'Für meinen lieben Sohn'], en: ['Son', 'To my dear son'] },
+    freund: { ar: ['لصديقي', 'إلى صديقي العزيز'], de: ['Freund', 'Für meinen guten Freund'], en: ['Friend (him)', 'To my dear friend'] },
+    freundin: { ar: ['لصديقتي', 'إلى صديقتي العزيزة'], de: ['Freundin', 'Für meine gute Freundin'], en: ['Friend (her)', 'To my dear friend'] },
+    eigen: { ar: ['نص خاص', ''], de: ['Eigener Text', ''], en: ['Own text', ''] },
+  };
+  // [eine Person, zwei Personen]
+  const TEXTS = {
+    ar: [['جعل الله الأذان نورًا في قلبك\nوكل صلاة في ميزان حسناتك', 'جعل الله الأذان نورًا في قلبيكما\nوكل صلاة في ميزان حسناتكما'],
+      ['مع كل أذان دعوة لك من القلب\nحفظك الله وبارك في عمرك', 'مع كل أذان دعوة لكما من القلب\nحفظكما الله وبارك في عمركما'],
+      ['رزقك الله الطمأنينة في كل صلاة\nوجمعنا في جنات النعيم', 'رزقكما الله الطمأنينة في كل صلاة\nوجمعنا في جنات النعيم'],
+      ['تقبل الله منك صلاتك ودعاءك\nوأنار بالإيمان بيتك', 'تقبل الله منكما صلاتكما ودعاءكما\nوأنار بالإيمان بيتكما']],
+    de: [['Möge Allah den Azan zu einem Licht\nin deinem Herzen machen\nund jedes Gebet von dir annehmen.', 'Möge Allah den Azan zu einem Licht\nin euren Herzen machen\nund jedes Gebet von euch annehmen.'],
+      ['Mit jedem Azan ein Bittgebet für dich.\nMöge Allah dich beschützen\nund dein Leben segnen.', 'Mit jedem Azan ein Bittgebet für euch.\nMöge Allah euch beschützen\nund euer Leben segnen.'],
+      ['Möge Allah dir in jedem Gebet\nRuhe schenken und uns\nim Paradies vereinen.', 'Möge Allah euch in jedem Gebet\nRuhe schenken und uns\nim Paradies vereinen.'],
+      ['Möge Allah deine Gebete annehmen\nund dein Zuhause mit dem Licht\ndes Glaubens erfüllen.', 'Möge Allah eure Gebete annehmen\nund euer Zuhause mit dem Licht\ndes Glaubens erfüllen.']],
+    en: [['May Allah make the Azan a light\nin your heart and accept\nevery prayer from you.'], ['With every Azan, a prayer for you.\nMay Allah protect you\nand bless your life.'],
+      ['May Allah grant you peace\nin every prayer and unite us\nin Paradise.'], ['May Allah accept your prayers\nand fill your home\nwith the light of faith.']],
+  };
+  const TITLE = { ar: 'إهداء', de: 'WIDMUNG', en: 'DEDICATION' }, SIGN = { ar: n => 'من القلب، ' + n, de: n => 'Von Herzen, ' + n, en: n => 'With love, ' + n };
+  const arabic = s => /[\u0600-\u06ff]/.test(s);
+  let ready;
+  function load() {
+    return ready = ready || (async () => {
+      const F = [['Amiri', 400, 'Amiri-Regular'], ['Amiri', 700, 'Amiri-Bold'], ['Marcellus', 400, 'Marcellus-Regular'], ['Josefin Sans', '100 700', 'JosefinSans-Variable']];
+      await Promise.all(F.map(async ([n, w, f]) => { try { const x = new FontFace(n, `url(${BASE}fonts/${f}.woff2)`, { weight: String(w) }); await x.load(); document.fonts.add(x); } catch (e) { /* Ersatzschrift */ } }));
+      const bg = new Image(); bg.crossOrigin = 'anonymous'; bg.src = BASE + 'assets/img/noir.webp';
+      await bg.decode().catch(() => {});
+      return bg;
+    })();
+  }
+  // Zeichnet d = { lang, head, text, sign } auf ein Canvas. Liefert false, wenn der Text zu lang ist.
+  async function draw(canvas, d, scale) {
+    const bg = await load(), W = 480, H = 320, k = scale || 1;
+    canvas.width = W * k; canvas.height = H * k;
+    const c = canvas.getContext('2d'); c.scale(k, k);
+    c.fillStyle = '#000'; c.fillRect(0, 0, W, H);
+    if (bg.naturalWidth) { const s = Math.max(W / bg.naturalWidth, H / bg.naturalHeight), w = bg.naturalWidth * s, h = bg.naturalHeight * s; c.drawImage(bg, (W - w) / 2, (H - h) / 2, w, h); }
+    const frame = (i, a, r) => { c.strokeStyle = a; c.lineWidth = 1; c.beginPath(); c.roundRect(i + .5, i + .5, W - 2 * i - 1, H - 2 * i - 1, r); c.stroke(); };
+    frame(6, '#E8A04E99', 10); frame(11, '#E8A04E44', 7);
+    const L = d.lang in TITLE ? d.lang : 'de', max = 436;
+    const font = (s, size, kind) => arabic(s) ? `${kind === 'body' ? 400 : 700} ${size * 1.12}px Amiri` : kind === 'body' ? `400 ${size}px "Josefin Sans"` : `${size}px Marcellus`;
+    const wrap = (s, size, kind) => {
+      c.font = font(s, size, kind); const out = [];
+      for (const para of String(s || '').split('\n')) {
+        let line = '';
+        for (const w of para.trim().split(/\s+/)) { const t = line ? line + ' ' + w : w; if (line && c.measureText(t).width > max) { out.push(line); line = w; } else line = t; }
+        if (line) out.push(line);
+      }
+      return out;
+    };
+    let rows, total, z = 1, fits = false;
+    for (; z >= .62; z -= .04) {
+      rows = [];
+      const add = (s, size, kind, color, lh, gap) => { if (s) wrap(s, size * z, kind).forEach((t, i) => rows.push({ t, f: font(t, size * z, kind), color, h: size * z * (arabic(t) ? lh * 1.12 : lh), gap: i ? 0 : gap })); };
+      add(d.head, 27, 'head', '#FFF4E6', 1.3, 0); add(d.text, 20.5, 'body', '#FFF4E6', 1.42, 6); add(d.sign, 21, 'sign', '#E8A04E', 1.3, 8);
+      total = rows.reduce((n, r) => n + r.h + r.gap, 0);
+      if (total <= 232 && rows.every(r => { c.font = r.f; return c.measureText(r.t).width <= max; })) { fits = true; break; }
+    }
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    const top = Math.max(18, (H - total - 50) / 2);
+    c.fillStyle = '#E8A04E'; c.font = L === 'ar' ? '700 30px Amiri' : '22px Marcellus'; if ('letterSpacing' in c) c.letterSpacing = L === 'ar' ? '0px' : '3px';
+    c.direction = L === 'ar' ? 'rtl' : 'ltr'; c.fillText(TITLE[L], W / 2, top + 18);
+    if ('letterSpacing' in c) c.letterSpacing = '0px';
+    const g = c.createLinearGradient(165, 0, 315, 0); g.addColorStop(0, '#E8A04E00'); g.addColorStop(.5, '#E8A04E'); g.addColorStop(1, '#E8A04E00');
+    c.fillStyle = g; c.fillRect(165, top + 40, 150, 1);
+    let y = top + 50;
+    for (const r of rows) { y += r.gap; c.font = r.f; c.fillStyle = r.color; c.direction = arabic(r.t) ? 'rtl' : 'ltr'; c.fillText(r.t, W / 2, y + r.h / 2); y += r.h; }
+    return fits;
+  }
+  // Datei für die Uhr: 480 × 320, RGB565, hohes Byte zuerst (wie tools/ihda.py)
+  async function bin(d) {
+    const cv = document.createElement('canvas'); await draw(cv, d, 1);
+    const p = cv.getContext('2d').getImageData(0, 0, 480, 320).data, o = new Uint8Array(480 * 320 * 2);
+    for (let i = 0, j = 0; i < p.length; i += 4) { const v = (p[i] >> 3) << 11 | (p[i + 1] >> 2) << 5 | p[i + 2] >> 3; o[j++] = v >> 8; o[j++] = v & 255; }
+    return new Blob([o], { type: 'application/octet-stream' });
+  }
+  window.Widmung = { WHO, SIGN, draw, bin, texts: (lang, who) => (TEXTS[lang] || TEXTS.de).map(t => (who === 'eltern' && t[1]) || t[0]) };
+})();

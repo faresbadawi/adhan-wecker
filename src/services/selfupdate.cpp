@@ -1,7 +1,8 @@
 #include "selfupdate.h"
 #include <ArduinoJson.h>
 #include <HTTPClient.h>
-#include <LittleFS.h>
+#include "services/fs_main.h"
+#include "services/board7.h"
 #include <Preferences.h>
 #include <Update.h>
 #include <WiFi.h>
@@ -172,6 +173,7 @@ namespace selfupdate
                 const int n = stream->readBytes(buf, min(avail, (int)sizeof(buf)));
                 mbedtls_sha256_update(&ctx, buf, n);
                 ok = sink.write(buf, n);
+                vTaskDelay(1); // Schreiben auf die SD-Karte darf den Watchdog nicht verhungern lassen
                 got += n;
                 done += n;
                 last = millis();
@@ -270,7 +272,10 @@ namespace selfupdate
         static uint8_t buf[2048];
         int n;
         while ((n = f.read(buf, sizeof(buf))) > 0)
+        {
             mbedtls_sha256_update(&ctx, buf, n);
+            vTaskDelay(1); // große Dateien auf der SD-Karte (7 Zoll) dauern: sonst schlägt der Watchdog zu
+        }
         f.close();
         uint8_t d[32];
         mbedtls_sha256_finish(&ctx, d);
@@ -292,7 +297,11 @@ namespace selfupdate
             setState(State::FAILED, "Verzeichnis fehlerhaft");
             return;
         }
+#ifdef BOARD_CROWPANEL7
+        const int build = doc["fw7"].is<JsonObject>() ? (doc["build"] | 0) : FW_BUILD; // noch keine 7-Zoll-Firmware
+#else
         const int build = doc["build"] | 0;
+#endif
         fleet::setUrl(doc["fleet"] | ""); // Adresse der Zentrale (signiert)
         xSemaphoreTake(s_lock, portMAX_DELAY);
         s_status.latestBuild = build;
@@ -312,6 +321,10 @@ namespace selfupdate
         JsonDocument doc;
         if (deserializeJson(doc, s_manifest) || (doc["build"] | 0) <= FW_BUILD)
             return;
+#ifdef BOARD_CROWPANEL7
+        if (!doc["fw7"].is<JsonObject>())
+            return;
+#endif
         if (busy())
         {
             setState(State::AVAILABLE, "Azan oder Wecker laeuft");
@@ -320,8 +333,27 @@ namespace selfupdate
         setState(State::INSTALLING);
         audio::stop();
         const String base = doc["base"] | "";
+#ifdef BOARD_CROWPANEL7
+        // Bilal 7 Zoll: eigene Firmware ("fw7") und eigene Dateien ("files7", z. B. Hintergründe in 800x480);
+        // die Hintergründe der 3,5"-Uhr passen nicht
+        JsonDocument merged;
+        JsonArray files = merged.to<JsonArray>();
+        for (JsonArray f : doc["files7"].as<JsonArray>())
+            files.add(f);
+        for (JsonArray f : doc["files"].as<JsonArray>())
+        {
+            const String path = f[0] | "";
+            bool own = path.startsWith("/bg/");
+            for (JsonArray g : doc["files7"].as<JsonArray>())
+                own = own || path == (const char *)(g[0] | "");
+            if (!own)
+                files.add(f);
+        }
+        JsonObject fw = doc["fw7"];
+#else
         JsonArray files = doc["files"];
         JsonObject fw = doc["fw"];
+#endif
 
         // Was muss geladen werden?
         bool need[MAX_FILES] = {};
@@ -358,7 +390,8 @@ namespace selfupdate
                 const String path = f[0] | "";
                 File out = LittleFS.open(path + ".new", FILE_WRITE, true);
                 FileSink sink(out);
-                ok = out && download(base + path.substring(1), sink, f[1] | 0, f[2] | "", done, total);
+                const String rel = f[3].is<const char *>() ? String((const char *)f[3]) : path.substring(1); // files7: eigene Adresse
+                ok = out && download(base + rel, sink, f[1] | 0, f[2] | "", done, total);
                 out.close();
             }
             i++;
@@ -367,6 +400,15 @@ namespace selfupdate
         // 2. Firmware in die freie App-Partition schreiben
         if (ok)
         {
+#ifdef BOARD_CROWPANEL7
+            File out = LittleFS.open("/update/firmware.tmp", FILE_WRITE, true);
+            FileSink sink(out);
+            ok = out && download(base + (const char *)(fw["n"] | "firmware7.bin"), sink, fw["s"] | 0, fw["h"] | "", done, total);
+            out.close();
+            ok = ok && board7::stageFirmware("/update/firmware.tmp");
+            if (!ok)
+                LittleFS.remove("/update/firmware.tmp");
+#else
             ok = Update.begin(fw["s"] | 0, U_FLASH);
             FlashSink sink;
             ok = ok && download(base + (const char *)(fw["n"] | "firmware.bin"), sink, fw["s"] | 0, fw["h"] | "", done, total);
@@ -374,6 +416,7 @@ namespace selfupdate
                 ok = Update.end(true);
             else
                 Update.abort();
+#endif
         }
 
         if (!ok)

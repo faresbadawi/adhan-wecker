@@ -1,0 +1,13 @@
+const { chromium } = require('../../tools/anleitung/node_modules/playwright-core');
+(async()=>{const b=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+const p=await b.newPage({viewport:{width:1100,height:800}});p.on('console',m=>m.type()=='error'&&console.log('KONSOLE',m.text()));p.on('pageerror',e=>console.log('FEHLER',e.message));
+await p.goto('http://localhost:5176/?lang=de#try');await p.waitForTimeout(2500);
+await p.evaluate(()=>{document.querySelector('.intro,.splash,#intro')?.remove();document.getElementById('power').scrollIntoView({block:'end'})});
+await p.waitForFunction(()=>!document.getElementById('simLoading'),null,{timeout:40000});
+await p.click('#power',{force:true});await p.waitForTimeout(9000);
+const st=await p.$('canvas');const box=async n=>{await p.screenshot({path:process.argv[2]+'/'+n+'.png'});};
+await box('v1');await p.click('.finish button:nth-child(2)',{force:true});await p.waitForTimeout(3000);
+await p.evaluate(()=>document.querySelector('.dims').click());await p.waitForTimeout(800);await box('v2');await p.evaluate(()=>document.querySelector('.dims').click());
+const r=await p.evaluate(()=>{const c=document.getElementById('power').closest('section').querySelector('canvas[data-engine]').getBoundingClientRect();return[c.x,c.y,c.width,c.height]});
+await p.mouse.move(r[0]+60,r[1]+r[3]-120);await p.mouse.down();for(let i=1;i<=12;i++)await p.mouse.move(r[0]+60+i*r[3]*.5/12,r[1]+r[3]-120-i*2);await p.mouse.up();await p.waitForTimeout(2500);await box('v3');
+await b.close()})();
