@@ -961,8 +961,8 @@ html[lang="ar"] .nav-order { font-size: 17px; padding: 5px 18px 7px; }
 .hero-cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
 .menu-order { margin-top: 18px; }
 .big-order { min-width: 240px; font-size: 19px; padding: 16px 30px; margin-top: 18px; position: relative; z-index: 1; }
-.fares { display: block; width: 210px; height: 94px; margin: 4px auto 0; background: url(../assets/img/fares-de.png) center / contain no-repeat; }
-html[lang="ar"] .fares { background-image: url(../assets/img/fares-ar.png); }
+.fares { display: block; width: 210px; height: 94px; margin: 4px auto 0; background: url(../assets/img/name-de.png) center / contain no-repeat; }
+html[lang="ar"] .fares { background-image: url(../assets/img/name-ar.png); }
 @media (max-width: 560px) { .nav-end { gap: 8px; } .nav-order { padding: 8px 13px; font-size: 14px; } .lang button { padding-inline: 8px; } }
 .nav-end { margin-inline-start: 26px; }
 @media (max-width: 940px) { .links { display: none; } .nav { grid-template-columns: 1fr auto; } }
