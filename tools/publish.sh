@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 ROOT=$PWD
 
 (cd webapp && npm run build && npm run build:pwa)
-pio run -e ota
+pio run -e esp32-s3     # ohne WLAN-Update-Passwort
 pio run -e crowpanel7   # Bilal 7 Zoll (fw7 im Verzeichnis)
 
 WT=$(mktemp -d)

@@ -18,8 +18,8 @@
 #define APP_URL_DEFAULT "https://github.com/faresbadawi/adhan-wecker/releases/latest"
 #define PWA_URL_DEFAULT "https://faresbadawi.github.io/adhan-wecker/"
 
-// Updates über WLAN (ArduinoOTA, Port 3232): pio run -e ota -t upload / -t uploadfs
-#define OTA_PASSWORD "azanclock"
+// Updates über WLAN (ArduinoOTA, Port 3232) sind nur an, wenn OTA_PASSWORD beim Bauen gesetzt ist,
+// siehe geheim.ini.beispiel. Hier nie ein Passwort eintragen: Das Repository ist öffentlich.
 
 // 1 = simulierte Beispieldaten (Uhr startet am 01.10.2026 um 18:42, feste Gebetszeiten und Wetter)
 // 0 = echte Daten (NTP, Aladhan-API)

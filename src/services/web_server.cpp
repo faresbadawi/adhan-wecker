@@ -1574,6 +1574,7 @@ namespace web
         }
 
         // Firmware und Dateisystem über WLAN aktualisieren (kein USB-Kabel nötig)
+#ifdef OTA_PASSWORD
         ArduinoOTA.setHostname(HOSTNAME);
         ArduinoOTA.setPassword(OTA_PASSWORD);
         ArduinoOTA.setMdnsEnabled(false); // mDNS läuft schon (oben)
@@ -1585,6 +1586,7 @@ namespace web
         ArduinoOTA.onError([](ota_error_t e) { Serial.printf("OTA: Fehler %u\n", e); });
         ArduinoOTA.begin();
         MDNS.enableArduino(3232, true);
+#endif
         snprintf(s_url, sizeof(s_url), "http://%s", WiFi.localIP().toString().c_str());
         s_running = true;
         Serial.printf("Web: Konfiguration unter http://%s.local oder %s\n", HOSTNAME, s_url);
@@ -1601,7 +1603,9 @@ namespace web
             return;
         }
         s_server.handleClient();
+#ifdef OTA_PASSWORD
         ArduinoOTA.handle();
+#endif
         if (s_restartAt && (int32_t)(millis() - s_restartAt) > 0)
         {
             Serial.println("Web: Neustart");

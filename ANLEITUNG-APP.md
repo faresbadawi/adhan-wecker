@@ -21,7 +21,8 @@ cd android && ./build.sh
 cd webapp && npm run build:pwa
 ```
 
-Update der Uhr über WLAN (Adresse der Uhr bei `--upload-port`, wenn `azan-clock.local` nicht gefunden wird):
+Update der Uhr über WLAN, nur mit eigener `geheim.ini` (Vorlage: `geheim.ini.beispiel`). Wenn `azan-clock.local`
+nicht gefunden wird, die Adresse der Uhr bei `--upload-port` angeben:
 
 ```bash
 pio run -e ota -t upload   --upload-port 192.168.x.y   # Firmware

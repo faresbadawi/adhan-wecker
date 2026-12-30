@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Signiertes Update-Verzeichnis für die Selbst-Updates der Uhren erzeugen.
 
-Aufruf (nach `pio run -e ota` und `npm run build` in webapp/):
+Aufruf (nach `pio run -e esp32-s3` und `npm run build` in webapp/):
     python3 tools/release.py <Zielordner>
 
 Legt im Zielordner (Arbeitskopie von gh-pages) an:
@@ -16,7 +16,7 @@ import hashlib, json, os, re, shutil, subprocess, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 KEY = os.path.expanduser('~/.config/azan-wecker/ota-key.pem')
 BASE_URL = 'https://faresbadawi.github.io/adhan-wecker/ota/'
-FIRMWARE = os.path.join(ROOT, '.pio/build/ota/firmware.bin')
+FIRMWARE = os.path.join(ROOT, '.pio/build/esp32-s3/firmware.bin')
 DATA = os.path.join(ROOT, 'data')
 # Bilal 7 Zoll (CrowPanel): eigene Firmware ("fw7") und eigene Dateien ("files7", z. B. Hintergründe 800x480)
 FIRMWARE7 = os.path.join(ROOT, '.pio/build/crowpanel7/firmware.bin')

@@ -1,0 +1,20 @@
+; Vorlage: nach geheim.ini kopieren und ein eigenes Passwort eintragen (nur Buchstaben und Ziffern).
+; geheim.ini steht in .gitignore und darf nie ins Repository.
+; Einmal per USB aufspielen (pio run -e usb -t upload), danach geht es über WLAN:
+;   pio run -e ota -t upload      (Firmware)
+;   pio run -e ota -t uploadfs    (Web-App und Dateien)
+
+[geheim]
+ota_passwort = HIER_EIGENES_PASSWORT
+
+[env:usb]
+extends = env:esp32-s3
+build_flags =
+    ${env:esp32-s3.build_flags}
+    -DOTA_PASSWORD="\"${geheim.ota_passwort}\""
+
+[env:ota]
+extends = env:usb
+upload_protocol = espota
+upload_port = azan-clock.local
+upload_flags = --auth=${geheim.ota_passwort}
