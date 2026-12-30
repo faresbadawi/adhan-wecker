@@ -3,6 +3,9 @@
 ; Einmal per USB aufspielen (pio run -e usb -t upload), danach geht es über WLAN:
 ;   pio run -e ota -t upload      (Firmware)
 ;   pio run -e ota -t uploadfs    (Web-App und Dateien)
+; Bilal 7 Zoll: DEV=1 ./tools/flash7.sh   (per USB), danach ./tools/seed7.sh <ip>
+; Das Hochladen einer Update-Datei (App oder /api/update) gibt es nur in diesen Versionen.
+; Anmeldung dort: Benutzer bilal, dieses Passwort.
 
 [geheim]
 ota_passwort = HIER_EIGENES_PASSWORT
@@ -18,3 +21,9 @@ extends = env:usb
 upload_protocol = espota
 upload_port = azan-clock.local
 upload_flags = --auth=${geheim.ota_passwort}
+
+[env:crowpanel7-dev]
+extends = env:crowpanel7
+build_flags =
+    ${env:crowpanel7.build_flags}
+    -DOTA_PASSWORD="\"${geheim.ota_passwort}\""

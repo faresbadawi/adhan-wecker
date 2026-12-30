@@ -150,7 +150,8 @@ export default function Device() {
         {!st.local && <Fleet />}
         {!st.local && <SelfUpdate />}
 
-        <Section title={t('firmware_update')}>
+        {/* nur Entwickler-Version: Kunden-Uhren nehmen keine Dateien an */}
+        {d && d.upload && <Section title={t('firmware_update')}>
           <div className="card-pad">
             <p className="muted top">{t('update_hint')}</p>
             {up && <><IonProgressBar value={up.pct / 100} /><p className="muted">{up.text}</p></>}
@@ -159,7 +160,7 @@ export default function Device() {
             </IonButton>
             <input ref={fileRef} type="file" accept=".bin,application/octet-stream" hidden onChange={update} />
           </div>
-        </Section>
+        </Section>}
 
         <Section title={t('restart')} hint={t('factory_hint')}>
           <div className="pad-x btnrow">

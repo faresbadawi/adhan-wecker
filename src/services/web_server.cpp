@@ -590,6 +590,27 @@ namespace web
 
     // Update aus der App: firmware.bin (beginnt mit 0xE9) oder littlefs.bin (App-Dateien, Töne, Bilder).
     // Die Art wird am ersten Byte erkannt; danach startet die Uhr neu.
+    // Nur in der Entwickler-Version (geheim.ini) und nur mit deren Passwort; Kunden-Versionen
+    // nehmen ausschließlich signierte Updates aus dem Internet an (selfupdate.cpp).
+#ifdef OTA_PASSWORD
+    static const char *DEV_USER = "bilal";
+    static bool s_devOk = false; // Anmeldung, geprüft am Anfang des Hochladens: ohne sie wird nichts geschrieben
+    static void devData(void (*data)())
+    {
+        if (s_server.upload().status == UPLOAD_FILE_START)
+            s_devOk = s_server.authenticate(DEV_USER, OTA_PASSWORD);
+        if (s_devOk)
+            data();
+    }
+    static void devDone(void (*done)())
+    {
+        const bool ok = s_devOk && s_server.authenticate(DEV_USER, OTA_PASSWORD);
+        s_devOk = false;
+        if (ok)
+            done();
+        else
+            s_server.requestAuthentication();
+    }
     static bool s_updStarted = false;
 #ifdef BOARD_CROWPANEL7
     // Bilal 7 Zoll: nur Firmware; sie landet auf der SD-Karte, der Installer (factory) schreibt sie
@@ -715,6 +736,7 @@ namespace web
         s_server.send(200, "application/json", "{}");
     }
 #endif
+#endif // OTA_PASSWORD
 
     // Andere Bilal-Uhren im selben WLAN (mDNS), für "Uhr auswählen" in der App.
     // Antwort: [{"name","ip","model","self"}]; die Suche dauert gut eine Sekunde, das Ergebnis gilt 30 s.
@@ -1023,6 +1045,9 @@ namespace web
         JsonObject dev = doc["device"].to<JsonObject>();
         dev["name"] = fleet::name();
         dev["firmware"] = FW_VERSION;
+#ifdef OTA_PASSWORD
+        dev["upload"] = true; // Update-Datei hochladen erlaubt (nur Entwickler-Version)
+#endif
         dev["model"] = DEVICE_MODEL; // die App blendet Bedienelemente ohne passende Hardware aus
         dev["led"] = DEVICE_HAS_LED;
         dev["host"] = String(HOSTNAME) + ".local";
@@ -1534,9 +1559,11 @@ namespace web
         s_server.on("/api/selfupdate", HTTP_POST, postSelfUpdate);
         s_server.on("/api/mawaqit/search", HTTP_POST, mawaqitSearch);
         s_server.on("/api/backgrounds", HTTP_GET, sendBackgrounds);
-        s_server.on("/api/update", HTTP_POST, updateDone, updateData);
+#ifdef OTA_PASSWORD
+        s_server.on("/api/update", HTTP_POST, [] { devDone(updateDone); }, [] { devData(updateData); });
 #ifdef BOARD_CROWPANEL7
-        s_server.on("/api/sdfile", HTTP_POST, sdFileDone, sdFileData);
+        s_server.on("/api/sdfile", HTTP_POST, [] { devDone(sdFileDone); }, [] { devData(sdFileData); });
+#endif
 #endif
         s_server.on("/api/background/upload", HTTP_POST, backgroundUploadDone, backgroundUploadData);
         s_server.on("/api/background/delete", HTTP_POST, backgroundDelete);
