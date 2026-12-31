@@ -1,5 +1,5 @@
 // Bilal – Produktseite: Sprache, Scroll-Szenen, Muster zeichnen, Simulator bei Bedarf laden.
-import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612300100';
+import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612312000';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -7,9 +7,13 @@ const $$ = s => [...document.querySelectorAll(s)];
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
 // ---------- Sprache
-let lang = 'ar';
-try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('bilal-lang') || 'ar'; } catch {}
-if (!LANGS.includes(lang)) lang = 'ar';
+// Reihenfolge: Link (?lang=), eigene Wahl von früher, Sprache des Geräts, sonst Englisch
+const merke = l => { try { localStorage.setItem('bilal-sprache', l); } catch {} };
+const ausLink = new URLSearchParams(location.search).get('lang');
+let lang = '';
+try { lang = localStorage.getItem('bilal-sprache'); } catch {}
+if (LANGS.includes(ausLink)) merke(lang = ausLink);
+if (!LANGS.includes(lang)) lang = (navigator.languages || [navigator.language || '']).map(l => l.slice(0, 2).toLowerCase()).find(l => LANGS.includes(l)) || 'en';
 const listeners = [];
 export const onLang = fn => listeners.push(fn);
 export const t = k => (T[k] && T[k][lang]) ?? '';
@@ -17,7 +21,6 @@ const html = s => s.replace(/<g>/g, '<span class="gold">').replace(/<\/g>/g, '</
 
 function setLang(l) {
   lang = l;
-  try { localStorage.setItem('bilal-lang', l); } catch {}
   document.documentElement.lang = l;
   document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
   document.title = t('title');
@@ -48,6 +51,7 @@ function movePill() {
 addEventListener('resize', movePill);
 document.fonts && document.fonts.ready.then(movePill);
 $$('.lang button').forEach(b => b.onclick = () => {
+  merke(b.dataset.lang);
   if (b.dataset.lang === lang) return;
   $$('.lang button').forEach(x => x.classList.toggle('sel', x === b));
   movePill();

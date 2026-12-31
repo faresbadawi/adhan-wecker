@@ -183,17 +183,18 @@
 // Sprache wie auf der Hauptseite (gleicher Speicher), Anker der Hauptseite auf die passende Sprache umleiten
 (function () {
   var lang = 'ar';
-  try { lang = new URLSearchParams(location.search).get('lang') || localStorage.getItem('bilal-lang') || 'ar'; } catch (e) {}
-  if (['ar', 'de', 'en'].indexOf(lang) < 0) lang = 'ar';
+  // wie auf der Startseite: Link, eigene Wahl, Sprache des Geräts, sonst Englisch
+  var ok = ['ar', 'de', 'en'], q = new URLSearchParams(location.search).get('lang');
+  try { lang = ok.includes(q) ? q : localStorage.getItem('bilal-sprache'); } catch (e) {}
+  if (!ok.includes(lang)) lang = (navigator.languages || [navigator.language || '']).map(l => l.slice(0, 2).toLowerCase()).find(l => ok.includes(l)) || 'en';
   function set(l) {
     lang = l;
-    try { localStorage.setItem('bilal-lang', l); } catch (e) {}
     document.documentElement.lang = l;
     document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
     document.querySelectorAll('main.legal').forEach(function (m) { m.hidden = m.dataset.lang !== l; });
     document.querySelectorAll('.lang button').forEach(function (b) { b.classList.toggle('sel', b.dataset.lang === l); });
   }
-  document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { set(b.dataset.lang); }; });
+  document.querySelectorAll('.lang button').forEach(function (b) { b.onclick = function () { try { localStorage.setItem('bilal-sprache', b.dataset.lang); } catch (e) {} set(b.dataset.lang); }; });
   set(lang);
   var h = location.hash.replace('#', '');
   if (h && lang !== 'de') {

@@ -969,6 +969,21 @@ html[lang="ar"] .fares { background-image: url(../assets/img/name-ar.png); }
 @media (max-width: 560px) { .nav-end { margin-inline-start: 8px; } }
 @media (max-width: 345px) { .nav-order { padding-inline: 9px; font-size: 13px; } html[lang="ar"] .nav-order { padding-inline: 9px; font-size: 15px; } .nav-end { gap: 5px; } .lang button { padding-inline: 6px; } .lang button[lang="ar"] { padding-inline: 7px; } }
 
+/* ---------- Uhren und Preis gleich am Anfang */
+.hero-uhren { display: flex; justify-content: center; align-items: center; direction: ltr; width: min(600px, 94vw); }
+.hero-uhren img { display: block; width: 54%; height: auto; flex: none; filter: drop-shadow(0 22px 30px rgba(0,0,0,.6)); }
+.hero-uhren img + img { width: 47%; margin-inline-start: -3%; }
+.preis { margin: 0; color: var(--ivory); font-size: 18px; line-height: 1.5; text-align: center; }
+.preis b { color: var(--gold); font-weight: 600; font-size: 1.5em; }
+.hero .preis { margin: 14px 0 16px; }
+.notify-box .preis { margin-top: 14px; position: relative; z-index: 1; }
+.hero .crest { display: none; }
+.hero h1 { font-size: clamp(76px, min(11vw, 17svh), 160px); }
+.hero .wordmark { margin-top: 4px; }
+.hero .sub { margin: 8px 0 16px; }
+
+@media (max-height: 760px) { .scroll-cue { display: none; } }
+
 /* ---------- Runder Bestellknopf in Schwarz und Gold, läuft mit */
 .rund { position: fixed; z-index: 48; inset-inline-end: max(18px, env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 88px; height: 88px; border-radius: 50%;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; text-decoration: none; color: var(--ink); font: 700 14px/1.15 var(--body);

@@ -6,6 +6,8 @@ export const LANGS = ['ar', 'de', 'en'];
 export const T = {
   'title':        { ar: 'بلال · ساعة الأذان الذكية', de: 'Bilal · Die smarte Azan-Uhr', en: 'Bilal · The smart Azan clock' },
   'order':        { ar: 'اطلب بلال', de: 'Bilal bestellen', en: 'Order Bilal' },
+  // Preis: bei einer Änderung in der Zentrale auch hier anpassen
+  'price':        { ar: '<b dir="ltr">50 €</b> + <span dir="ltr">5 €</span> للشحن مع DHL', de: '<b>50 €</b> + 5 € Versand mit DHL', en: '<b>€50</b> + €5 shipping with DHL' },
   'nav.order':    { ar: 'اطلب بلال', de: 'Bestellen', en: 'Order' },
   'nav.try':      { ar: 'المحاكي', de: 'Simulator', en: 'Simulator' },
   'nav.features': { ar: 'المزايا', de: 'Funktionen', en: 'Features' },
