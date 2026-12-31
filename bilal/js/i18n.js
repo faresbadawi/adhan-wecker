@@ -6,6 +6,9 @@ export const LANGS = ['ar', 'de', 'en'];
 export const T = {
   'title':        { ar: 'بلال · ساعة الأذان الذكية', de: 'Bilal · Die smarte Azan-Uhr', en: 'Bilal · The smart Azan clock' },
   'order':        { ar: 'اطلب بلال', de: 'Bilal bestellen', en: 'Order Bilal' },
+  'un.eyebrow': { ar: 'لحظة الفتح', de: 'Auspacken', en: 'Unboxing' },
+  'un.title': { ar: 'بلال <g>في انتظارك</g>', de: 'Dein Bilal <g>wartet auf dich.</g>', en: 'Your Bilal <g>is waiting for you.</g>' },
+  'un.again': { ar: 'شاهد مرة أخرى', de: 'Noch einmal ansehen', en: 'Watch again' },
   // Preis: bei einer Änderung in der Zentrale auch hier anpassen
   'price':        { ar: '<b dir="ltr">50 €</b> + <span dir="ltr">5 €</span> للشحن مع DHL', de: '<b>50 €</b> + 5 € Versand mit DHL', en: '<b>€50</b> + €5 shipping with DHL' },
   'nav.order':    { ar: 'اطلب بلال', de: 'Bestellen', en: 'Order' },
@@ -197,7 +200,12 @@ export const T = {
   's1.t': { ar: 'صِلْه بالكهرباء', de: 'Einstecken', en: 'Plug it in' },
   's1.p': { ar: 'تختار لغتك على الشاشة: العربية أو الألمانية أو الإنجليزية، ثم يفتح بلال شبكة باسم Bilal-Setup.', de: 'Am Display wählst du deine Sprache: Arabisch, Deutsch oder Englisch. Dann öffnet Bilal ein WLAN namens „Bilal-Setup“.', en: 'Pick your language on the screen: Arabic, German or English. Then Bilal opens a Wi-Fi network called “Bilal-Setup”.' },
   's2.t': { ar: 'صِلْه بشبكة المنزل', de: 'Mit dem WLAN verbinden', en: 'Connect to Wi-Fi' },
-  's2.p': { ar: 'امسح رمز QR الظاهر على الشاشة بهاتفك فيتصل بشبكة Bilal-Setup، ثم اختر الشبكة اللاسلكية في منزلك. صفحة الإعداد بلغتك أيضا.', de: 'Den QR-Code am Display mit dem Handy scannen, schon ist es mit „Bilal-Setup“ verbunden. Dann dein Heim-WLAN wählen, auch diese Seite gibt es in deiner Sprache.', en: 'Scan the QR code on the screen with your phone and it joins “Bilal-Setup”. Then pick your home Wi-Fi; this page speaks your language too.' },
+  's2.p': { ar: 'امسح رمز QR الظاهر على الشاشة بهاتفك، فتفتح صفحة الإعداد (192.168.4.1). اختر فيها شبكتك المنزلية وأدخل كلمة المرور، ثم تتصل الساعة وحدها.', de: 'Den QR-Code am Display mit dem Handy scannen, dann öffnet sich die Einrichtungsseite (192.168.4.1). Dort dein WLAN zu Hause wählen und das Passwort eingeben. Den Rest macht Bilal selbst.', en: 'Scan the QR code on the screen with your phone and the setup page (192.168.4.1) opens. Choose your home Wi-Fi there and enter the password. Bilal does the rest.' },
+  'sz.0': { ar: 'امسح رمز QR', de: 'QR-Code scannen', en: 'Scan the QR code' },
+  'sz.1': { ar: 'متصل بشبكة <bdi>Bilal-Setup</bdi>', de: 'Mit „Bilal-Setup“ verbunden', en: 'Connected to “Bilal-Setup”' },
+  'sz.2': { ar: 'تفتح صفحة الإعداد', de: 'Die Einrichtungsseite öffnet sich', en: 'The setup page opens' },
+  'sz.3': { ar: 'اختر شبكتك وأدخل كلمة المرور', de: 'WLAN wählen, Passwort eingeben', en: 'Choose Wi-Fi, enter password' },
+  'sz.4': { ar: 'تم، بلال متصل', de: 'Fertig, Bilal ist verbunden', en: 'Done, Bilal is connected' },
   's3.t': { ar: 'اختر مدينتك أو مسجدك', de: 'Stadt oder Moschee wählen', en: 'Choose city or mosque' },
   's3.p': { ar: 'في التطبيق تختار مدينتك وطريقة الحساب، أو مسجدك عبر مواقيت. وبعد ذلك يؤذن بلال لكل صلاة في وقتها.', de: 'In der App wählst du deine Stadt und die Berechnungsmethode, oder deine Moschee über Mawaqit. Ab dann ruft Bilal zu jedem Gebet.', en: 'In the app, choose your city and calculation method, or your mosque via Mawaqit. From then on, Bilal calls every prayer.' },
 

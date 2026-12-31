@@ -970,15 +970,20 @@ html[lang="ar"] .fares { background-image: url(../assets/img/name-ar.png); }
 @media (max-width: 345px) { .nav-order { padding-inline: 9px; font-size: 13px; } html[lang="ar"] .nav-order { padding-inline: 9px; font-size: 15px; } .nav-end { gap: 5px; } .lang button { padding-inline: 6px; } .lang button[lang="ar"] { padding-inline: 7px; } }
 
 /* ---------- Uhren und Preis gleich am Anfang */
-.hero-uhren { display: flex; justify-content: center; align-items: center; direction: ltr; width: min(600px, 94vw); }
+.hero-uhren { display: flex; justify-content: center; align-items: center; direction: ltr; width: min(860px, calc(100vw - 2 * var(--gutter)), 96svh); }
 .hero-uhren img { display: block; width: 54%; height: auto; flex: none; filter: drop-shadow(0 22px 30px rgba(0,0,0,.6)); }
 .hero-uhren img + img { width: 47%; margin-inline-start: -3%; }
+@media (max-width: 560px) and (min-height: 740px) { /* hohes Handy: versetzt untereinander, dafür viel größer */
+  .hero-uhren { display: block; position: relative; width: calc(100vw - 2 * var(--gutter)); aspect-ratio: 1 / .84; }
+  .hero-uhren img { position: absolute; left: 0; top: 0; width: 79%; } .hero-uhren img + img { left: auto; right: 0; top: auto; bottom: 0; width: 71%; margin: 0; }
+}
 .preis { margin: 0; color: var(--ivory); font-size: 18px; line-height: 1.5; text-align: center; }
 .preis b { color: var(--gold); font-weight: 600; font-size: 1.5em; }
 .hero .preis { margin: 14px 0 16px; }
 .notify-box .preis { margin-top: 14px; position: relative; z-index: 1; }
 .hero .crest { display: none; }
 .hero h1 { font-size: clamp(76px, min(11vw, 17svh), 160px); }
+@media (max-width: 560px) and (min-height: 740px) { .hero h1 { font-size: 100px; } .hero .sub { margin: 4px 0 10px; } .hero .hero-cta { gap: 10px; } .hero .hero-cta .btn { padding-inline: 17px; } .hero { padding-bottom: 24px; } }
 .hero .wordmark { margin-top: 4px; }
 .hero .sub { margin: 8px 0 16px; }
 
@@ -996,3 +1001,76 @@ html[lang="ar"] .rund { font-size: 16px; line-height: 1.2; }
 .rund span { max-width: 72px; }
 @media (max-width: 560px) { .rund { width: 78px; height: 78px; font-size: 13px; } html[lang="ar"] .rund { font-size: 15px; } }
 @media (prefers-reduced-motion: reduce) { .rund { transition: none; transform: none; } }
+
+/* ---------- Drei Schritte als kleine Szenen mit echten Bildern */
+.szene { position: relative; direction: ltr; width: 100%; max-width: 380px; aspect-ratio: 16 / 12; margin: 26px auto 18px; }
+.sz-uhr { position: absolute; left: 50%; top: 50%; width: 82%; translate: -50% -50%; }
+.sz-uhr > img { width: 100%; position: relative; z-index: 1; filter: drop-shadow(0 14px 16px rgba(0,0,0,.7)); }
+.szene .du-schirm { background: #000; }
+.szene .du-schirm img { opacity: 0; transition: opacity .5s; } .szene .du-schirm .b0 { opacity: 1; }
+.steps li { transition: border-color .5s, box-shadow .5s; } .steps li.dran { border-color: rgba(232,160,78,.6); box-shadow: 0 0 40px rgba(232,160,78,.12); }
+.setup .steps::before { display: none; }
+.setup .steps .kabel, .setup .steps .sz-handy svg { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+.setup .steps .kabel { position: absolute; z-index: 0; right: -3%; bottom: -4%; width: 40%; height: auto; stroke: var(--gold); stroke-width: 3; transition: transform .8s cubic-bezier(.3,.8,.3,1); }
+.kabel rect { fill: #1a140e; stroke-width: 2; }
+li[data-p="0"] .kabel { transform: translate(38%, 26%); }
+li[data-p="1"] .b1, li[data-p="2"] .b2 { opacity: 1; }
+li[data-p="1"] .b1 { transition-delay: .5s !important; }
+.tipp { position: absolute; z-index: 5; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: rgba(255,244,230,.4); border: 1.5px solid rgba(255,244,230,.85); opacity: 0; }
+.dran[data-p="2"] > .szene > .tipp { left: 50%; top: 70%; animation: tipp 1s .9s both; }
+html[lang="ar"] .dran[data-p="2"] > .szene > .tipp { left: 37%; } html[lang="en"] .dran[data-p="2"] > .szene > .tipp { left: 63%; }
+@keyframes tipp { 0% { opacity: 0; scale: 1.8; } 40%, 60% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: 1.3; } }
+.sz-handy { position: absolute; z-index: 4; right: 0; bottom: -4%; width: 29%; aspect-ratio: 9 / 17; border-radius: 14px; background: #050505; border: 2px solid #6d5630; box-shadow: 0 14px 26px rgba(0,0,0,.75); overflow: hidden; transition: transform .8s cubic-bezier(.3,.8,.3,1), opacity .5s; }
+.sz-handy > img { width: 100%; height: auto; margin-top: 6%; }
+li:nth-child(2) .sz-uhr, li:nth-child(3) .sz-uhr { left: 41%; }
+li:nth-child(2)[data-p="0"] .sz-handy { transform: translate(20%, 30%); opacity: 0; }
+.cam, .ok { position: absolute; inset: 0; display: grid; place-items: center; transition: opacity .4s; }
+.cam { background: #15110d; } .cam img { width: 66%; border-radius: 4px; }
+.cam i { position: absolute; left: 12%; right: 12%; top: 30%; height: 2px; background: var(--amber); box-shadow: 0 0 10px 2px rgba(232,160,78,.8); opacity: 0; }
+.dran[data-p="1"] .cam i { opacity: 1; animation: scan 1s ease-in-out infinite alternate; } @keyframes scan { to { top: 69%; } }
+.ok { opacity: 0; background: #0b0908; align-content: center; gap: 4px; } li[data-p="2"] .ok, li[data-p="5"] .ok { opacity: 1; }
+.setup .steps .ok svg { width: 46%; height: auto; fill: none; stroke: var(--amber); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .setup .steps .ok .hk { width: 34%; stroke: #f3d18a; stroke-width: 2.6; }
+.dran[data-p="2"] .hk path, .dran[data-p="5"] .hk path { stroke-dasharray: 24; animation: haken .6s .3s both; } @keyframes haken { from { stroke-dashoffset: 24; } to { stroke-dashoffset: 0; } }
+.dran[data-p="1"] .sz-handy .tipp { left: 50%; top: 68%; animation: tipp .7s both; }
+.dran[data-p="2"] .welle { animation: welle 2.4s ease-out infinite; } .dran[data-p="2"] .welle:nth-of-type(2) { animation-delay: 1.2s; }
+.szene .welle { inset: 2% 0; border-radius: 22px; }
+
+/* ---------- Auspacken */
+.auspacken { text-align: center; overflow-x: clip; padding-bottom: clamp(60px, 8vw, 110px); }
+.buehne { all: unset; box-sizing: border-box; position: relative; direction: ltr; display: block; width: min(760px, 100%); aspect-ratio: 600 / 420; margin: 0 auto 26px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.buehne:focus-visible { outline: 2px solid var(--amber); outline-offset: 4px; border-radius: 20px; }
+.sch { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.sch.hinten { z-index: 1; } .sch.vorn { z-index: 4; } .sch.deckel { z-index: 5; }
+.sch .kante { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: round; }
+.sch .ar { font: 700 62px Amiri, serif; fill: #e8c27a; text-anchor: middle; } .sch .la { font: 13px Marcellus, serif; letter-spacing: 7px; fill: var(--gold); text-anchor: middle; }
+.sch .boden { fill: #000; opacity: .55; filter: blur(10px); } .sch .licht { opacity: 0; }
+.schein { position: absolute; z-index: 2; left: 4%; top: -14%; width: 62%; height: 74%; background: radial-gradient(ellipse 50% 50% at 50% 74%, rgba(255,206,120,.5), rgba(232,160,78,.14) 55%, transparent 75%); opacity: 0; }
+.raus { position: absolute; z-index: 3; left: 53%; top: 41%; width: 51%; visibility: hidden; }
+.raus canvas, .raus img { display: block; width: 100%; height: auto; filter: drop-shadow(0 18px 20px rgba(0,0,0,.65)); } .raus img { position: absolute; inset: 0; opacity: 0; }
+.da .raus img { opacity: 1; } .da .raus canvas { opacity: 0; }
+.auf .deckel { animation: deckel 2s cubic-bezier(.45,.05,.3,1) .5s both; }
+.auf .licht { animation: licht 3.6s .9s both; } .auf .schein { animation: licht 3.6s .9s both; }
+.auf .raus { visibility: visible; animation: raus 2.6s cubic-bezier(.4,.05,.3,1) 1.7s both; }
+@keyframes deckel { 0% { transform: none; z-index: 5; } 45% { transform: translateY(-34%); z-index: 5; } 60% { transform: translate(-7%, -30%) rotate(-7deg); z-index: 0; } 100% { transform: translate(-9%, 3%) rotate(-13deg); z-index: 0; } }
+@keyframes licht { 0% { opacity: 0; } 35% { opacity: 1; } 100% { opacity: .55; } }
+@keyframes raus { 0% { transform: translate(-81%, 8%) scale(.5); z-index: 3; } 45% { transform: translate(-81%, -120%) scale(.62); z-index: 3; } 46% { z-index: 6; } 60% { transform: translate(-60%, -118%) scale(.72); z-index: 6; } 100% { transform: none; z-index: 6; } }
+@media (prefers-reduced-motion: reduce) { .auf .deckel, .auf .raus, .auf .licht, .auf .schein { animation-duration: .01s; animation-delay: 0s; } }
+
+/* Schritt 2: erst scannen, dann öffnet sich die Einrichtungsseite (Handy kommt groß nach vorne) */
+.sz-text { position: absolute; z-index: 6; left: -4%; right: -4%; top: -24px; height: 24px; }
+.sz-text span { position: absolute; inset: 0; text-align: center; font-size: 15.5px; line-height: 24px; color: #e8c27a; white-space: nowrap; opacity: 0; transition: opacity .35s; } html[lang="ar"] .sz-text { direction: rtl; } html[lang="ar"] .sz-text span { font-size: 18px; }
+li[data-p="0"] .sz-text span:nth-child(1), li[data-p="1"] .sz-text span:nth-child(1), li[data-p="2"] .sz-text span:nth-child(2), li[data-p="3"] .sz-text span:nth-child(3), li[data-p="4"] .sz-text span:nth-child(4), li[data-p="5"] .sz-text span:nth-child(5) { opacity: 1; }
+.web { position: absolute; inset: 0; background: #070707; opacity: 0; transition: opacity .35s; display: flex; flex-direction: column; }
+.web .url { flex: none; display: flex; align-items: center; justify-content: center; gap: 4%; height: 8.6%; background: #241d14; color: #f6dda6; font-size: 9px; font-weight: 600; line-height: 1; }
+.setup .steps .web .url svg { width: 9px; height: 9px; stroke: var(--amber); stroke-width: 2.6; }
+.web div { position: relative; flex: 1; overflow: hidden; } .web img { position: absolute; left: 0; top: 0; width: 100%; } .web .w2 { opacity: 0; transition: opacity .3s; }
+li[data-p="3"] .web, li[data-p="4"] .web, li[data-p="4"] .w2 { opacity: 1; }
+li[data-p="3"] .sz-handy, li[data-p="4"] .sz-handy { transform: translate(-96%, -20%) scale(1.38); }
+li[data-p="3"] .sz-uhr, li[data-p="4"] .sz-uhr { opacity: .3; } .sz-uhr { transition: opacity .5s; }
+.setup .steps .sz-handy .web .tipp { width: 18px; height: 18px; margin: -9px 0 0 -9px; }
+.dran[data-p="3"] .web .tipp { left: 50%; top: 77%; animation: tipp .9s 1.8s both; } html[lang="ar"] .dran[data-p="3"] .web .tipp { top: 66%; }
+.dran[data-p="4"] .web .tipp { left: 50%; top: 88%; animation: tipp .9s 2.1s both; }
+li[data-p="5"] .b5 { opacity: 1 !important; }
+
+/* Schluss: Auspacken, Lieferumfang, Bestellen */
+.auspacken { padding-bottom: 20px; } .schluss { padding-top: 10px; padding-bottom: clamp(60px, 8vw, 110px); text-align: center; }

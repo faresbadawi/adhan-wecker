@@ -1,5 +1,5 @@
 // Bilal – Produktseite: Sprache, Scroll-Szenen, Muster zeichnen, Simulator bei Bedarf laden.
-import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612312000';
+import { T, LANGS, GUIDE, GUIDE_AR } from './i18n.js?v=202612312330';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = s => document.querySelector(s);
@@ -509,6 +509,59 @@ function loop(el, steps) { // steps: [[Klasse an/aus, Dauer], …]
   const d = $('#duett'), c = (...k) => () => { d.className = d.className.replace(/ ?(tippt|ruft)/g, ''); d.classList.add(...k); };
   if (reduce) d.classList.add('ruft');
   else loop(d, [[c(), 1900], [c('tippt'), 650], [c('ruft'), 4800], [c('ruft', 'tippt'), 650]]);
+}
+
+// ---------- Drei Schritte: immer nur eine Szene spielt, die anderen zeigen ihr Endbild
+{
+  const cards = $$('.setup .steps li'), seen = new Set(), PH = [[900, 1900, 2600], [900, 1900, 1400, 2900, 3200, 3000], [1500, 700, 4600]];
+  const show = (c, p) => { c.dataset.p = p; };
+  cards.forEach((c, i) => show(c, PH[i].length - 1));
+  if (!reduce) {
+    let cur = -1, tm = 0;
+    const play = p => {
+      clearTimeout(tm);
+      if (!seen.has(cards[cur])) return next();
+      show(cards[cur], p); tm = setTimeout(() => p < PH[cur].length - 1 ? play(p + 1) : next(), PH[cur][p]);
+    };
+    const next = () => {
+      if (cur >= 0) cards[cur].classList.remove('dran');
+      if (!seen.size) { cur = -1; return; }
+      do cur = (cur + 1) % cards.length; while (!seen.has(cards[cur]));
+      cards[cur].classList.add('dran'); play(0);
+    };
+    const o = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); if (cur < 0 && seen.size) next(); }, { threshold: 0.6 });
+    cards.forEach(c => o.observe(c));
+  }
+}
+
+// ---------- Schachtel: Bilal dreht sich heraus (48 Ansichten aus dem 3D-Modell), beim nächsten Mal in der anderen Farbe
+{
+  const b = $('#unboxStage'), cv = b.querySelector('canvas'), cx = cv.getContext('2d'), ruhe = b.querySelector('.raus img');
+  const V = '?v=202612312330', N = 48, W = 560, H = 340, cache = {};
+  let n = 0, lauf = 0, farbe = 'weiss';
+  const pfad = (art, f) => `assets/img/${art}-${f}${lang === 'ar' ? '' : '-' + lang}.webp${V}`;
+  const lade = src => cache[src] ||= new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { delete cache[src]; ok(null); }; i.src = src; });
+  const holen = f => Promise.all([lade(pfad('dreh', f)), lade(pfad('raus', f))]);
+  const play = async () => {
+    const id = ++lauf, f = n++ % 2 ? 'schwarz' : 'weiss';
+    const [streifen, bild] = await holen(f);
+    if (id !== lauf) return;
+    farbe = f; if (bild) ruhe.src = bild.src;
+    b.classList.remove('auf', 'da'); void b.offsetWidth; b.classList.add('auf');
+    if (reduce || !streifen) { b.classList.add('da'); return; }
+    let alt = -1; const start = performance.now() + 1700, dauer = 3400;
+    const zeichne = jetzt => {
+      if (id !== lauf) return;
+      const p = Math.min(1, Math.max(0, (jetzt - start) / dauer)), k = Math.round((1 - p) ** 2 * N) % N;
+      if (k !== alt) { alt = k; cx.clearRect(0, 0, W, H); cx.drawImage(streifen, k % 8 * W, (k >> 3) * H, W, H, 0, 0, W, H); }
+      if (p < 1) requestAnimationFrame(zeichne); else { b.classList.add('da'); holen(f === 'weiss' ? 'schwarz' : 'weiss'); }
+    };
+    requestAnimationFrame(zeichne);
+  };
+  b.onclick = play;
+  onLang(() => { if (ruhe.src) lade(pfad('raus', farbe)).then(i => { if (i) ruhe.src = i.src; }); });
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); holen('weiss'); } }, { rootMargin: '900px 0px' }).observe(b);
+  new IntersectionObserver(([e], o) => { if (e.isIntersecting) { o.disconnect(); play(); } }, { threshold: 0.55 }).observe(b);
 }
 
 // ---------- Simulator erst laden, wenn man in die Nähe scrollt

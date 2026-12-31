@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preload" href="fonts/Amiri-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=202612312000">
+<link rel="stylesheet" href="css/style.css?v=202612312330">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -232,9 +232,9 @@
     <h2 class="rv d1" data-t="setup.title"></h2>
   </div>
   <ol class="steps">
-    <li class="rv"><span class="step-n num">1</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2v6M15 2v6M6 8h12v4a6 6 0 0 1-12 0zM12 18v4"/></svg><h3 data-t="s1.t"></h3><p data-t="s1.p"></p></li>
-    <li class="rv d1"><span class="step-n num">2</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1.2"/></svg><h3 data-t="s2.t"></h3><p data-t="s2.p"></p></li>
-    <li class="rv d2"><span class="step-n num">3</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V11l7-5 7 5v10M10 21v-5h4v5M12 2v4"/></svg><h3 data-t="s3.t"></h3><p data-t="s3.p"></p></li>
+    <li class="rv"><span class="step-n num">1</span><div class="szene" aria-hidden="true"><svg class="kabel" viewBox="0 0 120 90" fill="none"><path d="M118 82C84 88 70 74 58 56"/><rect x="50" y="38" width="14" height="19" rx="3" transform="rotate(-28 57 47)"/><rect x="53" y="29" width="8" height="10" rx="2" transform="rotate(-28 57 47)"/></svg><div class="sz-uhr"><img src="assets/img/uhr-vorne.webp?v=202612292000" alt="" loading="lazy"><div class="du-schirm"><img class="b1" data-img="uhr-start" alt=""><img class="b2" data-img="uhr-wlan" alt=""></div></div><b class="tipp"></b></div><h3 data-t="s1.t"></h3><p data-t="s1.p"></p></li>
+    <li class="rv d1"><span class="step-n num">2</span><div class="szene" aria-hidden="true"><div class="sz-uhr"><img src="assets/img/uhr-vorne.webp?v=202612292000" alt="" loading="lazy"><div class="du-schirm"><img class="b0" data-img="uhr-wlan" alt=""><img class="b5" data-img="uhr-zeiten" alt=""></div></div><div class="sz-handy"><div class="cam"><img src="assets/img/qr-setup.webp" alt="" loading="lazy"><i></i></div><div class="web"><b class="url num"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/></svg>192.168.4.1</b><div><img data-img="einrichten-start" alt=""><img class="w2" data-img="einrichten-wlan" alt=""><b class="tipp"></b></div></div><div class="ok"><svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="19.5" r="1"/></svg><svg class="hk" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div></div><div class="sz-text"><span data-t="sz.0"></span><span data-t="sz.1"></span><span data-t="sz.2"></span><span data-t="sz.3"></span><span data-t="sz.4"></span></div></div><h3 data-t="s2.t"></h3><p data-t="s2.p"></p></li>
+    <li class="rv d2"><span class="step-n num">3</span><div class="szene" aria-hidden="true"><div class="sz-uhr"><img src="assets/img/uhr-vorne.webp?v=202612292000" alt="" loading="lazy"><div class="du-schirm"><img class="b0" data-img="uhr-zeiten" alt=""><img class="b2" data-img="uhr-azan" alt=""></div><span class="welle"></span><span class="welle"></span></div><div class="sz-handy"><img data-img="app-moschee" alt=""><b class="tipp"></b></div></div><h3 data-t="s3.t"></h3><p data-t="s3.p"></p></li>
   </ol>
 </section>
 
@@ -372,19 +372,6 @@
   </div>
 </section>
 
-<!-- 7f · Lieferumfang -->
-<section class="inbox" id="box">
-  <div class="gift-grid flip">
-    <figure class="rv"><img loading="lazy" data-img="umfang" alt=""></figure>
-    <div>
-      <p class="eyebrow rv" data-t="box.eyebrow"></p>
-      <h2 class="rv d1" data-t="box.title"></h2>
-      <ul class="box-list rv d2"><li data-t="box.1"></li><li data-t="box.2"></li></ul>
-      <p class="box-note rv d2" data-t="box.note"></p>
-    </div>
-  </div>
-</section>
-
 <!-- 8 · Weitere Funktionen -->
 <section class="more">
   <h2 class="center rv" data-t="more.title"></h2>
@@ -472,6 +459,57 @@
   </div>
 </section>
 
+<!-- 11 · Auspacken: Bilal kommt aus der Schachtel -->
+<section class="auspacken" id="unbox">
+  <div class="head center">
+    <p class="eyebrow rv" data-t="un.eyebrow"></p>
+    <h2 class="rv d1" data-t="un.title"></h2>
+  </div>
+  <button class="buehne" id="unboxStage" type="button" data-t-aria="un.again">
+    <svg class="sch hinten" viewBox="0 0 600 420" aria-hidden="true">
+      <defs>
+        <linearGradient id="schV" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#2a221a"/><stop offset="1" stop-color="#100d0a"/></linearGradient>
+        <linearGradient id="schS" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#14100c"/><stop offset="1" stop-color="#080706"/></linearGradient>
+        <linearGradient id="schO" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#33291f"/><stop offset="1" stop-color="#1b1510"/></linearGradient>
+        <radialGradient id="schL"><stop stop-color="#ffdf9a"/><stop offset=".55" stop-color="#e8a04e" stop-opacity=".75"/><stop offset="1" stop-color="#7a4a1c" stop-opacity=".5"/></radialGradient>
+        <pattern id="schM" width="62" height="62" patternUnits="userSpaceOnUse"><image href="assets/muster-bilal.svg" width="62" height="62"/></pattern>
+      </defs>
+      <ellipse class="boden" cx="225" cy="372" rx="215" ry="34"/>
+      <polygon points="60.0,190.0 273.9,229.1 358.9,181.5 145.0,142.4" fill="#0a0806"/><polygon class="licht" points="60.0,190.0 273.9,229.1 358.9,181.5 145.0,142.4" fill="url(#schL)"/>
+    </svg>
+    <span class="schein" aria-hidden="true"></span>
+    <span class="raus" aria-hidden="true"><canvas width="560" height="340"></canvas><img alt=""></span>
+    <svg class="sch vorn" viewBox="0 0 600 420" aria-hidden="true">
+      <polygon points="60.0,190.0 273.9,229.1 273.9,379.1 60.0,340.0" fill="url(#schV)"/><polygon points="273.9,229.1 358.9,181.5 358.9,331.5 273.9,379.1" fill="url(#schS)"/>
+      <g transform="matrix(0.93 0.17 0 1 60.0 190.0)"><rect x="32" y="45" width="168" height="98" rx="10" fill="#000" opacity=".55" filter="blur(3px)"/><image href="assets/img/aufkleber-schachtel.webp?v=202612312330" x="31" y="43" width="168" height="98"/></g>
+      <polygon class="kante" points="60.0,190.0 273.9,229.1 273.9,379.1 60.0,340.0"/><polygon class="kante" points="273.9,229.1 358.9,181.5 358.9,331.5 273.9,379.1"/>
+    </svg>
+    <svg class="sch deckel" viewBox="0 0 600 420" aria-hidden="true">
+      <polygon points="52.9,181.6 276.1,222.3 366.1,171.9 142.8,131.2" fill="url(#schO)"/><g transform="matrix(0.93 0.17 -0.5 0.28 52.9 181.6)"><rect y="-180" width="240" height="180" fill="url(#schM)" opacity=".5"/></g>
+      <polygon points="52.9,181.6 276.1,222.3 276.1,265.4 52.9,224.6" fill="url(#schV)"/><polygon points="276.1,222.3 366.1,171.9 366.1,214.9 276.1,265.4" fill="url(#schS)"/>
+      <polygon class="kante" points="52.9,181.6 276.1,222.3 366.1,171.9 142.8,131.2"/><polygon class="kante" points="52.9,181.6 276.1,222.3 276.1,265.4 52.9,224.6"/><polygon class="kante" points="276.1,222.3 366.1,171.9 366.1,214.9 276.1,265.4"/>
+    </svg>
+  </button>
+</section>
+
+<!-- 7f · Lieferumfang -->
+<section class="inbox" id="box">
+  <div class="gift-grid flip">
+    <figure class="rv"><img loading="lazy" data-img="umfang" alt=""></figure>
+    <div>
+      <p class="eyebrow rv" data-t="box.eyebrow"></p>
+      <h2 class="rv d1" data-t="box.title"></h2>
+      <ul class="box-list rv d2"><li data-t="box.1"></li><li data-t="box.2"></li></ul>
+      <p class="box-note rv d2" data-t="box.note"></p>
+    </div>
+  </div>
+</section>
+
+<section class="schluss">
+  <div class="center"><a class="btn big-order" data-order href="https://bilal-zentrale.stretching-reminder-worker.workers.dev/bestellen" data-t="order"></a>
+  <p class="preis" data-t="price"></p></div>
+</section>
+
 <!-- Runder Bestellknopf, läuft beim Scrollen mit -->
 <a class="rund" id="rund" data-order href="https://bilal-zentrale.stretching-reminder-worker.workers.dev/bestellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Zm3 0V7a3 3 0 0 1 6 0v1"/></svg><span data-t="nav.order"></span></a>
 
@@ -491,6 +529,6 @@
 
 
 <script src="sim/out/bilal-sim.js?v=202612292200"></script>
-<script type="module" src="js/main.js?v=202612312000"></script>
+<script type="module" src="js/main.js?v=202612312330"></script>
 </body>
 </html>
