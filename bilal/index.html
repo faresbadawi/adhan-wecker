@@ -14,7 +14,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preload" href="fonts/Amiri-Bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=202612300200">
+<link rel="stylesheet" href="css/style.css?v=202612311200">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -444,7 +444,6 @@
         <select name="cc" id="ccSel" autocomplete="tel-country-code"></select>
         <input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" data-ph="contact.phone" maxlength="30">
       </div>
-      <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp" aria-hidden="true">
       <button class="btn" type="submit" data-t="contact.send"></button>
     </form>
     <p class="notify-msg" id="contactMsg" aria-live="polite"></p>
@@ -470,6 +469,9 @@
   </div>
 </section>
 
+<!-- Runder Bestellknopf, läuft beim Scrollen mit -->
+<a class="rund" id="rund" data-order href="https://bilal-zentrale.stretching-reminder-worker.workers.dev/bestellen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l1 12H5L6 8Zm3 0V7a3 3 0 0 1 6 0v1"/></svg><span data-t="nav.order"></span></a>
+
 <footer>
   <svg class="crest" viewBox="0 0 100 100" aria-hidden="true"><rect x="22" y="22" width="56" height="56"/><rect x="22" y="22" width="56" height="56" transform="rotate(45 50 50)"/><circle cx="50" cy="50" r="10"/></svg>
   <a class="brand" href="#top"><b>بلال</b><span class="latin">BILAL</span></a>
@@ -486,6 +488,6 @@
 
 
 <script src="sim/out/bilal-sim.js?v=202612292200"></script>
-<script type="module" src="js/main.js?v=202612300100"></script>
+<script type="module" src="js/main.js?v=202612311200"></script>
 </body>
 </html>

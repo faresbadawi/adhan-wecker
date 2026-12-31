@@ -408,6 +408,10 @@ $$('.mini svg *').forEach(s => s.setAttribute('pathLength', '1'));
 {
   const set = () => document.querySelectorAll('[data-order]').forEach(a => { a.href = a.href.split('?')[0] + '?l=' + lang; });
   set(); onLang(set);
+  // Der runde Knopf kommt, sobald der große Knopf oben weg ist, und macht Platz, wenn unten wieder einer steht
+  const rund = $('#rund'), seen = new Set();
+  const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); rund.classList.toggle('da', !seen.size); });
+  $$('.hero-cta [data-order], .big-order').forEach(b => io.observe(b));
 }
 
 // ---------- Kontakt: Nachricht an die Zentrale (landet per E-Mail bei Fares), sonst fertige E-Mail
@@ -442,7 +446,7 @@ $$('.mini svg *').forEach(s => s.setAttribute('pathLength', '1'));
   form.addEventListener('submit', async e => {
     e.preventDefault();
     const v = n => form[n].value.trim();
-    const d = { name: v('name'), email: v('email'), phone: intlPhone(v('phone')), lang, website: v('website') };
+    const d = { name: v('name'), email: v('email'), phone: intlPhone(v('phone')), lang };
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(d.email)) return show('notify.bad');
     const btn = form.querySelector('button');
     btn.disabled = true;

@@ -968,3 +968,16 @@ html[lang="ar"] .fares { background-image: url(../assets/img/name-ar.png); }
 @media (max-width: 940px) { .links { display: none; } .nav { grid-template-columns: 1fr auto; } }
 @media (max-width: 560px) { .nav-end { margin-inline-start: 8px; } }
 @media (max-width: 345px) { .nav-order { padding-inline: 9px; font-size: 13px; } html[lang="ar"] .nav-order { padding-inline: 9px; font-size: 15px; } .nav-end { gap: 5px; } .lang button { padding-inline: 6px; } .lang button[lang="ar"] { padding-inline: 7px; } }
+
+/* ---------- Runder roter Bestellknopf, läuft mit */
+.rund { position: fixed; z-index: 48; inset-inline-end: max(18px, env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 88px; height: 88px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; text-decoration: none; color: #fff; font: 600 14px/1.15 var(--body);
+  background: radial-gradient(circle at 35% 28%, #d8362f, #a3150f 75%); border: 2px solid #e8c27a; box-shadow: 0 10px 30px rgba(0,0,0,.6);
+  opacity: 0; visibility: hidden; transform: translateY(18px) scale(.9); transition: opacity .3s, transform .3s, visibility .3s; }
+.rund.da { opacity: 1; visibility: visible; transform: none; }
+.rund:hover { filter: brightness(1.12); } .rund:focus-visible { outline: 3px solid var(--ivory); outline-offset: 3px; }
+.rund svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+html[lang="ar"] .rund { font-size: 16px; line-height: 1.2; }
+.rund span { max-width: 72px; }
+@media (max-width: 560px) { .rund { width: 78px; height: 78px; font-size: 13px; } html[lang="ar"] .rund { font-size: 15px; } }
+@media (prefers-reduced-motion: reduce) { .rund { transition: none; transform: none; } }
