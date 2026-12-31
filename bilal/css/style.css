@@ -1072,5 +1072,10 @@ li[data-p="3"] .sz-uhr, li[data-p="4"] .sz-uhr { opacity: .3; } .sz-uhr { transi
 .dran[data-p="4"] .web .tipp { left: 50%; top: 88%; animation: tipp .9s 2.1s both; }
 li[data-p="5"] .b5 { opacity: 1 !important; }
 
-/* Schluss: Auspacken, Lieferumfang, Bestellen */
-.auspacken { padding-bottom: 20px; } .schluss { padding-top: 10px; padding-bottom: clamp(60px, 8vw, 110px); text-align: center; }
+/* Bestellen: Schachtel und Lieferumfang in einem Abschnitt, direkt danach der Bestellkasten */
+.auspacken { padding-bottom: 20px; }
+.dabei { list-style: none; margin: 0 auto; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: min(680px, 100%); }
+.dabei li { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 14px; padding: 20px 14px 18px; border: 1px solid rgba(201,164,92,.28); border-radius: 20px; background: rgba(255,255,255,.02); }
+.dabei img { width: min(190px, 86%); margin-block: auto; } .dabei b { font-weight: 400; font-size: 19px; line-height: 1.45; }
+.auspacken .box-note { margin: 18px 0 0; text-align: center; }
+@media (max-width: 560px) { .dabei { gap: 12px; } .dabei b { font-size: 17px; } }
