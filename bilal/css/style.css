@@ -803,7 +803,7 @@ html[dir="rtl"] #contactForm input[type=email]::placeholder, html[dir="rtl"] #co
 .or::before, .or::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,164,92,.4)); }
 .or::after { transform: scaleX(-1); }
 .btn.wa { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 10px; }
-.btn.wa .wa-logo { width: 22px; height: 22px; flex: none; fill: #25D366; stroke: none; }
+.btn.wa .wa-logo { width: 22px; height: 22px; flex: none; fill: #e8c27a; stroke: none; }
 /* Telefon: Länderauswahl + Nummer in einer Zeile, immer links nach rechts */
 #contactForm .tel { display: grid; grid-template-columns: auto 1fr; gap: 8px; direction: ltr; }
 #contactForm .tel select { background: rgba(255,255,255,.05); border: 1px solid rgba(201,164,92,.4); border-radius: 22px; padding: 13px 12px; color: var(--ivory); font: 17px var(--body); outline: 0; cursor: pointer; max-width: 120px; }
